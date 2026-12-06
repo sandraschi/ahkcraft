@@ -1,0 +1,18 @@
+[package]
+name = "ahkcraft-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "ahkcraft-mcp"
+path = "src/main.rs"
+
+[dependencies]
+ahkcraft-core = { path = "../ahkcraft-core" }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,17 @@
+# craft.config.psd1 - AhkCraft. The window takes no port.
+# The bridge on 10764 stays ScriptletCOMBridge.ahk.
+@{
+    Name        = 'ahkcraft'
+    Display     = 'AhkCraft'
+    AppPackage  = 'ahkcraft-app'
+    AppBin      = 'ahkcraft-app'
+    AppSmoke    = @('--smoke')
+    CliPackage  = 'ahkcraft-mcp'
+    CliBin      = 'ahkcraft-mcp'
+    CliSmoke    = @('status')
+    McpArgs     = @('--mcp')
+    McpSmoke    = @('status')
+    Installer   = $true
+    Mcpb        = $false
+    Floor       = $true
+}

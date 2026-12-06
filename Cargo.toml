@@ -1,0 +1,31 @@
+[workspace]
+members = [
+    "crates/ahkcraft-core",
+    "crates/ahkcraft-mcp",
+    "crates/ahkcraft-app",
+    "xtask",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+authors = ["Sandra Schipal <sandra@sandraschi.dev>"]
+repository = "https://github.com/sandraschi/ahkcraft"
+publish = false
+
+[workspace.dependencies]
+serde_json = "1.0"
+eframe = "0.37"
+egui = "0.37"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
