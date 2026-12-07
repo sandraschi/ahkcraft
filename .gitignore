@@ -6,3 +6,6 @@
 *.bak-*
 *.bak-sync
 .env
+
+# editor and agent backup files
+*.bak_*
