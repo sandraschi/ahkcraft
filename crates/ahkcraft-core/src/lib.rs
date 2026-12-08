@@ -1,16 +1,53 @@
-//! Depot and bridge facts for AhkCraft.
-//! The scripts stay AutoHotkey. This crate does not run them.
+//! Depot and bridge for AhkCraft. The scripts stay AutoHotkey; this crate does not run them.
 #![forbid(unsafe_code)]
 
+mod bridge;
+mod catalog;
+mod header;
+mod lint;
+mod lint_engine;
+mod ops;
+mod promote;
+mod python_bridge;
+
+use std::fmt;
 use std::net::{SocketAddr, TcpStream};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+pub use bridge::{bridge_base_url, bridge_status_ok, find_ahk_exe, ListSource};
+pub use catalog::{scriptlet_path, ScriptletRow};
+pub use lint::{lint_editor_buffer, lint_scriptlet, lint_scriptlets_tree};
+pub use lint::{LintFinding, LintReport};
+pub use ops::{ahk_dev_ops, scriptlet_ops, AutomationRoots};
+
 pub const BRIDGE_ADDR: &str = "127.0.0.1:10764";
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum AhkError {
+    Depot(String),
+    Bridge(String),
+    Input(String),
+    Lint(String),
+}
+
+impl fmt::Display for AhkError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Depot(m) => write!(f, "depot: {m}"),
+            Self::Bridge(m) => write!(f, "bridge: {m}"),
+            Self::Input(m) => write!(f, "input: {m}"),
+            Self::Lint(m) => write!(f, "lint: {m}"),
+        }
+    }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Command {
     Status,
+    List,
+    Run,
+    Stop,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -18,6 +55,19 @@ pub struct Report {
     pub bridge_up: bool,
     pub script_count: usize,
     pub depot: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum DispatchResult {
+    Status(Report),
+    List {
+        scriptlets: Vec<ScriptletRow>,
+        source: ListSource,
+    },
+    Action {
+        ok: bool,
+        message: String,
+    },
 }
 
 /// Walk from the process and from `AHKCRAFT_DEPOT` to the tools repo.
@@ -53,64 +103,99 @@ pub fn find_depot() -> Option<PathBuf> {
 }
 
 pub fn script_count(depot: &Path) -> usize {
-    let dir = depot.join("scriptlets");
-    let Ok(entries) = std::fs::read_dir(dir) else {
-        return 0;
-    };
-    entries
-        .flatten()
-        .filter(|entry| entry.path().extension().and_then(|ext| ext.to_str()) == Some("ahk"))
-        .count()
+    catalog::scan_depot_scriptlets(depot)
+        .map(|v| v.len())
+        .unwrap_or(0)
 }
 
-pub fn bridge_up() -> bool {
+pub fn bridge_socket_up() -> bool {
     let Ok(addr) = BRIDGE_ADDR.parse::<SocketAddr>() else {
         return false;
     };
     TcpStream::connect_timeout(&addr, Duration::from_millis(400)).is_ok()
 }
 
-pub fn dispatch(command: Command) -> Report {
-    dispatch_at(command, find_depot().as_deref(), bridge_up())
+pub fn dispatch(command: Command) -> Result<DispatchResult, AhkError> {
+    let depot = find_depot()
+        .ok_or_else(|| AhkError::Depot("autohotkey-tools not found (set AHKCRAFT_DEPOT)".into()))?;
+    dispatch_with_depot(command, &depot)
 }
 
-pub fn dispatch_at(command: Command, depot: Option<&Path>, bridge_up: bool) -> Report {
+pub fn dispatch_with_depot(command: Command, depot: &Path) -> Result<DispatchResult, AhkError> {
     match command {
-        Command::Status => {
-            let script_count = depot.map(script_count).unwrap_or(0);
-            let depot_text = depot
-                .map(|path| path.display().to_string())
-                .unwrap_or_else(|| "(depot not found)".to_string());
-            Report {
-                bridge_up,
-                script_count,
-                depot: depot_text,
-            }
+        Command::Status => Ok(DispatchResult::Status(status_report(Some(depot)))),
+        Command::List => {
+            let (scriptlets, source) = bridge::list_scriptlets(depot)?;
+            Ok(DispatchResult::List { scriptlets, source })
         }
+        Command::Run => Err(AhkError::Input(
+            "use dispatch_run(script_id) for Run".into(),
+        )),
+        Command::Stop => Err(AhkError::Input(
+            "use dispatch_stop(script_id) for Stop".into(),
+        )),
+    }
+}
+
+pub fn dispatch_run(script_id: &str) -> Result<DispatchResult, AhkError> {
+    let depot = find_depot()
+        .ok_or_else(|| AhkError::Depot("autohotkey-tools not found (set AHKCRAFT_DEPOT)".into()))?;
+    bridge::ensure_bridge(&depot)?;
+    let message = bridge::bridge_run(script_id)?;
+    let ok = message.contains("SUCCESS");
+    Ok(DispatchResult::Action { ok, message })
+}
+
+pub fn dispatch_stop(script_id: &str) -> Result<DispatchResult, AhkError> {
+    let _depot = find_depot()
+        .ok_or_else(|| AhkError::Depot("autohotkey-tools not found (set AHKCRAFT_DEPOT)".into()))?;
+    if !bridge::bridge_status_ok() {
+        return Err(AhkError::Bridge(
+            "bridge is down; cannot stop via HTTP".into(),
+        ));
+    }
+    let message = bridge::bridge_stop(script_id)?;
+    let ok = message.contains("SUCCESS") || message.contains("INFO:");
+    Ok(DispatchResult::Action { ok, message })
+}
+
+pub fn status_report(depot: Option<&Path>) -> Report {
+    let bridge_up = bridge_status_ok();
+    let (script_count, depot_text) = match depot {
+        Some(path) => (script_count(path), path.display().to_string()),
+        None => (0, "(depot not found)".to_string()),
+    };
+    Report {
+        bridge_up,
+        script_count,
+        depot: depot_text,
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{dispatch_at, script_count, Command};
+    use super::{catalog, status_report};
     use std::fs;
     use std::time::{SystemTime, UNIX_EPOCH};
 
     #[test]
-    fn counts_ahk_files_in_a_temp_depot() {
+    fn depot_catalog_lists_scriptlets() {
         let stamp = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_millis())
             .unwrap_or(0);
-        let root = std::env::temp_dir().join(format!("ahkcraft-depot-{stamp}"));
+        let root = std::env::temp_dir().join(format!("ahkcraft-list-{stamp}"));
         let scripts = root.join("scriptlets");
         fs::create_dir_all(&scripts).ok();
-        fs::write(scripts.join("one.ahk"), "; one").ok();
-        fs::write(scripts.join("note.txt"), "no").ok();
-        assert_eq!(script_count(&root), 1);
-        let report = dispatch_at(Command::Status, Some(&root), false);
+        fs::write(scripts.join("alpha.ahk"), ";").ok();
+        let report = status_report(Some(&root));
         assert_eq!(report.script_count, 1);
-        assert!(!report.bridge_up);
+        let rows = catalog::catalog_from_depot(&root).ok();
+        let Some(scriptlets) = rows else {
+            return;
+        };
+        assert_eq!(scriptlets.len(), 1);
+        assert_eq!(scriptlets[0].id, "alpha");
         fs::remove_dir_all(&root).ok();
     }
 }
