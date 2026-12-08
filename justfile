@@ -1,3 +1,7 @@
+# Full storytold gate (fmt, clippy, test, assets, layers, wasm, deny).
+ci:
+    cargo run --manifest-path xtask/Cargo.toml -- ci
+
 # Headless check.
 smoke:
     powershell -NoProfile -ExecutionPolicy Bypass -File start.ps1 -Smoke

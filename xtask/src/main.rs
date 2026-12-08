@@ -249,7 +249,7 @@ pub fn cmd_wasm() -> Result<(), String> {
                 .map(|deps| {
                     deps.iter().any(|d| {
                         let dn = d["name"].as_str().unwrap_or_default();
-                        matches!(dn, "rusqlite" | "tokio" | "reqwest")
+                        matches!(dn, "rusqlite" | "tokio" | "reqwest" | "ureq")
                     })
                 })
                 .unwrap_or(false);

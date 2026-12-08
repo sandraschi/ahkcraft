@@ -9,8 +9,8 @@
     CliPackage  = 'ahkcraft-mcp'
     CliBin      = 'ahkcraft-mcp'
     CliSmoke    = @('status')
-    McpArgs     = @('--mcp')
-    McpSmoke    = @('status')
+    McpArgs     = @('--automation-read-root', '.', '--automation-write-root', '.', '--mcp')
+    McpSmoke    = @('--automation-read-root', '.', '--automation-write-root', '.', '--mcp')
     Installer   = $true
     Mcpb        = $false
     Floor       = $true
