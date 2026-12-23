@@ -6,7 +6,7 @@ Updated: 2026-12-06 (Cursor, docs aligned to pure Rust PRD)
 
 - T1: catalog, bridge run/stop, `ensure_bridge` on Run.
 - T2 / **T3R-a:** Rust linter in `lint_engine.rs` + vendored `rules/v1_to_v2.json` (no Python lint).
-- T3 (interim): stdio MCP, `scriptlet_ops`, `ahk_dev_ops`; generate/help via Python bridges — **replace in T3R-b**.
+- T3 (interim): stdio MCP, `scriptlet_ops`, `ahk_dev_ops`; generate/help via Python bridges - **replace in T3R-b**.
 
 ## Next (priority)
 

@@ -68,7 +68,7 @@ AhkCraft juggles the AutoHotkey library. `cargo xtask ci` before a commit.
 
 ## This repository
 
-- **Pure Rust** — no Python, `uv`, or subprocesses to `autohotkey-mcp` / `autohotkey-linter` in finished code (T3R removes interim bridges). Linter lives in Rust (`ahkcraft-core`). Full CLI + MCP per craft-contrib.
+- **Pure Rust** - no Python, `uv`, or subprocesses to `autohotkey-mcp` / `autohotkey-linter` in finished code (T3R removes interim bridges). Linter lives in Rust (`ahkcraft-core`). Full CLI + MCP per craft-contrib.
 - Depot: sibling `autohotkey-tools`, or `AHKCRAFT_DEPOT` (`.ahk` library + bridge only).
 - Bridge: client of `127.0.0.1:10764` only. This app does not bind that port.
 - Spec: `mcp-central-docs/projects/ahkcraft/PRD.md`, plan `PLAN.md` tier **T3R**.
