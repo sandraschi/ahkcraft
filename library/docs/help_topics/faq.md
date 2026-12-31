@@ -1,4 +1,4 @@
-# FAQ – Quick Answers
+# FAQ - Quick Answers
 
 ### Do I need to learn AutoHotkey to use this?
 No. Every scriptlet is self-contained with GUI/help text. Learning v2 syntax helps if you plan to contribute, but day-to-day usage relies on hotkeys and buttons.
@@ -9,13 +9,13 @@ Legacy v1 syntax caused thousands of lint failures. V2 enforces clarity (functio
 ### Where do logs go?
 Each scriptlet writes to `scriptlets\logs\<script>.log`. Harness logs live in `logs\bugbash\`. The shared `ScriptletErrorHandler` handles timestamping and UTF-8 encoding.
 
-### Harness says “script path first” - what does that mean?
+### Harness says "script path first" - what does that mean?
 PowerShell must launch AutoHotkey as `AutoHotkey.exe "<script>" /ErrorStdOut /Warn All,Off`. If switches appear before the script path, AutoHotkey treats them as files and everything fails.
 
 ### I fixed a bug in one scriptlet. Am I done?
 No. Rule #7 in `.cursorrules`: when you discover a bad pattern, sweep the repo and fix every instance in the same pass. The lint count only drops when patterns disappear everywhere.
 
-### Hotkeys aren’t working.
+### Hotkeys aren't working.
 - Ensure AutoHotkey is running (`plugin_loader` tray icon).  
 - Check the scriptlet header for the correct combination.  
 - Confirm no other app already owns that shortcut.  

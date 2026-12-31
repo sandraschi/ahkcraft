@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - **Windows 10 or 11** (64-bit).  
-- **AutoHotkey v2.0+** – download from [autohotkey.com](https://www.autohotkey.com).  
+- **AutoHotkey v2.0+** - download from [autohotkey.com](https://www.autohotkey.com).  
 - **PowerShell 5.1+** (installed by default).  
 - **Optional:** Git, Python (for MCP tooling), Claude Desktop.
 
@@ -34,7 +34,7 @@ The harness launches every scriptlet with `/ErrorStdOut` and `/Warn All,Off`, re
 ## Troubleshooting
 
 - **AutoHotkey not found:** rerun the installer; ensure `.ahk` files are associated.  
-- **Bridge offline:** start it with `ahkcraft-mcp bridge start`, or press Run in AhkCraft. Dashboard at `http://127.0.0.1:10764/dashboard`. Launcher may not report "live" but the webapp works. “”  
+- **Bridge offline:** start it with `ahkcraft-mcp bridge start`, or press Run in AhkCraft. Dashboard at `http://127.0.0.1:10764/dashboard`. Launcher may not report "live" but the webapp works. ""  
 - **Popups hanging:** ensure every new scriptlet uses timed `MsgBox` or non-blocking alerts.  
 - **Permissions:** if a script needs admin rights, document it in the header and use `Run("*RunAs", ...)` carefully.
 

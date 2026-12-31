@@ -1,4 +1,4 @@
-# Help System Pro – Overview
+# Help System Pro - Overview
 
 Welcome! This repository contains a curated collection of professional AutoHotkey v2 scriptlets that automate common workflows, boost productivity, and provide lightweight entertainment.
 

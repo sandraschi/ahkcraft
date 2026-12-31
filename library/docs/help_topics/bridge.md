@@ -36,11 +36,11 @@ Every scriptlet must:
 - Statistics are recomputed after each run; stale counts are rejected.  
 - Warning popups are suppressed; `WarnOptions` default to `All,Off`.  
 - Scripts that spawn popups without timeouts fail the run.  
-- Logs are parsed for “local variable has not been assigned” errors and similar v2 issues.
+- Logs are parsed for "local variable has not been assigned" errors and similar v2 issues.
 
 ## Debug Tips
 
-- If the bridge says “script path first”, confirm argument ordering in PowerShell.  
+- If the bridge says "script path first", confirm argument ordering in PowerShell.  
 - Harness timeout errors usually mean the script never returned - add graceful exits.  
 - When AutoHotkey logs complain about missing callbacks, sweep the repo for identical patterns and fix them all in one pass.
 

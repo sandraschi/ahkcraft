@@ -6,7 +6,7 @@ The modern launcher lives in `launcher_enhanced.html`. It discovers metadata in 
 
 - **Header:** connection status, theme toggle, settings button.  
 - **Search Bar:** type ahead, `Ctrl+F` focus, shows categories instantly.  
-- **Category Tabs:** Utilities, Development, Media, Games, AI, plus “All”.  
+- **Category Tabs:** Utilities, Development, Media, Games, AI, plus "All".  
 - **Cards:** display name, description, author, hotkeys, and enable state.  
 - **Status Panel:** running count, total scriptlets, recent errors pulled from logs.
 
@@ -30,7 +30,7 @@ The modern launcher lives in `launcher_enhanced.html`. It discovers metadata in 
 
 - Status badges reflect harness results (pass, warning, fail).  
 - Clicking the badge opens the relevant log file.  
-- Pending rewrites are tagged with “needs love” to surface tech-debt quickly.
+- Pending rewrites are tagged with "needs love" to surface tech-debt quickly.
 
 ## Troubleshooting
 
