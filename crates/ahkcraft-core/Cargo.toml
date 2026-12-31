@@ -6,10 +6,19 @@ license.workspace = true
 authors.workspace = true
 publish.workspace = true
 
+# Stands in for AutoHotkey in the bridge tests; not part of any package.
+[[bin]]
+name = "ahkcraft-test-stand-in"
+path = "tests/bin/stand_in.rs"
+test = false
+doc = false
+
 [dependencies]
+craft-http-server = { workspace = true }
 regex = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+sysinfo = { workspace = true }
 ureq = { workspace = true }
 
 [lints]

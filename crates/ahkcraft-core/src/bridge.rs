@@ -1,12 +1,13 @@
-//! HTTP client for ScriptletCOMBridge on port 10764.
+//! Client side of the bridge on port 10764: ask it, start it, end it.
 
+use crate::detached::start_bridge;
+use crate::processes::{port_holder, running_scripts};
 use crate::{catalog, AhkError, ScriptletRow};
 use serde::Deserialize;
 use serde_json::Value;
-use std::path::Path;
-use std::process::Stdio;
+use std::path::{Path, PathBuf};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 const DEFAULT_BASE: &str = "http://127.0.0.1:10764";
 
@@ -33,23 +34,20 @@ fn full_url(path: &str) -> String {
 
 pub fn bridge_status_ok() -> bool {
     let url = full_url("/status");
-    match ureq::get(&url).call() {
-        Ok(resp) => resp.status() == 200,
-        Err(_) => false,
-    }
+    let answer = ureq::get(&url).timeout(Duration::from_secs(3)).call();
+    answer.is_ok_and(|r| r.into_string().is_ok_and(|text| text == "Server running"))
 }
 
 pub fn bridge_get_text(path: &str) -> Result<String, AhkError> {
     let url = full_url(path);
-    let resp = ureq::get(&url)
-        .call()
-        .map_err(|e| AhkError::Bridge(format!("GET {url}: {e}")))?;
-    if resp.status() != 200 {
-        return Err(AhkError::Bridge(format!(
-            "GET {url}: HTTP {}",
-            resp.status()
-        )));
-    }
+    let resp = match ureq::get(&url).call() {
+        Ok(resp) => resp,
+        Err(ureq::Error::Status(code, resp)) => {
+            let text = resp.into_string().unwrap_or_default();
+            return Err(AhkError::Bridge(format!("{text} (HTTP {code})")));
+        }
+        Err(e) => return Err(AhkError::Bridge(format!("GET {url}: {e}"))),
+    };
     resp.into_string()
         .map_err(|e| AhkError::Bridge(format!("read body {url}: {e}")))
 }
@@ -113,12 +111,22 @@ pub fn bridge_list_scriptlets() -> Result<Vec<ScriptletRow>, AhkError> {
     Ok(rows)
 }
 
+/// A name as one part of an address, so that no name can reach another address.
+fn encoded(name: &str) -> String {
+    name.bytes()
+        .map(|byte| match byte {
+            b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'_' => char::from(byte).to_string(),
+            _ => format!("%{byte:02X}"),
+        })
+        .collect()
+}
+
 pub fn bridge_run(script_id: &str) -> Result<String, AhkError> {
     let id = script_id.trim().trim_end_matches(".ahk");
     if id.is_empty() {
         return Err(AhkError::Input("script id required".into()));
     }
-    bridge_get_text(&format!("/run/{id}.ahk"))
+    bridge_get_text(&format!("/run/{}.ahk", encoded(id)))
 }
 
 pub fn bridge_stop(script_id: &str) -> Result<String, AhkError> {
@@ -126,7 +134,7 @@ pub fn bridge_stop(script_id: &str) -> Result<String, AhkError> {
     if id.is_empty() {
         return Err(AhkError::Input("script id required".into()));
     }
-    bridge_get_text(&format!("/stop/{id}.ahk"))
+    bridge_get_text(&format!("/stop/{}.ahk", encoded(id)))
 }
 
 pub fn find_ahk_exe() -> Result<std::path::PathBuf, AhkError> {
@@ -161,44 +169,95 @@ pub fn find_ahk_exe() -> Result<std::path::PathBuf, AhkError> {
     ))
 }
 
-/// Start `ScriptletCOMBridge.ahk` and poll `/status` (Run path only; never on Quit).
+/// The port of the bridge, if its address is on this PC.
+pub fn bridge_port() -> Result<u16, AhkError> {
+    let base = bridge_base_url();
+    ["http://127.0.0.1:", "http://localhost:"]
+        .iter()
+        .find_map(|start| base.strip_prefix(start)?.parse().ok())
+        .ok_or_else(|| AhkError::Bridge(format!("{base} is not a bridge address on this PC")))
+}
+
+/// Refuse a bridge that serves other files than ours: it would run another copy of the script
+/// than the one shown and checked here.
+fn same_library(depot: &Path) -> Result<(), AhkError> {
+    let library = bridge_get_text("/api/status")
+        .ok()
+        .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+        .and_then(|info| info["library"].as_str().map(PathBuf::from));
+    let real = |path: &Path| path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+    let what = match library {
+        Some(library) if real(&library) == real(depot) => return Ok(()),
+        Some(library) => format!("serves {}, not {}", library.display(), depot.display()),
+        None => {
+            "is the old ScriptletCOMBridge.ahk, which starts scripts from its own folder".into()
+        }
+    };
+    Err(AhkError::Bridge(format!(
+        "the running bridge {what}. End it first: ahkcraft-mcp bridge stop"
+    )))
+}
+
+/// Start our own bridge if none answers, and wait for it (Run and Stop only; never on Quit).
 pub fn ensure_bridge(depot: &Path) -> Result<(), AhkError> {
     if bridge_status_ok() {
-        return Ok(());
+        return same_library(depot);
     }
-    let bridge_ahk = depot.join("ScriptletCOMBridge.ahk");
-    if !bridge_ahk.is_file() {
+    let port = bridge_port()?;
+    if let Some(holder) = port_holder(port) {
         return Err(AhkError::Bridge(format!(
-            "running scripts still needs the bridge from autohotkey-tools, and {} is missing",
-            bridge_ahk.display()
+            "port {port} is taken by {holder}, which is not a bridge"
         )));
     }
-    let ahk = find_ahk_exe()?;
-    std::process::Command::new(&ahk)
-        .arg(&bridge_ahk)
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn()
-        .map_err(|e| AhkError::Bridge(format!("start bridge: {e}")))?;
-    for _ in 0..60 {
-        thread::sleep(Duration::from_millis(500));
-        if bridge_status_ok() {
-            return Ok(());
-        }
+    start_bridge(depot, port)?;
+    if wait_until(bridge_status_ok) {
+        Ok(())
+    } else {
+        Err(AhkError::Bridge(format!(
+            "the bridge did not answer on port {port} after its start; \
+             `ahkcraft-mcp bridge serve` shows why"
+        )))
     }
-    Err(AhkError::Bridge(
-        "bridge did not answer /status after start".into(),
-    ))
+}
+
+/// End the bridge. Scripts it started keep running. False if there was none.
+pub fn stop_bridge() -> Result<bool, AhkError> {
+    if !bridge_status_ok() {
+        return Ok(false);
+    }
+    // The old bridge ends without an answer, so only its silence afterwards counts.
+    bridge_get_text("/exit").ok();
+    if wait_until(|| !bridge_status_ok()) {
+        Ok(true)
+    } else {
+        Err(AhkError::Bridge("the bridge still answers".into()))
+    }
+}
+
+fn wait_until(done: impl Fn() -> bool) -> bool {
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while !done() {
+        if Instant::now() > deadline {
+            return false;
+        }
+        thread::sleep(Duration::from_millis(100));
+    }
+    true
 }
 
 pub fn list_scriptlets(depot: &Path) -> Result<(Vec<ScriptletRow>, ListSource), AhkError> {
-    if bridge_status_ok() {
+    if bridge_status_ok() && same_library(depot).is_ok() {
         let rows = bridge_list_scriptlets()?;
         let enriched = catalog::enrich_rows(rows, depot)?;
         return Ok((enriched, ListSource::Bridge));
     }
-    let rows = catalog::catalog_from_depot(depot)?;
+    let mut rows = catalog::catalog_from_depot(depot)?;
+    let files = catalog::scan_paths(depot)?;
+    let running = running_scripts(find_ahk_exe().ok().as_deref())?;
+    for row in &mut rows {
+        let file = files.get(&row.id);
+        row.running = file.is_some_and(|path| running.iter().any(|script| script.runs(path)));
+    }
     Ok((rows, ListSource::Depot))
 }
 

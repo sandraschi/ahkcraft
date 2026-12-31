@@ -55,6 +55,13 @@ fn metadata_path(depot: &Path) -> PathBuf {
     depot.join("scriptlets").join("metadata.json")
 }
 
+/// Some Windows editors put a byte order mark in front, which is not JSON.
+fn read_metadata(path: &Path) -> Result<String, AhkError> {
+    let text = std::fs::read_to_string(path)
+        .map_err(|e| AhkError::Depot(format!("read {}: {e}", path.display())))?;
+    Ok(text.trim_start_matches('\u{feff}').to_string())
+}
+
 pub fn load_plugins_map(depot: &Path) -> Result<HashMap<String, CatalogPlugin>, AhkError> {
     load_plugins(depot)
 }
@@ -66,8 +73,7 @@ pub fn save_plugin_entry(
 ) -> Result<(), AhkError> {
     let path = metadata_path(depot);
     let mut root: serde_json::Value = if path.is_file() {
-        let text = std::fs::read_to_string(&path)
-            .map_err(|e| AhkError::Depot(format!("read {}: {e}", path.display())))?;
+        let text = read_metadata(&path)?;
         serde_json::from_str(&text)
             .map_err(|e| AhkError::Depot(format!("parse metadata.json: {e}")))?
     } else {
@@ -100,8 +106,7 @@ fn load_plugins(depot: &Path) -> Result<HashMap<String, PluginEntry>, AhkError> 
     if !path.is_file() {
         return Ok(HashMap::new());
     }
-    let text = std::fs::read_to_string(&path)
-        .map_err(|e| AhkError::Depot(format!("read {}: {e}", path.display())))?;
+    let text = read_metadata(&path)?;
     let parsed: CatalogFile = serde_json::from_str(&text)
         .map_err(|e| AhkError::Depot(format!("parse metadata.json: {e}")))?;
     Ok(parsed.plugins)
@@ -161,7 +166,7 @@ fn row_from_file(
     }
     ScriptletRow {
         id: id.to_string(),
-        name: id.replace('_', " "),
+        name: id.replace(['_', '-'], " "),
         description: read_description(path)
             .unwrap_or_else(|| format!("Run {}", id.replace(['_', '-'], " "))),
         category: "utilities".to_string(),
@@ -193,7 +198,8 @@ pub fn scan_depot_scriptlets(depot: &Path) -> Result<Vec<String>, AhkError> {
     Ok(scan_paths(depot)?.into_keys().collect())
 }
 
-fn scan_paths(depot: &Path) -> Result<BTreeMap<String, PathBuf>, AhkError> {
+/// Every script with its place. Of two with the same name the one nearer the top counts.
+pub(crate) fn scan_paths(depot: &Path) -> Result<BTreeMap<String, PathBuf>, AhkError> {
     let root = depot.join("scriptlets");
     if !root.is_dir() {
         return Err(AhkError::Depot(format!(
@@ -209,32 +215,47 @@ fn scan_paths(depot: &Path) -> Result<BTreeMap<String, PathBuf>, AhkError> {
 fn scan_dir(dir: &Path, ids: &mut BTreeMap<String, PathBuf>) -> Result<(), AhkError> {
     let entries = std::fs::read_dir(dir)
         .map_err(|e| AhkError::Depot(format!("read dir {}: {e}", dir.display())))?;
+    let mut below = Vec::new();
     for entry in entries.flatten() {
         let path = entry.path();
         if path.is_dir() {
-            if should_skip(&path) {
-                continue;
+            if !should_skip(&path) {
+                below.push(path);
             }
-            scan_dir(&path, ids)?;
             continue;
         }
         if path.extension() != Some(OsStr::new("ahk")) {
             continue;
         }
         if let Some(stem) = path.file_stem().and_then(|s| s.to_str()) {
-            ids.insert(stem.to_string(), path.clone());
+            ids.entry(stem.to_string()).or_insert_with(|| path.clone());
         }
+    }
+    below.sort();
+    for dir in &below {
+        scan_dir(dir, ids)?;
     }
     Ok(())
 }
 
 /// Offline catalog: metadata merged over directory scan.
 pub fn catalog_from_depot(depot: &Path) -> Result<Vec<ScriptletRow>, AhkError> {
-    let plugins = load_plugins(depot)?;
+    rows_of(depot, &load_plugins(depot)?)
+}
+
+/// The catalog without `metadata.json`.
+pub(crate) fn catalog_from_headers(depot: &Path) -> Result<Vec<ScriptletRow>, AhkError> {
+    rows_of(depot, &HashMap::new())
+}
+
+fn rows_of(
+    depot: &Path,
+    plugins: &HashMap<String, PluginEntry>,
+) -> Result<Vec<ScriptletRow>, AhkError> {
     let paths = scan_paths(depot)?;
     let mut rows: Vec<ScriptletRow> = paths
         .iter()
-        .map(|(id, path)| row_from_file(id, path, &plugins, false))
+        .map(|(id, path)| row_from_file(id, path, plugins, false))
         .collect();
     rows.sort_by(|a, b| a.id.cmp(&b.id));
     Ok(rows)

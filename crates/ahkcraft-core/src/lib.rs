@@ -1,13 +1,16 @@
-//! Depot and bridge for AhkCraft. The scripts stay AutoHotkey; this crate does not run them.
+//! Script library and bridge for AhkCraft. The scripts stay AutoHotkey.
 #![forbid(unsafe_code)]
 
 mod bridge;
+pub mod bridge_server;
 mod catalog;
+mod detached;
 mod header;
 pub mod library;
 mod lint;
 mod lint_engine;
 mod ops;
+mod processes;
 mod promote;
 mod python_bridge;
 
@@ -16,8 +19,12 @@ use std::net::{SocketAddr, TcpStream};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-pub use bridge::{bridge_base_url, bridge_status_ok, find_ahk_exe, ListSource};
+pub use bridge::{
+    bridge_base_url, bridge_port, bridge_status_ok, ensure_bridge, find_ahk_exe, stop_bridge,
+    ListSource,
+};
 pub use catalog::{catalog_from_depot, scriptlet_path, ScriptletRow};
+pub use detached::SERVE_FLAG;
 pub use lint::{lint_editor_buffer, lint_scriptlet, lint_scriptlets_tree};
 pub use lint::{LintFinding, LintReport};
 pub use ops::{ahk_dev_ops, scriptlet_ops, AutomationRoots};
@@ -77,16 +84,15 @@ pub fn find_depot() -> Option<PathBuf> {
     resolve_depot().ok()
 }
 
-/// The script library in use: `AHKCRAFT_DEPOT`, else the old tools repo, else `library/` of
-/// a source checkout, else the built-in library, unpacked to the user's folder.
-///
-/// The tools repo comes before our own library only while the old bridge runs the scripts:
-/// it starts them from there, so listing another copy would show scripts it cannot run.
+/// The script library in use: `AHKCRAFT_DEPOT`, else `library/` of a source checkout, else the
+/// built-in library, unpacked to the user's folder.
 pub fn resolve_depot() -> Result<PathBuf, AhkError> {
     if let Ok(raw) = std::env::var("AHKCRAFT_DEPOT") {
         let path = PathBuf::from(raw);
         if path.join("scriptlets").is_dir() {
-            return Ok(path);
+            // The bridge and the scripts run in other folders than we do.
+            return std::path::absolute(&path)
+                .map_err(|e| AhkError::Depot(format!("{}: {e}", path.display())));
         }
     }
     let mut starts = Vec::new();
@@ -98,15 +104,13 @@ pub fn resolve_depot() -> Result<PathBuf, AhkError> {
             starts.push(parent.to_path_buf());
         }
     }
-    let above = || starts.iter().flat_map(|s| s.ancestors());
-    let tools = above().map(|dir| dir.join("autohotkey-tools"));
-    let checkout = above()
+    let checkout = starts
+        .iter()
+        .flat_map(|start| start.ancestors())
         .filter(|dir| dir.join("crates").join("ahkcraft-core").is_dir())
-        .map(|dir| dir.join("library"));
-    if let Some(path) = tools
-        .chain(checkout)
-        .find(|dir| dir.join("scriptlets").is_dir())
-    {
+        .map(|dir| dir.join("library"))
+        .find(|dir| dir.join("scriptlets").is_dir());
+    if let Some(path) = checkout {
         return Ok(path);
     }
     library::user_library()
@@ -155,12 +159,8 @@ pub fn dispatch_run(script_id: &str) -> Result<DispatchResult, AhkError> {
 }
 
 pub fn dispatch_stop(script_id: &str) -> Result<DispatchResult, AhkError> {
-    resolve_depot()?;
-    if !bridge::bridge_status_ok() {
-        return Err(AhkError::Bridge(
-            "bridge is down; cannot stop via HTTP".into(),
-        ));
-    }
+    let depot = resolve_depot()?;
+    bridge::ensure_bridge(&depot)?;
     let message = bridge::bridge_stop(script_id)?;
     let ok = message.contains("SUCCESS") || message.contains("INFO:");
     Ok(DispatchResult::Action { ok, message })
