@@ -187,13 +187,25 @@ pub fn bridge_port() -> Result<u16, AhkError> {
         .ok_or_else(|| AhkError::Bridge(format!("{base} is not a bridge address on this PC")))
 }
 
+/// What the running bridge says about itself; the old AutoHotkey bridge says nothing.
+fn bridge_info(key: &str) -> Option<String> {
+    let info: Value = serde_json::from_str(&bridge_get_text("/api/status").ok()?).ok()?;
+    Some(info[key].as_str()?.to_string())
+}
+
+/// Is the running bridge from an older version than this program?
+fn bridge_is_older() -> bool {
+    let numbers = |version: &str| -> Option<Vec<u32>> {
+        version.split('.').map(|part| part.parse().ok()).collect()
+    };
+    let running = bridge_info("version").and_then(|version| numbers(&version));
+    running.is_some_and(|running| Some(running) < numbers(env!("CARGO_PKG_VERSION")))
+}
+
 /// Refuse a bridge that serves other files than ours: it would run another copy of the script
 /// than the one shown and checked here.
 fn same_library(depot: &Path) -> Result<(), AhkError> {
-    let library = bridge_get_text("/api/status")
-        .ok()
-        .and_then(|text| serde_json::from_str::<Value>(&text).ok())
-        .and_then(|info| info["library"].as_str().map(PathBuf::from));
+    let library = bridge_info("library").map(PathBuf::from);
     let real = |path: &Path| path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
     let what = match library {
         Some(library) if real(&library) == real(depot) => return Ok(()),
@@ -208,9 +220,14 @@ fn same_library(depot: &Path) -> Result<(), AhkError> {
 }
 
 /// Start our own bridge if none answers, and wait for it (Run and Stop only; never on Quit).
+/// One from before an update is replaced; the scripts it started keep running.
 pub fn ensure_bridge(depot: &Path) -> Result<(), AhkError> {
     if bridge_status_ok() {
-        return same_library(depot);
+        same_library(depot)?;
+        if !bridge_is_older() {
+            return Ok(());
+        }
+        stop_bridge()?;
     }
     let port = bridge_port()?;
     if let Some(holder) = port_holder(port) {

@@ -1,12 +1,14 @@
 //! AhkCraft window. Lists the library and drives the bridge, which is this program again,
 //! started with `--bridge-serve`.
 #![forbid(unsafe_code)]
+// Without this a black console window opens beside the released program.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod app;
 mod editor;
 mod welcome;
 
-use ahkcraft_core::{bridge_port, bridge_server, AhkError, SERVE_FLAG};
+use ahkcraft_core::{serve_bridge, SERVE_FLAG};
 use craft_biz_ui::app::{Args, Shell};
 use craft_biz_ui::catalog::Catalog;
 use craft_biz_ui::{help, shell};
@@ -30,7 +32,7 @@ fn trf(text: &str, values: &[(&str, &dyn Display)]) -> String {
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let result = if args.first().is_some_and(|arg| arg == SERVE_FLAG) {
-        serve(&args)
+        serve_bridge(&args).map_err(|e| e.to_string())
     } else {
         window(args)
     };
@@ -41,16 +43,6 @@ fn main() -> ExitCode {
             ExitCode::FAILURE
         }
     }
-}
-
-fn serve(args: &[String]) -> Result<(), String> {
-    let given = args.iter().skip_while(|arg| *arg != "--port").nth(1);
-    let port = given.map_or_else(bridge_port, |text| {
-        text.parse()
-            .map_err(|_| AhkError::Input(format!("not a port: {text}")))
-    });
-    port.and_then(bridge_server::serve)
-        .map_err(|e| e.to_string())
 }
 
 fn window(mut given: Vec<String>) -> Result<(), String> {

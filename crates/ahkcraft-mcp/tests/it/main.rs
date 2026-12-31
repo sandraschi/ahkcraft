@@ -2,7 +2,7 @@
 
 use std::error::Error;
 use std::fs;
-use std::io::Write;
+use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::path::PathBuf;
 use std::process::{Command, Output, Stdio};
@@ -186,5 +186,61 @@ fn a_foreign_program_on_the_port_is_reported() -> Result<(), Box<dyn Error>> {
         assert!(holder_is_named, "{}", text(&start));
     }
     std::net::TcpStream::connect(("127.0.0.1", setup.port))?;
+    Ok(())
+}
+
+/// After an update the bridge of the older version is still running. Starting ours replaces it.
+#[test]
+fn an_older_bridge_is_replaced() -> Result<(), Box<dyn Error>> {
+    let mut setup = Setup::new("older")?;
+    let listener = TcpListener::bind(("127.0.0.1", 0))?;
+    setup.port = listener.local_addr()?.port();
+    let library = setup.depot.join("library").canonicalize()?;
+    let older = serde_json::json!({"version": "0.0.9", "library": library}).to_string();
+    let bridge = std::thread::spawn(move || {
+        for mut stream in listener.incoming().flatten() {
+            let mut request = [0; 1024];
+            let count = stream.read(&mut request).unwrap_or(0);
+            let request = String::from_utf8_lossy(&request[..count]).into_owned();
+            let body = match request.split(' ').nth(1) {
+                Some("/status") => "Server running",
+                Some("/api/status") => &older,
+                Some("/exit") => return,
+                _ => "",
+            };
+            let size = body.len();
+            let head = format!("HTTP/1.1 200 OK\r\nContent-Length: {size}\r\n");
+            write!(stream, "{head}Connection: close\r\n\r\n{body}").ok();
+        }
+    });
+    let start = setup.cli(&["bridge", "start"])?;
+    assert!(start.status.success(), "{}", text(&start));
+    let url = format!("http://127.0.0.1:{}/api/status", setup.port);
+    let info: serde_json::Value = ureq::get(&url).call()?.into_json()?;
+    assert_eq!(info["program"], "ahkcraft-bridge");
+    bridge.join().map_err(|_| "the older bridge failed")?;
+    Ok(())
+}
+
+/// On a new PC the library folder does not exist yet. The server makes it if it lies in the
+/// folder it may write to, and only then.
+#[test]
+fn the_server_unpacks_the_library_only_into_its_folder() -> Result<(), Box<dyn Error>> {
+    let setup = Setup::new("fresh")?;
+    let library = setup.depot.join("home").join("AhkCraft").join("library");
+    let serve = |root: &std::path::Path| {
+        setup
+            .command(&["--mcp", "--automation-read-root"])
+            .arg(root)
+            .arg("--automation-write-root")
+            .arg(root)
+            .stdin(Stdio::null())
+            .output()
+    };
+    assert!(serve(&setup.depot.join("other"))?.status.success());
+    assert!(!library.exists());
+    let start = serve(&library)?;
+    assert!(start.status.success(), "{}", text(&start));
+    assert!(library.join("scriptlets").is_dir());
     Ok(())
 }

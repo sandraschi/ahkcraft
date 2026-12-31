@@ -6,7 +6,7 @@
 
 use crate::catalog::{catalog_from_depot, catalog_from_headers, scan_paths};
 use crate::processes::{port_holder, running_scripts, stop, RunningScript};
-use crate::{detached, find_ahk_exe, resolve_depot, AhkError};
+use crate::{detached, find_ahk_exe, AhkError};
 use craft_http_server::{
     host_matches_loopback, read_head, write_response, Head, RequestError, Response,
     DEFAULT_MAX_HEAD_BYTES, MAX_HEADERS,
@@ -57,17 +57,15 @@ struct State {
 }
 
 /// Run the bridge until someone ends it. `/restart` starts a fresh process in its place.
-pub fn serve(port: u16) -> Result<(), AhkError> {
-    let config = BridgeConfig {
+pub fn serve(port: u16, depot: &Path) -> Result<(), AhkError> {
+    let bridge = Bridge::bind(BridgeConfig {
         port,
-        depot: resolve_depot()?,
+        depot: depot.to_path_buf(),
         ahk_exe: None,
-    };
-    let depot = config.depot.clone();
-    let bridge = Bridge::bind(config)?;
+    })?;
     match bridge.run() {
         Ended::Exit => Ok(()),
-        Ended::Restart => detached::start_bridge(&depot, port),
+        Ended::Restart => detached::start_bridge(depot, port),
     }
 }
 

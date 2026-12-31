@@ -6,10 +6,10 @@ mod mcp;
 use ahkcraft_core::{
     ahk_dev_ops, bridge_port, bridge_server, dispatch, dispatch_run, dispatch_stop, ensure_bridge,
     find_depot,
-    library::{library_report, never_unpack},
-    lint_scriptlet, lint_scriptlets_tree, resolve_depot, scriptlet_ops, status_report, stop_bridge,
-    tools_schema, AhkError, AutomationRoots, Command, DispatchResult, LintReport, ListSource,
-    SERVE_FLAG,
+    library::{library_report, never_unpack, unpack_inside},
+    lint_scriptlet, lint_scriptlets_tree, resolve_depot, scriptlet_ops, serve_bridge,
+    status_report, stop_bridge, tools_schema, AhkError, AutomationRoots, Command, DispatchResult,
+    LintReport, ListSource, SERVE_FLAG,
 };
 use mcp::run_mcp_stdio;
 use std::env;
@@ -18,7 +18,13 @@ use std::process::ExitCode;
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
     if args.first().is_some_and(|a| a == SERVE_FLAG) {
-        return bridge_command(Some("serve"), &args);
+        return match serve_bridge(&args) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("{e}");
+                ExitCode::FAILURE
+            }
+        };
     }
     if args.iter().any(|a| a == "--mcp") {
         return run_mcp_mode(&args);
@@ -108,7 +114,9 @@ fn run_mcp_mode(args: &[String]) -> ExitCode {
         eprintln!("ahkcraft-mcp --mcp requires --automation-read-root and --automation-write-root");
         return ExitCode::from(2);
     };
-    match AutomationRoots::normalize(read.into(), write.into()) {
+    let roots = unpack_inside(write.as_ref())
+        .and_then(|()| AutomationRoots::normalize(read.into(), write.into()));
+    match roots {
         Ok(roots) => {
             never_unpack();
             run_mcp_stdio(roots);
@@ -134,7 +142,9 @@ fn bridge_command(verb: Option<&str>, args: &[String]) -> ExitCode {
         None => bridge_port(),
     };
     let result = match verb {
-        Some("serve") => port.and_then(bridge_server::serve).map(|()| "bridge ended"),
+        Some("serve") => port
+            .and_then(|port| bridge_server::serve(port, &resolve_depot()?))
+            .map(|()| "bridge ended"),
         Some("start") => resolve_depot()
             .and_then(|depot| ensure_bridge(&depot))
             .map(|()| "bridge is running"),

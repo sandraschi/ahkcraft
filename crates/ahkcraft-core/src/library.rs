@@ -48,17 +48,30 @@ pub fn never_unpack() {
     READ_ONLY.store(true, Ordering::Relaxed);
 }
 
+fn user_library_dir() -> Result<PathBuf, AhkError> {
+    // Not %LOCALAPPDATA%: a server started by a packaged desktop app can get a
+    // private copy of that folder, and would then see other scripts than the window.
+    let home = std::env::home_dir()
+        .ok_or_else(|| AhkError::Depot("no user folder for the script library".into()))?;
+    Ok(home.join("AhkCraft").join("library"))
+}
+
+/// Unpack or update the user's copy if all of it lies inside `write_root`. The MCP server calls
+/// this before `never_unpack`: on a new PC its folder does not exist yet.
+pub fn unpack_inside(write_root: &Path) -> Result<(), AhkError> {
+    if user_library_dir()?.starts_with(write_root) {
+        user_library()?;
+    }
+    Ok(())
+}
+
 /// The library in the user's folder, brought up to date once per run.
 pub fn user_library() -> Result<PathBuf, AhkError> {
     let _guard = SYNC.lock().unwrap_or_else(PoisonError::into_inner);
     if let Some((dir, _)) = USER_LIBRARY.get() {
         return Ok(dir.clone());
     }
-    // Not %LOCALAPPDATA%: a server started by a packaged desktop app can get a
-    // private copy of that folder, and would then see other scripts than the window.
-    let home = std::env::home_dir()
-        .ok_or_else(|| AhkError::Depot("no user folder for the script library".into()))?;
-    let dir = home.join("AhkCraft").join("library");
+    let dir = user_library_dir()?;
     let unpacked = || dir.join("scriptlets").is_dir();
     if READ_ONLY.load(Ordering::Relaxed) {
         return if unpacked() {

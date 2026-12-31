@@ -1,17 +1,16 @@
 //! Starting the bridge as a process of its own, without a console window.
 
-use crate::AhkError;
+use crate::{bridge_port, bridge_server, resolve_depot, AhkError};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Command;
+use std::sync::OnceLock;
 
 /// The argument both programs understand as "be the bridge".
 pub const SERVE_FLAG: &str = "--bridge-serve";
 
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-#[cfg(windows)]
-const CREATE_BREAKAWAY_FROM_JOB: u32 = 0x0100_0000;
 
 #[cfg(windows)]
 pub fn no_window(command: &mut Command) {
@@ -24,20 +23,31 @@ pub fn no_window(_command: &mut Command) {}
 
 /// Names of the copies the bridge runs from.
 const COPY_PREFIX: &str = "ahkcraft-bridge-";
-/// Tells such a copy which program it was made from.
-const ORIGIN_VAR: &str = "AHKCRAFT_BRIDGE_ORIGIN";
+/// The program this process was copied from, if it is such a copy.
+static ORIGIN: OnceLock<PathBuf> = OnceLock::new();
+
+/// Be the bridge, as `start_bridge` asked for it on the command line.
+pub fn serve(args: &[String]) -> Result<(), AhkError> {
+    let value = |name: &str| args.iter().skip_while(|arg| *arg != name).nth(1);
+    let port = match value("--port") {
+        Some(text) => text
+            .parse()
+            .map_err(|_| AhkError::Input(format!("not a port: {text}")))?,
+        None => bridge_port()?,
+    };
+    let depot = value("--library").map_or_else(resolve_depot, |path| Ok(path.into()))?;
+    if let Some(origin) = value("--origin") {
+        ORIGIN.set(origin.into()).ok();
+    }
+    bridge_server::serve(port, &depot)
+}
 
 /// The installed program: this one, or for a bridge the one it was copied from.
 fn program() -> Result<PathBuf, AhkError> {
-    let own =
-        std::env::current_exe().map_err(|e| AhkError::Bridge(format!("own program path: {e}")))?;
-    let is_copy = own
-        .file_name()
-        .is_some_and(|name| name.to_string_lossy().starts_with(COPY_PREFIX));
-    Ok(std::env::var_os(ORIGIN_VAR)
-        .map(PathBuf::from)
-        .filter(|origin| is_copy && origin.is_file())
-        .unwrap_or(own))
+    if let Some(origin) = ORIGIN.get().filter(|origin| origin.is_file()) {
+        return Ok(origin.clone());
+    }
+    std::env::current_exe().map_err(|e| AhkError::Bridge(format!("own program path: {e}")))
 }
 
 /// A copy of `program` in `folder`, for the bridge to run from. A running program cannot be
@@ -85,57 +95,82 @@ fn bridge_program() -> Result<(PathBuf, PathBuf), AhkError> {
     Ok((copy.unwrap_or_else(|| origin.clone()), origin))
 }
 
+/// A path as one argument of a Windows command line. It cannot contain a quote, but a backslash
+/// at its end would take the closing quote with it.
+#[cfg(any(windows, test))]
+fn quoted(path: &Path) -> Result<String, AhkError> {
+    let text = path
+        .to_str()
+        .ok_or_else(|| AhkError::Bridge(format!("unusual characters in {}", path.display())))?;
+    let name = text.trim_end_matches('\\');
+    let slashes = text.len() - name.len();
+    Ok(format!("\"{name}{}\"", "\\".repeat(2 * slashes)))
+}
+
 /// Start this program again as the bridge.
 ///
-/// On Windows it goes through PowerShell's `Start-Process`. A process started directly inherits
-/// the open pipes of this one, and Rust has no stable way to prevent that: whoever reads our
-/// output would then wait until the bridge ends. All paths travel as variables, because
-/// `Start-Process` does not quote arguments and PowerShell has several kinds of quote.
+/// `std::process` would hand down the open pipes of this process: whoever reads our output would
+/// then wait until the bridge ends. `winsafe` can start a process without them. Its parameter for
+/// environment variables must stay empty: version 0.0.29 frees them before the call.
 #[cfg(windows)]
 pub fn start_bridge(depot: &Path, port: u16) -> Result<(), AhkError> {
-    use std::os::windows::process::CommandExt;
+    use winsafe::{co::CREATE, CreateProcess, STARTUPINFO};
     let (exe, origin) = bridge_program()?;
-    let script = format!(
-        "$ErrorActionPreference = 'Stop'; Start-Process -WindowStyle Hidden \
-         -FilePath $env:AHKCRAFT_BRIDGE_EXE -ArgumentList '{SERVE_FLAG}','--port','{port}'"
+    let line = format!(
+        "{} {SERVE_FLAG} --port {port} --library {} --origin {}",
+        quoted(&exe)?,
+        quoted(depot)?,
+        quoted(&origin)?
     );
-    let root = std::env::var_os("SystemRoot").map_or_else(|| r"C:\Windows".into(), PathBuf::from);
-    let powershell = root.join(r"System32\WindowsPowerShell\v1.0\powershell.exe");
-    let start = |flags: u32| {
-        Command::new(&powershell)
-            .args(["-NoProfile", "-NonInteractive", "-Command", &script])
-            .env("AHKCRAFT_DEPOT", depot)
-            .env("AHKCRAFT_BRIDGE_EXE", &exe)
-            .env(ORIGIN_VAR, &origin)
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .creation_flags(flags)
-            .status()
+    // Not in the caller's folder, which could then not be moved or removed.
+    let folder = exe.parent().and_then(Path::to_str);
+    let start = |flags| {
+        CreateProcess(
+            exe.to_str(),
+            Some(&line),
+            None,
+            None,
+            false,
+            flags,
+            &[],
+            folder,
+            &mut STARTUPINFO::default(),
+        )
     };
     // Outside the caller's job, so that closing the caller does not end the bridge. A job may
     // forbid leaving it; then inside is the best there is.
-    let status = start(CREATE_NO_WINDOW | CREATE_BREAKAWAY_FROM_JOB)
-        .or_else(|_| start(CREATE_NO_WINDOW))
-        .map_err(|e| AhkError::Bridge(format!("start bridge: {e}")))?;
-    if status.success() {
-        Ok(())
-    } else {
-        Err(AhkError::Bridge(format!("start bridge: {status}")))
-    }
+    start(CREATE::NO_WINDOW | CREATE::BREAKAWAY_FROM_JOB)
+        .or_else(|_| start(CREATE::NO_WINDOW))
+        .map(drop)
+        .map_err(|e| AhkError::Bridge(format!("start bridge: {e}")))
 }
 
 #[cfg(not(windows))]
 pub fn start_bridge(depot: &Path, port: u16) -> Result<(), AhkError> {
+    use std::process::Stdio;
     let (exe, origin) = bridge_program()?;
     Command::new(exe)
-        .args([SERVE_FLAG, "--port", &port.to_string()])
-        .env("AHKCRAFT_DEPOT", depot)
-        .env(ORIGIN_VAR, origin)
+        .args([SERVE_FLAG, "--port", &port.to_string(), "--library"])
+        .arg(depot)
+        .arg("--origin")
+        .arg(origin)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn()
         .map(|_| ())
         .map_err(|e| AhkError::Bridge(format!("start bridge: {e}")))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::quoted;
+    use std::path::Path;
+
+    #[test]
+    fn a_backslash_at_the_end_does_not_eat_the_quote() -> Result<(), crate::AhkError> {
+        assert_eq!(quoted(Path::new(r"C:\my scripts"))?, r#""C:\my scripts""#);
+        assert_eq!(quoted(Path::new(r"D:\"))?, r#""D:\\""#);
+        Ok(())
+    }
 }

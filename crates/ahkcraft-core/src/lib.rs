@@ -26,7 +26,7 @@ pub use bridge::{
     ListSource,
 };
 pub use catalog::{catalog_from_depot, scriptlet_path, ScriptletRow};
-pub use detached::SERVE_FLAG;
+pub use detached::{serve as serve_bridge, SERVE_FLAG};
 pub use lint::{lint_editor_buffer, lint_scriptlet, lint_scriptlets_tree, lint_source_text};
 pub use lint::{LintFinding, LintReport};
 pub use ops::{ahk_dev_ops, scriptlet_ops, AutomationRoots};
