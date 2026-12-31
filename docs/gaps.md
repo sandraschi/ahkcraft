@@ -14,5 +14,5 @@ As of 2026-12-31.
 - The linter knows AutoHotkey 2.0. New words of the 2.1 test versions (modules, structs) have no rules.
 - German is a machine translation that no person has reviewed. The other languages of the shared shell show AhkCraft's own texts in English.
 - `HELP.md` and the script descriptions are in English only.
-- With AutoHotkey 2.0.28 or newer the iPad strip may sit elsewhere on screens with scaling, because `Gui.Move` changed. Not tried; developed with 2.0.19.
+- On screens with scaling, a double click on the drag bar of the iPad strip puts it slightly past the right edge of its target window: the script counts its own width without scaling. Seen in the code, not tried.
 - Windows only.
