@@ -5,22 +5,21 @@ The COM bridge lets our HTML launcher talk to AutoHotkey scriptlets. It removes 
 ## Data Flow
 
 ```
-Browser (launcher_enhanced.html)
+Browser (dashboard)
       │  fetch /run/scriptlet
       ▼
-PowerShell HTTP server (utils/scriptlet_bridge.ps1)
-      │  Start-Process AutoHotkey.exe "<script>" /ErrorStdOut /Warn All,Off
+AhkCraft bridge (127.0.0.1:10764)
+      │  AutoHotkey64.exe "<script>"
       ▼
 AutoHotkey Scriptlet (logs + GUI + hotkeys)
 ```
 
 ## Bridge Responsibilities
 
-- Serve `/run`, `/stop`, `/status`, and `/dashboard` on **`http://127.0.0.1:10764`** (fleet port 10764). Single port only; zombie kill before bind.  
-- Launch AutoHotkey with `/ErrorStdOut` and `/Warn All,Off`.  
-- Enforce a strict timeout (default 10 s) and throttle (default 5 concurrent).  
-- Terminate stray processes via `CloseMainWindow()` then `Kill()` if needed.  
-- Persist harness logs to `logs\bugbash\harness_errors.log`.
+- Serve `/run`, `/stop`, `/status`, and `/dashboard` on **`http://127.0.0.1:10764`** (fleet port 10764). If another program has the port, the bridge names it and leaves it alone.  
+- Answer this PC and its own dashboard only, never another web site.  
+- Start only scripts of the library, and stop exactly the script named.  
+- Keep running when the AhkCraft window is closed. `ahkcraft-mcp bridge stop` ends it; scripts keep running.
 
 ## Scriptlet Contracts
 

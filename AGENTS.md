@@ -69,8 +69,8 @@ AhkCraft juggles the AutoHotkey library. `cargo xtask ci` before a commit.
 ## This repository
 
 - **Pure Rust** - no Python, `uv`, or subprocesses to `autohotkey-mcp` / `autohotkey-linter` in finished code (T3R removes interim bridges). Linter lives in Rust (`ahkcraft-core`). Full CLI + MCP per craft-contrib.
-- Scripts: `library/`, built in by `crates/ahkcraft-core/build.rs`. Edit them here, not in `autohotkey-tools`. Until phase 2 of `docs/ABSORPTION_PLAN.md` a sibling `autohotkey-tools` is still used first, because the old bridge runs scripts from there; `AHKCRAFT_DEPOT` overrides both.
-- Bridge: client of `127.0.0.1:10764` only. This app does not bind that port.
+- Scripts: `library/`, built in by `crates/ahkcraft-core/build.rs`. Edit them here, not in `autohotkey-tools`. `AHKCRAFT_DEPOT` points at another copy.
+- Bridge: `bridge_server.rs`, served on `127.0.0.1:10764` by either program with `--bridge-serve`. Work on it with another port (`AHKCRAFT_BRIDGE_URL`); 10764 is in daily use.
 - Spec: `mcp-central-docs/projects/ahkcraft/PRD.md`, plan `PLAN.md` tier **T3R**.
 - Floor: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\craft-floor.ps1`
 - Gate: `cargo run --manifest-path xtask\Cargo.toml -- ci`

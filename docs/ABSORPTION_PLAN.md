@@ -1,6 +1,6 @@
 # AhkCraft absorbs autohotkey-mcp: plan
 
-Status: APPROVED by Sandra in chat, 2026-12-31. Phases 0 and 1 are done, phase 2 is next.
+Status: APPROVED by Sandra in chat, 2026-12-31. Phases 0 and 1 are done. Phase 2 is built and tested on other ports; port 10764 on Goliath is not switched yet.
 Written: 2026-12-31, claude.
 Directive (Sandra, chat, 2026-12-31): "ahkcraft has to swallow all of autohotkey-mcp, including the bridge and the script collection so it becomes standalone."
 
@@ -98,7 +98,7 @@ Each phase ends in a state that works, with a session-log entry. At most 10 file
 - Ignore logs and personal files under `library/`.
 - Verify: the catalog equals the 69-row fixture. Tests cover first unpack, update with a changed file, update with a deleted file.
 - Result 2026-12-31: 87 files imported from `ef92d9e` in 9 commits; the only change is em dashes to hyphens, because the fleet text guard refuses them. Ids, paths and header descriptions equal the fixture. Names and categories come from `metadata.json`, so they differ from the old bridge's guesses.
-- Lookup order until phase 2: `AHKCRAFT_DEPOT`, sibling `autohotkey-tools`, `library/` of a checkout, unpacked copy in `%USERPROFILE%\AhkCraft\library`. The old repo stays ahead of our own library because the old bridge starts scripts from there. **Phase 2 must move it out of the list.** Until then an edit in `library/` has no effect on a machine that has `autohotkey-tools`.
+- Lookup order until phase 2 (since then without `autohotkey-tools`): `AHKCRAFT_DEPOT`, sibling `autohotkey-tools`, `library/` of a checkout, unpacked copy in `%USERPROFILE%\AhkCraft\library`. The old repo stays ahead of our own library because the old bridge starts scripts from there. **Phase 2 must move it out of the list.** Until then an edit in `library/` has no effect on a machine that has `autohotkey-tools`.
 - The saved setting for the folder waits for the Settings page in phase 4.
 - Left in the old repo: 13 chess SVG files (no script uses them, origin not recorded), 13 unused files of `lib/`, `scriptlets/docs/`, other script READMEs, `ollama_chat.ini`, `test_result.txt`. `quick_notes.ini`, `scroll_widget.ini` and `stockfish.exe` are personal or local: copy them on Goliath at the phase 2 switch.
 - `metadata.json` and `macros.md` are single files. Someone who edited theirs keeps it and does not get new entries.
@@ -116,6 +116,14 @@ Each phase ends in a state that works, with a session-log entry. At most 10 file
 - Move the dashboard over and correct its text about the old repos. Lesson 6 of its school is also wrong: the description line needs a colon (`; @description: ...`), `@name` is not read, and drafts in `ai_generated` do appear in the list.
 - Verify: answers match the fixtures, except the faults listed in their README. Then switch 10764 on Goliath, with Sandra's OK because it stops the running bridge. Dashboard and iPad strip checked by hand.
 - Way back: stop the new bridge, start `ScriptletCOMBridge.ahk`.
+- Result 2026-12-31: built in `bridge_server.rs`, `processes.rs`, `detached.rs`. All recorded answers match except the listed faults, and three choices: a name without `.ahk` also starts, `OPTIONS` gets 405, categories come from `metadata.json`. Tried with real AutoHotkey and in the browser on a free port: run, list, stop, restart, dashboard.
+- `/scriptlets` also lists `pids`, and `/stop?pid=` ends one copy.
+- The bridge is started through PowerShell `Start-Process`. Started directly it keeps the pipes of its caller open, and whoever reads the output of `ahkcraft-mcp run` waits until the bridge ends (measured). Rust has no stable switch for that yet.
+- It runs from a copy in `%USERPROFILE%\AhkCraft\bridge`, because a running program cannot be replaced and `start.ps1` took it for the open window. The phase 5 installer must still stop it to update it.
+- A client refuses a bridge with another library, the old bridge included.
+- `craft-http-server` brings 74 more packages into `Cargo.lock` through `craft-platform`; all pass `cargo deny`.
+- Checked by a separate agent: 15 findings, 13 fixed. A bridge that fails to start now says how to see the reason. The fixes were not reviewed again. Left: `autohotkey-mcp` raises an error where it used to return a text, because errors now have an error status (that repo is retired in phase 6); `HANDOVER.md` is old and stays as it is.
+- Still to do at the switch: copy `quick_notes.ini`, `scroll_widget.ini`, `stockfish.exe`; check dashboard and iPad strip by hand.
 
 ### Phase 3: agent tools, no Python
 

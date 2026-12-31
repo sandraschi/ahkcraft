@@ -1,5 +1,5 @@
 # craft.config.psd1 - AhkCraft. The window takes no port.
-# The bridge on 10764 stays ScriptletCOMBridge.ahk.
+# The bridge on 10764 is a copy of the same program, ahkcraft-bridge-*.exe.
 @{
     Name        = 'ahkcraft'
     Display     = 'AhkCraft'
