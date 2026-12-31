@@ -4,10 +4,11 @@
 mod mcp;
 
 use ahkcraft_core::{
-    ahk_dev_ops, dispatch, dispatch_run, dispatch_stop, find_depot,
+    ahk_dev_ops, bridge_port, bridge_server, dispatch, dispatch_run, dispatch_stop, ensure_bridge,
+    find_depot,
     library::{library_report, never_unpack},
-    lint_scriptlet, lint_scriptlets_tree, resolve_depot, scriptlet_ops, status_report, AhkError,
-    AutomationRoots, Command, DispatchResult, LintReport, ListSource,
+    lint_scriptlet, lint_scriptlets_tree, resolve_depot, scriptlet_ops, status_report, stop_bridge,
+    AhkError, AutomationRoots, Command, DispatchResult, LintReport, ListSource, SERVE_FLAG,
 };
 use mcp::run_mcp_stdio;
 use std::env;
@@ -15,6 +16,9 @@ use std::process::ExitCode;
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
+    if args.first().is_some_and(|a| a == SERVE_FLAG) {
+        return bridge_command(Some("serve"), &args);
+    }
     if args.iter().any(|a| a == "--mcp") {
         return run_mcp_mode(&args);
     }
@@ -36,6 +40,7 @@ fn main() -> ExitCode {
         },
         Some("lint-tree") => print_lint_tree(),
         Some("library") => print_library(),
+        Some("bridge") => bridge_command(iter.next().map(String::as_str), &args),
         Some("scriptlet-ops") => {
             let op = iter.next().map(String::as_str).unwrap_or("list");
             let script_id = iter.next().map(String::as_str);
@@ -88,6 +93,44 @@ fn run_mcp_mode(args: &[String]) -> ExitCode {
     }
 }
 
+/// `serve` stays in the foreground, `start` leaves a bridge running on its own.
+fn bridge_command(verb: Option<&str>, args: &[String]) -> ExitCode {
+    if verb != Some("serve") && args.iter().any(|a| a == "--port") {
+        eprintln!("--port is for serve; start and stop use the address in AHKCRAFT_BRIDGE_URL");
+        return ExitCode::from(2);
+    }
+    let port = match flag_value(args, "--port") {
+        Some(text) => text
+            .parse()
+            .map_err(|_| AhkError::Input(format!("not a port: {text}"))),
+        None => bridge_port(),
+    };
+    let result = match verb {
+        Some("serve") => port.and_then(bridge_server::serve).map(|()| "bridge ended"),
+        Some("start") => resolve_depot()
+            .and_then(|depot| ensure_bridge(&depot))
+            .map(|()| "bridge is running"),
+        Some("stop") => stop_bridge().map(|was_up| {
+            if was_up {
+                "bridge stopped; scripts keep running"
+            } else {
+                "bridge was not running"
+            }
+        }),
+        _ => return usage_exit(),
+    };
+    match result {
+        Ok(message) => {
+            println!("{message}");
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            eprintln!("{e}");
+            ExitCode::from(1)
+        }
+    }
+}
+
 fn flag_value(args: &[String], name: &str) -> Option<String> {
     args.iter()
         .position(|a| a == name)
@@ -96,7 +139,7 @@ fn flag_value(args: &[String], name: &str) -> Option<String> {
 
 fn usage_exit() -> ExitCode {
     eprintln!(
-        "usage: ahkcraft-mcp [status|list|run ID|stop ID|lint ID|lint-tree|library|scriptlet-ops OP [ID]|dev-ops OP [prompt]]"
+        "usage: ahkcraft-mcp [status|list|run ID|stop ID|lint ID|lint-tree|library|bridge serve|start|stop|scriptlet-ops OP [ID]|dev-ops OP [prompt]]"
     );
     eprintln!("       ahkcraft-mcp --mcp --automation-read-root PATH --automation-write-root PATH");
     ExitCode::from(2)

@@ -1,16 +1,29 @@
-//! AhkCraft window. Lists the depot and drives the bridge. It does not bind 10764.
+//! AhkCraft window. Lists the library and drives the bridge, which is this program again,
+//! started with `--bridge-serve`.
 #![forbid(unsafe_code)]
 
 use ahkcraft_core::{
-    dispatch, dispatch_run, dispatch_stop, lint_editor_buffer, lint_scriptlets_tree, resolve_depot,
-    scriptlet_path, status_report, AhkError, Command, DispatchResult, LintFinding, LintReport,
-    ListSource, Report, ScriptletRow,
+    bridge_port, bridge_server, dispatch, dispatch_run, dispatch_stop, lint_editor_buffer,
+    lint_scriptlets_tree, resolve_depot, scriptlet_path, status_report, AhkError, Command,
+    DispatchResult, LintFinding, LintReport, ListSource, Report, ScriptletRow, SERVE_FLAG,
 };
 use eframe::egui;
 
 fn main() -> eframe::Result {
-    let mut args = std::env::args().skip(1);
-    if args.any(|arg| arg == "--smoke") {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.first().is_some_and(|arg| arg == SERVE_FLAG) {
+        let given = args.iter().skip_while(|arg| *arg != "--port").nth(1);
+        let port = given.map_or_else(bridge_port, |text| {
+            text.parse()
+                .map_err(|_| AhkError::Input(format!("not a port: {text}")))
+        });
+        if let Err(e) = port.and_then(bridge_server::serve) {
+            eprintln!("{e}");
+            std::process::exit(1);
+        }
+        return Ok(());
+    }
+    if args.iter().any(|arg| arg == "--smoke") {
         let report = status_report(ahkcraft_core::find_depot().as_deref());
         println!(
             "[ahkcraft] smoke ok scripts={} bridge={}",

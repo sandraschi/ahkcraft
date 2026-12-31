@@ -11,12 +11,8 @@ pub fn find_autohotkey_mcp_root() -> Option<PathBuf> {
             return Some(path);
         }
     }
-    let depot = crate::find_depot()?;
-    let sibling = depot.parent()?.join("autohotkey-mcp");
-    if sibling.join("pyproject.toml").is_file() {
-        return Some(sibling);
-    }
-    None
+    let sibling = repo_root()?.parent()?.join("autohotkey-mcp");
+    sibling.join("pyproject.toml").is_file().then_some(sibling)
 }
 
 fn repo_root() -> Option<PathBuf> {
@@ -59,6 +55,8 @@ pub fn run_python_bridge(script_name: &str, args: &[&str]) -> Result<String, Ahk
         .arg("python")
         .arg(&script_arg)
         .args(args)
+        .env("AUTOHOTKEY_SCRIPT_DEPOT", crate::resolve_depot()?)
+        .env("AUTOHOTKEY_MCP_ROOT", &mcp_root)
         .current_dir(&mcp_root)
         .output()
         .map_err(|e| AhkError::Input(format!("uv run python bridge: {e}")))?;
