@@ -1,25 +1,70 @@
 # AhkCraft
 
-Storytold-beta window over the AutoHotkey v2 library. **Pure Rust** (`ahkcraft-core`, `ahkcraft-mcp`, `ahkcraft-app`). Scaffold 0.1.0, 2026-12-06.
+A Windows workstation for AutoHotkey v2 scripts: find, read, check, edit and run them from one window, from the command line or through an AI agent. For people who have more small scripts than they can remember.
 
-Sandra started the AutoHotkey work in spring 2025. The `.ahk` files are the asset; since 2026-12-31 they live here in [`library/`](library/README.md) and are built into the program. `AutoHotkey64.exe` stays the engine. Scripts are started and stopped by the bridge, a small web server in the same programs, on port 10764. It keeps running when the window is closed.
+Sandra started the AutoHotkey work in spring 2025. The `.ahk` files are the asset; since 2026-12-31 they live here in [`library/`](library/README.md) and are built into the program. `AutoHotkey64.exe` stays the engine; AhkCraft does not rebuild AutoHotkey.
 
-Policy: [PRD](../mcp-central-docs/projects/ahkcraft/PRD.md). **No Python** in this repo's binaries. The linter and agent API are implemented in Rust (see plan **T3R**). Legacy `autohotkey-mcp` / `autohotkey-linter` are port references only.
+## Status
 
-## Run
+Version 0.1.0, first scaffold 2026-12-06, Storytold beta. As of 2026-12-31 there is no public release: build it from source. Changes are in [CHANGELOG.md](CHANGELOG.md), known limits in [docs/gaps.md](docs/gaps.md).
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1 -Smoke
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\craft-floor.ps1
-```
+| Feature | State | Where |
+|---|---|---|
+| Script library with search and categories | Implemented | window, CLI, MCP |
+| Run and stop scripts through the bridge | Implemented | window, CLI, MCP, dashboard |
+| Check scripts for v1 code and mistakes (Rust linter) | Implemented | window, CLI, MCP |
+| Edit and save a script, previous text kept as `.bak` | Implemented | window, MCP |
+| Dashboard in the browser | Implemented | bridge |
+| Welcome screen, Help Center, command palette, skins, zoom, English and German | Implemented | window |
+| Chat that can use the tools | Partial: needs a model you set up; changes ask first | window |
+| New script from a description | Partial: still calls the old Python program | window, CLI, MCP |
+| Developer help topics | Partial: still calls the old Python program | CLI, MCP |
+| Hotkey overview with collisions | Planned | window |
+| Agent tools without Python | Planned | CLI, MCP |
+| Public release with installer | Planned | |
 
-`start.ps1` is vendored by `mcp-central-docs/scripts/sync-craft-scaffold.ps1` and refuses to open the window until the floor passes.
+## Screenshot
 
-The scripts come from the first of these that exists: the folder in `AHKCRAFT_DEPOT` (it must contain `scriptlets`), `library/` of this checkout, or the built-in library, unpacked to `%USERPROFILE%\AhkCraft\library`. An update there never overwrites a script you changed or brings back one you deleted. `ahkcraft-mcp library` shows the folder in use.
+![Library page with a script open](docs/screenshots/library.png)
+
+![Welcome screen](docs/screenshots/welcome.png)
+
+The pictures show the script library that comes with the program.
+
+## What it does
+
+- Shows every script with its description, category and hotkeys, and finds it as you type.
+- Starts and stops scripts, and shows which ones are running.
+- Finds old v1 code and common mistakes without running anything.
+- Lets you edit a script and keeps the previous text beside it.
+- Shows all scripts as cards in the browser, also while the window is closed.
+- Never overwrites a script you changed, and never brings back one you deleted, when the program is updated.
+- Gives an AI agent the same functions, limited to the folders you name.
+
+## Download and install
+
+There is no release to download yet. Build it from source (below). To run scripts you also need [AutoHotkey v2](https://www.autohotkey.com/); browsing, checking and editing work without it.
+
+## Quick start
+
+1. Check the setup without opening a window:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1 -Smoke
+   ```
+
+2. Open the window with `.\start.ps1`. It refuses to open until the checks pass.
+3. On the welcome screen choose **Open the library** and pick a script.
+4. Read what it does, press **Check**, then **Run**.
+5. Press **Stop** when you are done. Closing the window does not stop a script.
+
+`start.ps1` is shared by the Craft apps and copied in from their common documentation. The full check is `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\craft-floor.ps1`.
+
+The scripts come from the first of these that exists: the folder in `AHKCRAFT_DEPOT` (it must contain `scriptlets`), `library/` of this checkout, or the built-in library, unpacked to `%USERPROFILE%\AhkCraft\library`. `ahkcraft-mcp library` shows the folder in use.
 
 ## Bridge
 
-Run starts the bridge if it is down. Quit never ends it.
+The bridge is a small web server in the same programs, on port 10764. It starts and stops the scripts. Run starts it if it is down, and it keeps running when the window is closed; Quit never ends it.
 
 ```powershell
 ahkcraft-mcp bridge start   # leave one running on its own
@@ -27,14 +72,56 @@ ahkcraft-mcp bridge stop    # end it; scripts keep running
 ahkcraft-mcp bridge serve   # run it in this terminal
 ```
 
-The dashboard is at `http://127.0.0.1:10764/dashboard`. The bridge listens on this PC only, refuses requests from other web sites, starts only scripts of the library, and stops exactly the script named. If another program has the port, it says which one and leaves it alone. `AHKCRAFT_BRIDGE_URL=http://127.0.0.1:<port>` moves it to another port. The bridge runs from a copy of the program in `%USERPROFILE%\AhkCraft\bridge`, so it never blocks an update.
+The dashboard is at `http://127.0.0.1:10764/dashboard`. The bridge listens on this PC only and refuses requests from other web sites. How it works, and why it refuses a bridge with another library: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-A bridge that serves another library is refused, because it would run other files than the ones shown. That includes a `ScriptletCOMBridge.ahk` from `autohotkey-tools` that is still running: end it with `ahkcraft-mcp bridge stop`. What it did wrong is listed [here](crates/ahkcraft-core/tests/fixtures/legacy/README.md). Its `launcher.html` and `launcher_enhanced.html` do not work with this bridge; use the dashboard.
+## For agents (MCP)
 
-CLI and MCP (same commands as the window, full parity per plan): `ahkcraft-mcp list`, `run`, `stop`, `lint`, `lint-tree`, `library`, `bridge`, `status`, `scriptlet-ops`, `dev-ops`. MCP stdio:
-
-```text
-ahkcraft-mcp --automation-read-root <depot> --automation-write-root <depot> --mcp
+```json
+{
+  "mcpServers": {
+    "ahkcraft": {
+      "command": "ahkcraft-mcp",
+      "args": ["--mcp", "--automation-read-root", "<library>", "--automation-write-root", "<library>"]
+    }
+  }
+}
 ```
 
-**Interim debt:** `dev_ops` generate/help still call Python bridges until **T3R-b**. Do not add new Python dependencies.
+`<library>` is the folder that `ahkcraft-mcp library` prints; the Setup page of the window shows this text ready to copy. Without both folders the server does not start. The command line has the same functions: `list`, `run`, `stop`, `lint`, `lint-tree`, `commands`, `library`, `bridge`, `status`, `scriptlet-ops`, `dev-ops`. All tools: [docs/TOOLS.md](docs/TOOLS.md).
+
+## Documentation
+
+| File | What it holds |
+|---|---|
+| [HELP.md](HELP.md) | How to use the app; the same text is in Help |
+| [CHANGELOG.md](CHANGELOG.md), [CHANGELOG_LATEST.md](CHANGELOG_LATEST.md) | What changed |
+| [docs/PRD.md](docs/PRD.md) | What the app is for and what it must do |
+| [docs/TIERED_PLAN.md](docs/TIERED_PLAN.md) | Roadmap |
+| [docs/ABSORPTION_PLAN.md](docs/ABSORPTION_PLAN.md) | How the older AutoHotkey repositories move in, phase by phase |
+| [docs/TOOLS.md](docs/TOOLS.md), [docs/commands.md](docs/commands.md) | Agent tools and command line |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Crates, bridge, where files are kept |
+| [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Environment variables, settings files, window options |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Building, checks, dependencies |
+| [docs/gaps.md](docs/gaps.md) | Known limits |
+| [docs/i18n.md](docs/i18n.md) | Languages and their state |
+| [library/README.md](library/README.md) | The script library |
+| [AGENTS.md](AGENTS.md), [llms.txt](llms.txt) | For coding agents |
+| [ATTRIBUTION.md](ATTRIBUTION.md) | Origin and licence of pictures and foreign scripts |
+
+## Part of the Craft family
+
+DevCraft is the cockpit for repositories, WinCraft looks after Windows, CoderCraft is the code editor. AhkCraft keeps to AutoHotkey. More in [HELP.md](HELP.md), Other Crafts.
+
+## Build from source
+
+Rust is needed; the version is in `rust-toolchain.toml`.
+
+```powershell
+cargo build --release
+```
+
+**No Python** belongs in this repository's programs; the linter and the agent tools are written in Rust. One debt is left: `dev-ops` `generate` and `help` still call Python until plan step T3R-b. Do not add new Python dependencies. The older `autohotkey-mcp` and `autohotkey-linter` are references for porting only. Checks and details: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+
+## License
+
+MIT or Apache-2.0, at your option: [LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE).

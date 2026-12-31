@@ -1,0 +1,6 @@
+[app]
+name = "ahkcraft"
+crate_ui = "ahkcraft-app"
+key_model = "english"
+locales_offered = ["en", "de"]
+cli_commands = "cargo run -q -p ahkcraft-mcp -- commands"

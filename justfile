@@ -13,3 +13,7 @@ release-dry:
 # Same, then tag, push the tag and upload to GitHub (clean, pushed trunk required).
 release:
     powershell -NoProfile -ExecutionPolicy Bypass -File scripts/release.ps1 -Publish
+
+# Texts, assets, documents, translations and command list. Needs mcp-central-docs beside this repo.
+gates:
+    uv run --no-project python ../mcp-central-docs/scripts/craft-gates.py all --app-root .

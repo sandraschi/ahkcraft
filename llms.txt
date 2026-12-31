@@ -1,0 +1,29 @@
+# AhkCraft - entry point for LLM agents
+
+AhkCraft is a Rust workstation for AutoHotkey v2 scripts on Windows: library, linter, bridge, MCP server and window.
+- ahkcraft-core: library, linter, bridge, tool table
+- ahkcraft-mcp: command line and MCP server (stdio)
+- ahkcraft-app: egui window on the shared shell craft-biz-ui
+
+Read first:
+- AGENTS.md (rules)
+- README.md, HELP.md
+- docs/PRD.md, docs/TIERED_PLAN.md, docs/ABSORPTION_PLAN.md, docs/gaps.md
+- docs/ARCHITECTURE.md, docs/TOOLS.md, docs/CONFIGURATION.md, docs/DEVELOPMENT.md
+
+Source entry points:
+- crates/ahkcraft-core/src/tools.rs (tools_schema, call_tool, reads_only)
+- crates/ahkcraft-core/src/ops.rs (scriptlet_ops, ahk_dev_ops, AutomationRoots)
+- crates/ahkcraft-core/src/bridge_server.rs, bridge.rs, detached.rs
+- crates/ahkcraft-core/src/lint_engine.rs
+- crates/ahkcraft-app/src/app.rs (pages and menus), welcome.rs
+- library/ (the scripts; edit them here)
+
+Checks:
+- cargo run --manifest-path xtask/Cargo.toml -- ci
+- just gates
+- cargo run -p ahkcraft-app -- --smoke
+
+Careful:
+- Port 10764 may be in daily use. Set AHKCRAFT_BRIDGE_URL to another port for tests.
+- Running a script presses real keys.

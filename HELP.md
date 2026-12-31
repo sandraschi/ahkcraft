@@ -2,47 +2,58 @@
 
 ## Get Started
 
-AhkCraft is the **Rust** window in front of the AutoHotkey v2 library. Open it with `start.ps1` from this repo. The bridge on port 10764 is a separate process of the same program. It keeps running when you close the window.
+AhkCraft is the window in front of your AutoHotkey v2 scripts: find, read, check, edit, run. The bridge on port 10764 is a separate process of the same program that starts and stops the scripts. It keeps running when you close the window.
 
 Sandra started the AutoHotkey work in spring 2025.
 
 ### First steps
 
-1. **Check the setup.** Run `.\start.ps1 -Smoke`. It checks the window and the CLI without
-   opening a window; `start.ps1` refuses to open the window until this floor passes.
-2. **Open the window.** Run `.\start.ps1`. The scriptlet list fills from the script library: the
-   folder `AHKCRAFT_DEPOT` points at (it must contain `scriptlets`),
-   `library/` of a source checkout, or the built-in library in `%USERPROFILE%\AhkCraft\library`.
-3. **Lint a scriptlet.** Pick one in the list and lint it. Findings come from the Rust linter in
-   this repo; nothing is run.
-4. **Run it.** Run starts the scriptlet through the bridge on port 10764 and starts the bridge
-   first if it is down. Stop ends the scriptlet again.
-5. **Close the window.** The bridge and any helper scripts keep running; AhkCraft never calls
-   `/exit` on the bridge.
+1. **Open the window.** Start AhkCraft, or run `.\start.ps1` in a source checkout. The welcome
+   screen shows whether the library, AutoHotkey v2 and the bridge were found.
+2. **Find a script.** Choose **Open the library** and type in the search field at the top, or pick
+   a category.
+3. **Read and check it.** Click the script. You see what it does, its hotkeys and its text. **Check**
+   (F7) looks for mistakes; nothing is run.
+4. **Run it.** **Run** (F9) starts the script and starts the bridge first if it is down. **Stop**
+   (Shift+F9) ends it again.
+5. **Close the window.** The bridge and your scripts keep running; AhkCraft never ends them when it
+   closes.
+
+From a source checkout, `.\start.ps1 -Smoke` checks window and command line without opening a window; `start.ps1` refuses to open the window until this check passes.
 
 ## Functions
 
-The window lists scriptlets from the script library, talks to the bridge on 10764 for run and stop, and lints `.ahk` with the **in-craft Rust linter** (`lint_engine.rs`). CLI and MCP (`ahkcraft-mcp`) expose the same work without the GUI.
+The same work can be done in the window, on the command line and by agents.
 
-- **List scriptlets** from the depot. CLI: `ahkcraft-mcp list`.
-- **Run and stop** a scriptlet through the bridge. CLI: `ahkcraft-mcp run ID`, `stop ID`.
-- **Bridge**: start or end it without the window, or see the dashboard at
-  `http://127.0.0.1:10764/dashboard`. CLI: `ahkcraft-mcp bridge start`, `bridge stop`.
-- **Lint** one scriptlet or the whole tree. CLI: `ahkcraft-mcp lint ID`, `lint-tree`.
-- **Status**: depot found, script count, bridge up. CLI: `ahkcraft-mcp status`.
+- **List scripts** of the library. CLI: `ahkcraft-mcp list`.
+- **Run and stop** a script through the bridge. CLI: `ahkcraft-mcp run ID`, `stop ID`.
+- **Edit and save** a script. The previous text stays beside it as `.ahk.bak`. MCP: `scriptlet_ops`
+  with `save`.
+- **Check** one script or the whole library with the Rust linter. CLI: `ahkcraft-mcp lint ID`,
+  `lint-tree`.
+- **Bridge**: start or end it, or see the dashboard at `http://127.0.0.1:10764/dashboard`.
+  CLI: `ahkcraft-mcp bridge start`, `bridge stop`.
+- **Status**: library found, number of scripts, bridge up. CLI: `ahkcraft-mcp status`.
 - **Library**: which folder is in use, and which scripts an update left alone because you changed
   or deleted them. CLI: `ahkcraft-mcp library`.
-- **Scriptlet and developer operations** for agents. CLI: `scriptlet-ops OP [ID]`,
-  `dev-ops OP [prompt]`. MCP tools: `scriptlet_ops`, `ahk_dev_ops`.
+- **New script from a description** and developer help. CLI: `dev-ops OP [prompt]`. Both still need
+  the old Python program, see Planned Extensions.
+- **Chat** with a model you set up. It can use the tools and asks before it changes or runs
+  something.
 
-## Usage
+The library is the folder in `AHKCRAFT_DEPOT` (it must contain `scriptlets`), `library/` of a source checkout, or the built-in library in `%USERPROFILE%\AhkCraft\library`.
 
-File, Refresh asks the depot and the bridge again. View switches Dark, Light, English, and Deutsch. Chat answers `no model selected` until a model is chosen. Help holds Command Palette, Keyboard Shortcuts, Licenses, and About.
+## Usage (GUI, CLI & MCP)
 
 ### In the window
 
-Pick a scriptlet, lint it, then run it; use File > Refresh after you add a script to the depot
-or restart the bridge.
+- **Library** lists the scripts; the open script has Run, Stop, Check, Save and Discard changes.
+  What runs is the saved file, so save first.
+- **Checks** shows the findings. Click a place to open its script.
+- **Setup** shows library, AutoHotkey and bridge, and the text for an agent's settings.
+- **Edit > Preferences** has colours, language and zoom; Ctrl + mouse wheel zooms too.
+- **Ctrl+K** opens the command palette, **F1** the help, **F5** reads library and bridge again.
+- **Help > Welcome Screen...** shows the welcome screen again.
 
 ### On the command line
 
@@ -52,59 +63,63 @@ ahkcraft-mcp lint-tree
 ahkcraft-mcp run <ID>
 ```
 
-Each prints its result; `status` reports the script count and whether the bridge is up.
+Each prints its result; `status` reports the number of scripts and whether the bridge is up.
 
 ### For agents (MCP)
 
 ```text
-ahkcraft-mcp --mcp --automation-read-root <depot> --automation-write-root <depot>
+ahkcraft-mcp --mcp --automation-read-root <library> --automation-write-root <library>
 ```
 
-The agent gets `scriptlet_ops` and `ahk_dev_ops`. Use these, not the legacy Python
-`autohotkey-mcp`.
+The agent gets `ahkcraft_status`, `scriptlet_ops`, `ahk_lint`, `ahk_bridge` and `ahk_dev_ops`. Use these, not the older Python `autohotkey-mcp`.
 
-## Tips
+## Tips & Tricks
 
-Helper scripts such as the iPad scroll strip are ordinary AutoHotkey processes. Quitting AhkCraft does not stop them and does not call `/exit` on the bridge.
-
-- Lint before you run: `lint ID` catches mistakes without executing anything.
-- `lint-tree` checks the whole depot in one go, handy after editing several scripts.
-- Point `AHKCRAFT_DEPOT` at another folder (with a `scriptlets` subfolder) to try scripts
-  outside the library.
+- Check before you run: it catches mistakes without starting anything.
+- `lint-tree`, or **Check the library**, checks everything in one go, handy after editing several
+  scripts.
+- Point `AHKCRAFT_DEPOT` at another folder (with a `scriptlets` subfolder) to try scripts outside
+  the library.
+- Helper scripts such as the iPad scroll strip are ordinary AutoHotkey processes. Quitting AhkCraft
+  does not stop them and does not end the bridge.
 - The iPad strip and the LookCraft search look for neighbouring repos in the folders above the
   script. If yours are elsewhere, set `AHK_FLEET_ROOT` (iPad strip) or `LOOKCRAFT_CLI` (path of
   `lookcraft-cli.exe`).
-- `.\start.ps1 -Smoke` is the quick check after an update.
-- File > Refresh re-reads the depot and the bridge; no restart needed.
-
-## Other Crafts
-
-DevCraft is the fleet cockpit. AhkCraft does not take its jobs. The **script library** and the **bridge** that runs scripts are part of AhkCraft. Agent tools live here in **`ahkcraft-mcp`**, not in legacy Python `autohotkey-mcp`.
+- `.\start.ps1 -Smoke` is the quick check after an update of a source checkout.
+- F5 re-reads the library and the bridge; no restart needed.
 
 ## Common Pitfalls & Safety
 
-- **Running a scriptlet runs real AutoHotkey code** with your user rights: it can press keys,
-  move the mouse and type into whatever window has focus. Lint and read a script before you run
-  it, especially one an agent wrote.
+- **Running a script runs real AutoHotkey code** with your user rights: it can press keys, move the
+  mouse and type into whatever window has focus. Check and read a script before you run it,
+  especially one an agent wrote.
 - **The bridge outlives the window.** Closing AhkCraft leaves the bridge on port 10764 and any
-  helper scripts running. Stop scripts with Stop (or `ahkcraft-mcp stop ID`) when you are done, and the
-  bridge with `ahkcraft-mcp bridge stop`.
+  helper scripts running. Stop scripts with Stop (or `ahkcraft-mcp stop ID`) when you are done, and
+  the bridge with `ahkcraft-mcp bridge stop`.
 - **"Port 10764 is taken"** names the program that has it. End that program yourself; AhkCraft
   never does.
-- **The MCP write root is where agents may write.** `--automation-write-root` lets an agent's
-  operations write under that folder; point it at the depot only, never at your home folder. The server
+- **The write folder is where agents may write.** `--automation-write-root` lets an agent change
+  files under that folder; point it at the library only, never at your home folder. The server
   never unpacks the script library: on a new PC run `ahkcraft-mcp library` once first.
+- **A chat model on the internet sees what you send it**, including the open script.
 - **Some developer operations still call Python** (`dev-ops` generate and help) until plan step
   T3R-b is done. Do not add new Python dependencies.
 
 ## Planned Extensions
 
-From `mcp-central-docs/projects/ahkcraft/PLAN.md` (as of 2026-12-13); T1 to T3 are shipped, the
-pure Rust rebuild (T3R) is in progress:
+From `docs/TIERED_PLAN.md`, as of 2026-12-31:
 
 - `ahk_dev_ops` help in Rust, without the Python help bridge (T3R-b).
 - `ahk_dev_ops` generate in Rust, talking to a local model and writing only under
   `scriptlets/ai_generated/` (T3R-b).
 - Remove the Python bridge scripts from this repo (T3R-b).
-- Retire the old `autohotkey-mcp` and `autohotkey-linter` as agent entry points and point IDE
-  MCP configs at `ahkcraft-mcp` (T3R-c).
+- Retire the old `autohotkey-mcp` and `autohotkey-linter` as agent entry points and point agent
+  programs at `ahkcraft-mcp` (T3R-c).
+- Overview of all hotkeys with collisions (T5).
+- A release with installer (T6).
+
+## Other Crafts
+
+DevCraft is the fleet cockpit. AhkCraft does not take its jobs. The **script library** and the **bridge** that runs scripts are part of AhkCraft. Agent tools live here in **`ahkcraft-mcp`**, not in the older Python `autohotkey-mcp`.
+
+LookCraft searches from one of the library's scripts, if it is installed.

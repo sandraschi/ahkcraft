@@ -1,0 +1,27 @@
+# AhkCraft, next release
+
+Not published yet.
+
+### Added
+
+- New window on the shared Craft shell: Library, Checks and Setup pages, Help Center, command palette, skins, zoom, remembered settings, chat with a model you set up.
+- Welcome screen with three starting points and the state of library, AutoHotkey and bridge. Switch it off there; Help > Welcome Screen brings it back.
+- Edit and save scripts. The previous text stays beside the script as `.ahk.bak`. Closing asks about unsaved changes, and a file that another program changed is not replaced without a word.
+- Search and category filter; the page of a script shows description, hotkeys and whether it runs.
+- Agent tools `ahkcraft_status`, `ahk_lint` and `ahk_bridge`, and `save` in `scriptlet_ops`. `ahkcraft-mcp commands` lists all tools.
+- The script library is part of the program. An update keeps your changes.
+- The bridge is part of the program: `ahkcraft-mcp bridge start`, `stop`, `serve`.
+- Documents: requirements, plan, tools, architecture, configuration, development, languages, known gaps.
+
+### Changed
+
+- The bridge is written in Rust and replaces `ScriptletCOMBridge.ahk` on port 10764.
+- German texts have real umlauts.
+
+### Fixed
+
+- Agents can read and change scripts inside the folders they were given. On Windows every such call was refused. Paths with `..` are refused.
+- Stop ends exactly the named script, not every script with a similar name.
+- Running scripts are reported as running.
+- Scripts that used functions AutoHotkey v2 does not have.
+
