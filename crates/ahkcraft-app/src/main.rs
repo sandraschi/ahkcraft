@@ -2,522 +2,120 @@
 //! started with `--bridge-serve`.
 #![forbid(unsafe_code)]
 
-use ahkcraft_core::{
-    bridge_port, bridge_server, dispatch, dispatch_run, dispatch_stop, lint_editor_buffer,
-    lint_scriptlets_tree, resolve_depot, scriptlet_path, status_report, AhkError, Command,
-    DispatchResult, LintFinding, LintReport, ListSource, Report, ScriptletRow, SERVE_FLAG,
-};
-use eframe::egui;
+mod app;
+mod editor;
+mod welcome;
 
-fn main() -> eframe::Result {
+use ahkcraft_core::{bridge_port, bridge_server, AhkError, SERVE_FLAG};
+use craft_biz_ui::app::{Args, Shell};
+use craft_biz_ui::catalog::Catalog;
+use craft_biz_ui::{help, shell};
+use std::fmt::Display;
+use std::path::PathBuf;
+use std::process::ExitCode;
+use std::sync::LazyLock;
+
+static WORDS: LazyLock<Catalog> =
+    LazyLock::new(|| Catalog::german(include_str!("../../../i18n/de.tsv")));
+
+/// `text` in the language of the window. English is the key.
+fn tr(text: &str) -> &str {
+    WORDS.tr(text)
+}
+
+fn trf(text: &str, values: &[(&str, &dyn Display)]) -> String {
+    WORDS.trf(text, values)
+}
+
+fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    if args.first().is_some_and(|arg| arg == SERVE_FLAG) {
-        let given = args.iter().skip_while(|arg| *arg != "--port").nth(1);
-        let port = given.map_or_else(bridge_port, |text| {
-            text.parse()
-                .map_err(|_| AhkError::Input(format!("not a port: {text}")))
-        });
-        if let Err(e) = port.and_then(bridge_server::serve) {
-            eprintln!("{e}");
-            std::process::exit(1);
-        }
-        return Ok(());
-    }
-    if args.iter().any(|arg| arg == "--smoke") {
-        let report = status_report(ahkcraft_core::find_depot().as_deref());
-        println!(
-            "[ahkcraft] smoke ok scripts={} bridge={}",
-            report.script_count, report.bridge_up
-        );
-        return Ok(());
-    }
-
-    let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_inner_size([1100.0, 720.0])
-            .with_title("AhkCraft"),
-        ..Default::default()
+    let result = if args.first().is_some_and(|arg| arg == SERVE_FLAG) {
+        serve(&args)
+    } else {
+        window(args)
     };
-    eframe::run_native(
-        "AhkCraft",
-        options,
-        Box::new(|_cc| Ok(Box::new(AhkApp::new()))),
-    )
-}
-
-struct AhkApp {
-    dark: bool,
-    deutsch: bool,
-    report: Report,
-    page: Page,
-    chat_in: String,
-    chat_log: String,
-    scriptlets: Vec<ScriptletRow>,
-    list_source: Option<ListSource>,
-    selected: Option<String>,
-    filter: String,
-    action_log: String,
-    list_error: String,
-    editor_label: String,
-    editor_body: String,
-    editor_loaded_id: Option<String>,
-    lint_error: String,
-    lint_report: Option<LintReport>,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Page {
-    Library,
-    Chat,
-    Help,
-}
-
-impl AhkApp {
-    fn new() -> Self {
-        let depot = ahkcraft_core::find_depot();
-        let mut app = Self {
-            dark: true,
-            deutsch: false,
-            report: status_report(depot.as_deref()),
-            page: Page::Library,
-            chat_in: String::new(),
-            chat_log: String::new(),
-            scriptlets: Vec::new(),
-            list_source: None,
-            selected: None,
-            filter: String::new(),
-            action_log: String::new(),
-            list_error: String::new(),
-            editor_label: String::new(),
-            editor_body: String::new(),
-            editor_loaded_id: None,
-            lint_error: String::new(),
-            lint_report: None,
-        };
-        app.reload_catalog();
-        app
-    }
-
-    fn reload_catalog(&mut self) {
-        self.report = status_report(ahkcraft_core::find_depot().as_deref());
-        self.list_error.clear();
-        match dispatch(Command::List) {
-            Ok(DispatchResult::List { scriptlets, source }) => {
-                self.scriptlets = scriptlets;
-                self.list_source = Some(source);
-            }
-            Ok(_) => {
-                self.list_error = self.word("Unexpected response.", "Unerwartete Antwort.");
-            }
-            Err(e) => self.list_error = e.to_string(),
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("{e}");
+            ExitCode::FAILURE
         }
-    }
-
-    fn sync_editor_from_selection(&mut self) {
-        let Some(id) = self.selected.clone() else {
-            return;
-        };
-        if self.editor_loaded_id.as_deref() == Some(id.as_str()) {
-            return;
-        }
-        let depot = match resolve_depot() {
-            Ok(path) => path,
-            Err(e) => {
-                self.lint_error = e.to_string();
-                return;
-            }
-        };
-        let path = scriptlet_path(&depot, &id);
-        match std::fs::read_to_string(&path) {
-            Ok(text) => {
-                self.editor_body = text;
-                self.editor_label = format!("{id} ({})", path.display());
-                self.editor_loaded_id = Some(id);
-                self.lint_error.clear();
-                self.lint_report = None;
-            }
-            Err(e) => {
-                self.lint_error = format!("{}: {e}", path.display());
-            }
-        }
-    }
-
-    fn lint_buffer(&mut self) {
-        self.lint_error.clear();
-        let label = if self.editor_label.is_empty() {
-            self.word("Editor buffer", "Editor-Puffer").to_string()
-        } else {
-            self.editor_label.clone()
-        };
-        match lint_editor_buffer(&label, &self.editor_body) {
-            Ok(report) => self.lint_report = Some(report),
-            Err(AhkError::Lint(m)) => {
-                self.lint_report = None;
-                self.lint_error = m;
-            }
-            Err(e) => {
-                self.lint_report = None;
-                self.lint_error = e.to_string();
-            }
-        }
-    }
-
-    fn lint_whole_depot(&mut self) {
-        self.lint_error.clear();
-        let depot = match resolve_depot() {
-            Ok(path) => path,
-            Err(e) => {
-                self.lint_error = e.to_string();
-                return;
-            }
-        };
-        match lint_scriptlets_tree(&depot) {
-            Ok(report) => self.lint_report = Some(report),
-            Err(AhkError::Lint(m)) => {
-                self.lint_report = None;
-                self.lint_error = m;
-            }
-            Err(e) => {
-                self.lint_report = None;
-                self.lint_error = e.to_string();
-            }
-        }
-    }
-
-    fn severity_color(finding: &LintFinding) -> egui::Color32 {
-        match finding.severity.as_str() {
-            "error" => egui::Color32::from_rgb(255, 120, 120),
-            "warning" => egui::Color32::from_rgb(255, 200, 80),
-            _ => egui::Color32::from_rgb(140, 200, 255),
-        }
-    }
-
-    fn run_selected(&mut self) {
-        let Some(id) = self.selected.clone() else {
-            self.action_log = self.word("Select a script first.", "Zuerst ein Skript waehlen.");
-            return;
-        };
-        match dispatch_run(&id) {
-            Ok(DispatchResult::Action { ok, message }) => {
-                self.action_log = message;
-                if ok {
-                    self.reload_catalog();
-                }
-            }
-            Err(e) => self.action_log = e.to_string(),
-            Ok(_) => {}
-        }
-    }
-
-    fn stop_selected(&mut self) {
-        let Some(id) = self.selected.clone() else {
-            self.action_log = self.word("Select a script first.", "Zuerst ein Skript waehlen.");
-            return;
-        };
-        match dispatch_stop(&id) {
-            Ok(DispatchResult::Action { message, .. }) => {
-                self.action_log = message;
-                self.reload_catalog();
-            }
-            Err(e) => self.action_log = e.to_string(),
-            Ok(_) => {}
-        }
-    }
-
-    fn word(&self, en: &str, de: &str) -> String {
-        if self.deutsch {
-            de.to_string()
-        } else {
-            en.to_string()
-        }
-    }
-
-    fn selected_row(&self) -> Option<&ScriptletRow> {
-        let id = self.selected.as_deref()?;
-        self.scriptlets.iter().find(|r| r.id == id)
     }
 }
 
-impl eframe::App for AhkApp {
-    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        let text = if self.dark {
-            egui::Color32::from_rgb(232, 236, 244)
-        } else {
-            egui::Color32::from_rgb(26, 30, 46)
-        };
-        let visuals = if self.dark {
-            egui::Visuals::dark()
-        } else {
-            egui::Visuals::light()
-        };
-        ui.ctx().set_visuals(visuals);
-        ui.style_mut().visuals.override_text_color = Some(text);
+fn serve(args: &[String]) -> Result<(), String> {
+    let given = args.iter().skip_while(|arg| *arg != "--port").nth(1);
+    let port = given.map_or_else(bridge_port, |text| {
+        text.parse()
+            .map_err(|_| AhkError::Input(format!("not a port: {text}")))
+    });
+    port.and_then(bridge_server::serve)
+        .map_err(|e| e.to_string())
+}
 
-        egui::Panel::top("menu").show(ui, |ui| {
-            egui::MenuBar::new().ui(ui, |ui| {
-                ui.menu_button("File", |ui| {
-                    if ui.button(self.word("Refresh", "Neu laden")).clicked() {
-                        self.reload_catalog();
-                        ui.close();
-                    }
-                    if ui.button(self.word("Quit", "Beenden")).clicked() {
-                        ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
-                    }
-                });
-                ui.menu_button("Edit", |ui| {
-                    ui.label(self.word(
-                        "The .ahk file stays the source.",
-                        "Die .ahk Datei bleibt die Quelle.",
-                    ));
-                });
-                ui.menu_button("View", |ui| {
-                    if ui.button("Dark").clicked() {
-                        self.dark = true;
-                    }
-                    if ui.button("Light").clicked() {
-                        self.dark = false;
-                    }
-                    if ui.button("English").clicked() {
-                        self.deutsch = false;
-                    }
-                    if ui.button("Deutsch").clicked() {
-                        self.deutsch = true;
-                    }
-                });
-                ui.menu_button("Insert", |ui| {
-                    ui.label(self.word(
-                        "New scripts still land in scriptlets/ai_generated.",
-                        "Neue Skripte landen weiter in scriptlets/ai_generated.",
-                    ));
-                });
-                ui.menu_button("Modify", |ui| {
-                    if ui
-                        .button(self.word("Lint editor buffer", "Editor linten"))
-                        .clicked()
-                    {
-                        self.lint_buffer();
-                        ui.close();
-                    }
-                    if ui
-                        .button(self.word("Lint all scriptlets", "Alle Skripte linten"))
-                        .clicked()
-                    {
-                        self.lint_whole_depot();
-                        ui.close();
-                    }
-                });
-                ui.menu_button("Commands", |ui| {
-                    if ui
-                        .button(self.word("Run selected", "Auswahl starten"))
-                        .clicked()
-                    {
-                        self.run_selected();
-                        ui.close();
-                    }
-                    if ui
-                        .button(self.word("Stop selected", "Auswahl stoppen"))
-                        .clicked()
-                    {
-                        self.stop_selected();
-                        ui.close();
-                    }
-                });
-                ui.menu_button("Window", |ui| {
-                    if ui.button(self.word("Library", "Bibliothek")).clicked() {
-                        self.page = Page::Library;
-                    }
-                    if ui.button("Chat").clicked() {
-                        self.page = Page::Chat;
-                    }
-                });
-                ui.menu_button("Help", |ui| {
-                    if ui.button("Command Palette").clicked() {
-                        self.page = Page::Help;
-                    }
-                    if ui.button("Keyboard Shortcuts").clicked() {
-                        self.page = Page::Help;
-                    }
-                    if ui.button("Licenses").clicked() {
-                        self.page = Page::Help;
-                    }
-                    if ui.button("About").clicked() {
-                        self.page = Page::Help;
-                    }
-                });
-            });
-        });
+fn window(mut given: Vec<String>) -> Result<(), String> {
+    let count = given.len();
+    given.retain(|arg| arg != "--welcome");
+    let asked = given.len() < count;
+    let mut args = Args::parse_from(given)?;
+    // Someone who names a page, or takes a picture of one, wants to see that page.
+    let named = args.smoke
+        || args.screenshot.is_some()
+        || args.view.is_some()
+        || args.select.is_some()
+        || args.open_help.is_some();
+    let welcome = if asked {
+        Some(true)
+    } else {
+        named.then_some(false)
+    };
 
-        egui::Panel::left("sidebar").show(ui, |ui| {
-            ui.heading("AhkCraft");
-            ui.label(self.word("Library", "Bibliothek"));
-            ui.label(format!(
-                "{} {}",
-                self.report.script_count,
-                self.word("scripts", "Skripte")
-            ));
-            let bridge = if self.report.bridge_up {
-                self.word("Bridge up", "Bruecke da")
-            } else {
-                self.word("Bridge down", "Bruecke aus")
-            };
-            ui.label(bridge);
-            if let Some(src) = self.list_source {
-                let label = match src {
-                    ListSource::Bridge => self.word("live bridge", "live Bruecke"),
-                    ListSource::Depot => self.word("depot scan", "Depot-Scan"),
-                };
-                ui.label(label);
-            }
-            if ui.button(self.word("Library", "Bibliothek")).clicked() {
-                self.page = Page::Library;
-            }
-            if ui.button("Chat").clicked() {
-                self.page = Page::Chat;
-            }
-        });
+    let folder = data_folder();
+    let settings = shell::settings_path(&folder.join("ahkcraft"));
+    if !settings.exists() {
+        args.dark = args.dark.or(Some(true));
+        args.lang = args.lang.or_else(|| Some("en".into()));
+    }
+    let app = app::AhkCraft::new(folder, welcome);
+    let mut shell = Shell::new(app, Some(settings)).with_args(&args);
+    if args.smoke {
+        let missing = help::missing_sections(app::HELP_MD);
+        if !missing.is_empty() {
+            return Err(format!("HELP.md lacks {}", missing.join(", ")));
+        }
+        let report = shell.smoke()?;
+        if report["library_found"] != true {
+            return Err("no script library found".into());
+        }
+        println!("[ahkcraft] smoke ok {report}");
+        return Ok(());
+    }
+    shell.run(args.size)
+}
 
-        egui::CentralPanel::default().show(ui, |ui| match self.page {
-            Page::Library => {
-                self.sync_editor_from_selection();
-                ui.heading(self.word("Script library", "Skriptbibliothek"));
-                ui.label(&self.report.depot);
-                ui.horizontal(|ui| {
-                    ui.label(self.word("Filter", "Filter"));
-                    ui.text_edit_singleline(&mut self.filter);
-                    if ui.button(self.word("Refresh", "Neu laden")).clicked() {
-                        self.reload_catalog();
-                    }
-                    if ui.button(self.word("Run", "Start")).clicked() {
-                        self.run_selected();
-                    }
-                    if ui.button(self.word("Stop", "Stopp")).clicked() {
-                        self.stop_selected();
-                    }
-                    if ui.button(self.word("Lint buffer", "Lint Puffer")).clicked() {
-                        self.lint_buffer();
-                    }
-                    if ui.button(self.word("Lint tree", "Lint Baum")).clicked() {
-                        self.lint_whole_depot();
-                    }
-                });
-                if !self.list_error.is_empty() {
-                    ui.colored_label(egui::Color32::LIGHT_RED, &self.list_error);
-                }
-                if !self.action_log.is_empty() {
-                    ui.label(&self.action_log);
-                }
-                ui.columns(2, |columns| {
-                    columns[0].vertical(|ui| {
-                        let visible: Vec<ScriptletRow> = self
-                            .scriptlets
-                            .iter()
-                            .filter(|row| {
-                                let needle = self.filter.to_ascii_lowercase();
-                                if needle.is_empty() {
-                                    return true;
-                                }
-                                row.id.to_ascii_lowercase().contains(&needle)
-                                    || row.name.to_ascii_lowercase().contains(&needle)
-                                    || row.category.to_ascii_lowercase().contains(&needle)
-                            })
-                            .cloned()
-                            .collect();
-                        egui::ScrollArea::vertical()
-                            .max_height(420.0)
-                            .show(ui, |ui| {
-                                for row in &visible {
-                                    let running = if row.running { " *" } else { "" };
-                                    let label = format!(
-                                        "{}{}  [{}] {}",
-                                        row.id, running, row.category, row.name
-                                    );
-                                    let selected =
-                                        self.selected.as_deref() == Some(row.id.as_str());
-                                    if ui.selectable_label(selected, label).clicked() {
-                                        self.selected = Some(row.id.clone());
-                                        self.editor_loaded_id = None;
-                                    }
-                                }
-                            });
-                        if let Some(row) = self.selected_row() {
-                            ui.separator();
-                            if !row.hotkeys.is_empty() {
-                                ui.label(format!(
-                                    "{}: {}",
-                                    self.word("Hotkeys", "Hotkeys"),
-                                    row.hotkeys
-                                ));
-                            }
-                        }
-                    });
-                    columns[1].vertical(|ui| {
-                        ui.label(self.word("Editor", "Editor"));
-                        if self.editor_label.is_empty() {
-                            ui.label(self.word(
-                                "Select a scriptlet to edit.",
-                                "Skript waehlen zum Bearbeiten.",
-                            ));
-                        } else {
-                            ui.label(&self.editor_label);
-                        }
-                        egui::ScrollArea::vertical()
-                            .max_height(220.0)
-                            .show(ui, |ui| {
-                                ui.add(
-                                    egui::TextEdit::multiline(&mut self.editor_body)
-                                        .font(egui::TextStyle::Monospace)
-                                        .desired_width(f32::INFINITY),
-                                );
-                            });
-                        if !self.lint_error.is_empty() {
-                            ui.colored_label(egui::Color32::LIGHT_RED, &self.lint_error);
-                        }
-                        if let Some(report) = &self.lint_report {
-                            ui.label(format!(
-                                "{}: {} {}, {} {}",
-                                report.label,
-                                self.word("findings", "Befunde"),
-                                report.findings.len(),
-                                self.word("files", "Dateien"),
-                                report.files_with_issues,
-                            ));
-                            egui::ScrollArea::vertical()
-                                .max_height(180.0)
-                                .show(ui, |ui| {
-                                    for finding in &report.findings {
-                                        let line = format!(
-                                            "L{} {} {} {}",
-                                            finding.line,
-                                            finding.rule,
-                                            finding.severity,
-                                            finding.message
-                                        );
-                                        ui.colored_label(Self::severity_color(finding), line);
-                                    }
-                                });
-                        }
-                    });
-                });
-            }
-            Page::Chat => {
-                ui.heading("Chat");
-                ui.label(&self.chat_log);
-                ui.horizontal(|ui| {
-                    ui.text_edit_singleline(&mut self.chat_in);
-                    if ui.button(self.word("Send", "Senden")).clicked() {
-                        self.chat_log = "no model selected".to_string();
-                        self.chat_in.clear();
-                    }
-                });
-            }
-            Page::Help => {
-                ui.heading("About");
-                ui.label("AhkCraft 0.1.0");
-                ui.label(self.word(
-                    "AutoHotkey work started in spring 2025. The scripts stay .ahk.",
-                    "Die AutoHotkey-Arbeit begann im Fruehjahr 2025. Die Skripte bleiben .ahk.",
-                ));
-            }
-        });
+/// Where the window keeps its settings.
+fn data_folder() -> PathBuf {
+    let base = std::env::var_os("LOCALAPPDATA").map(PathBuf::from);
+    base.or_else(std::env::home_dir)
+        .unwrap_or_default()
+        .join("ahkcraft")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_german_catalog_is_sound() {
+        assert_eq!(WORDS.problems(), &[] as &[String]);
+    }
+
+    /// Every menu entry calls a tool that exists, with arguments it has, in both languages, and
+    /// every label can be drawn.
+    #[test]
+    fn menus_match_the_tools() -> Result<(), String> {
+        let folder = std::env::temp_dir().join(format!("ahkcraft menus {}", std::process::id()));
+        let mut shell = Shell::new(app::AhkCraft::new(folder, Some(false)), None);
+        shell.menu_check().map(|_| ())
     }
 }

@@ -22,8 +22,9 @@ regex = "1.11"
 ureq = { version = "2", features = ["json"] }
 sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 craft-http-server = { git = "https://github.com/storytold/craft-libs", rev = "1b4f0c7bae1f1cb586a729e4b1e63b5a38bbd823" }
-eframe = "0.37"
-egui = "0.37"
+# The shared window shell: menus, help, palette, skins, zoom, chat. Exact tag, no Gantt.
+craft-biz-ui = { git = "https://github.com/sandraschi/craft-biz", tag = "v0.3.13", default-features = false }
+craft-biz = { git = "https://github.com/sandraschi/craft-biz", tag = "v0.3.13" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
