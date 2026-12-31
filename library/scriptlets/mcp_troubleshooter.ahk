@@ -69,59 +69,59 @@ class MCPTroubleshooter {
     }
 
     static CreateGui() {
-        gui := Gui("+Resize +MinSize940x680", "MCP Troubleshooter")
-        gui.BackColor := "1f1f1f"
-        gui.SetFont("s10 cFFFFFF", "Segoe UI")
+        mainGui := Gui("+Resize +MinSize940x680", "MCP Troubleshooter")
+        mainGui.BackColor := "1f1f1f"
+        mainGui.SetFont("s10 cFFFFFF", "Segoe UI")
 
-        gui.Add("Text", "x20 y20 w900 Center", "🔧 MCP Troubleshooter")
-        gui.Add("Text", "x20 y48 w900 Center cC0C0C0", "Run diagnostics, review MCP servers, and capture troubleshooting notes.")
+        mainGui.Add("Text", "x20 y20 w900 Center", "🔧 MCP Troubleshooter")
+        mainGui.Add("Text", "x20 y48 w900 Center cC0C0C0", "Run diagnostics, review MCP servers, and capture troubleshooting notes.")
 
-        gui.Add("Text", "x20 y88 w900", "Configuration")
-        gui.Add("Text", "x20 y114 w140", "Claude Config:")
-        gui.Add("Edit", "x160 y108 w560 h26 ReadOnly", MCPTroubleshooter.configPath)
-        openCfgBtn := gui.Add("Button", "x740 y108 w180 h26", "Open Config")
+        mainGui.Add("Text", "x20 y88 w900", "Configuration")
+        mainGui.Add("Text", "x20 y114 w140", "Claude Config:")
+        mainGui.Add("Edit", "x160 y108 w560 h26 ReadOnly", MCPTroubleshooter.configPath)
+        openCfgBtn := mainGui.Add("Button", "x740 y108 w180 h26", "Open Config")
         openCfgBtn.OnEvent("Click", MCPTroubleshooter.OpenConfig)
 
-        gui.Add("Text", "x20 y150 w400", "MCP Servers")
-        serverList := gui.Add("ListView", "x20 y176 w400 h260 -Hdr", ["Server", "Command"])
+        mainGui.Add("Text", "x20 y150 w400", "MCP Servers")
+        serverList := mainGui.Add("ListView", "x20 y176 w400 h260 -Hdr", ["Server", "Command"])
         MCPTroubleshooter.serverList := serverList
 
-        diagGroup := gui.Add("GroupBox", "x440 y150 w460 h170", "Diagnostics")
-        btnConfig := gui.Add("Button", "x460 y180 w200 h40", "📋 Check Config")
+        diagGroup := mainGui.Add("GroupBox", "x440 y150 w460 h170", "Diagnostics")
+        btnConfig := mainGui.Add("Button", "x460 y180 w200 h40", "📋 Check Config")
         btnConfig.OnEvent("Click", MCPTroubleshooter.RunConfigCheck)
-        btnPython := gui.Add("Button", "x700 y180 w200 h40", "🐍 Check Python")
+        btnPython := mainGui.Add("Button", "x700 y180 w200 h40", "🐍 Check Python")
         btnPython.OnEvent("Click", MCPTroubleshooter.RunPythonCheck)
-        btnDeps := gui.Add("Button", "x460 y232 w200 h40", "📦 Check Dependencies")
+        btnDeps := mainGui.Add("Button", "x460 y232 w200 h40", "📦 Check Dependencies")
         btnDeps.OnEvent("Click", MCPTroubleshooter.RunDependencyCheck)
-        btnNetwork := gui.Add("Button", "x700 y232 w200 h40", "🌐 Check Connectivity")
+        btnNetwork := mainGui.Add("Button", "x700 y232 w200 h40", "🌐 Check Connectivity")
         btnNetwork.OnEvent("Click", MCPTroubleshooter.RunConnectivityCheck)
 
-        gui.Add("GroupBox", "x440 y326 w460 h110", "Quick Actions")
-        btnFix := gui.Add("Button", "x460 y354 w200 h40", "🛠 Apply Quick Fixes")
+        mainGui.Add("GroupBox", "x440 y326 w460 h110", "Quick Actions")
+        btnFix := mainGui.Add("Button", "x460 y354 w200 h40", "🛠 Apply Quick Fixes")
         btnFix.OnEvent("Click", MCPTroubleshooter.ApplyQuickFixes)
-        btnLogs := gui.Add("Button", "x700 y354 w200 h40", "📂 Open Logs Folder")
+        btnLogs := mainGui.Add("Button", "x700 y354 w200 h40", "📂 Open Logs Folder")
         btnLogs.OnEvent("Click", MCPTroubleshooter.OpenLogDirectory)
 
-        gui.Add("Text", "x20 y446 w900", "Diagnostic Output")
-        resultView := gui.Add("Edit", "x20 y474 w900 h150 ReadOnly VScroll", "")
+        mainGui.Add("Text", "x20 y446 w900", "Diagnostic Output")
+        resultView := mainGui.Add("Edit", "x20 y474 w900 h150 ReadOnly VScroll", "")
         resultView.BackColor := "262626"
         resultView.SetFont("s9", "Consolas")
         MCPTroubleshooter.resultView := resultView
 
-        gui.Add("Text", "x20 y634 w900", "Activity Log")
-        logEdit := gui.Add("Edit", "x20 y662 w900 h80 ReadOnly VScroll", "")
+        mainGui.Add("Text", "x20 y634 w900", "Activity Log")
+        logEdit := mainGui.Add("Edit", "x20 y662 w900 h80 ReadOnly VScroll", "")
         logEdit.BackColor := "242424"
         logEdit.SetFont("s9", "Consolas")
         MCPTroubleshooter.logView := logEdit
 
-        status := gui.Add("StatusBar")
+        status := mainGui.Add("StatusBar")
         status.SetText("Ready")
         MCPTroubleshooter.statusBar := status
 
-        gui.OnEvent("Size", (gui, minMax, w, h) => MCPTroubleshooter.OnResize(gui, minMax, w, h))
-        gui.OnEvent("Close", MCPTroubleshooter.HideWindow)
-        gui.OnEvent("Escape", MCPTroubleshooter.HideWindow)
-        MCPTroubleshooter.gui := gui
+        mainGui.OnEvent("Size", (mainGui, minMax, w, h) => MCPTroubleshooter.OnResize(mainGui, minMax, w, h))
+        mainGui.OnEvent("Close", MCPTroubleshooter.HideWindow)
+        mainGui.OnEvent("Escape", MCPTroubleshooter.HideWindow)
+        MCPTroubleshooter.gui := mainGui
     }
 
     static SetupHotkeys() {
@@ -225,7 +225,8 @@ class MCPTroubleshooter {
     static ApplyQuickFixes(*) {
         summary := "🛠 Quick Fixes`n`n"
         if (!FileExist(MCPTroubleshooter.configPath)) {
-            DirCreate(DirGetParent(MCPTroubleshooter.configPath))
+            SplitPath(MCPTroubleshooter.configPath, , &configDir)
+            DirCreate(configDir)
             defaultConfig := Map("mcpServers", Map("example-server", Map("command", "python", "args", ["main.py"], "cwd", A_ScriptDir)))
             MCPTroubleshooter.WriteJson(MCPTroubleshooter.configPath, defaultConfig)
             summary .= "Created default Claude configuration.`n"
@@ -256,9 +257,9 @@ class MCPTroubleshooter {
     }
 
     static WriteJson(path, data) {
-        json := JSON.Dump(data, "indent")
+        text := JSON.Dump(data, "indent")
         try FileDelete(path)
-        FileAppend(json, path, "UTF-8")
+        FileAppend(text, path, "UTF-8")
     }
 
     static Report(text) {

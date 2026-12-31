@@ -82,9 +82,9 @@ class OllamaChat {
         if (!OllamaChat.historyCtrl) {
             return
         }
-        prefix := Format("[{:%H:%M:%S}] {}: ", A_Now, role)
-        OllamaChat.historyCtrl.Append(prefix . text . "`r`n")
-        OllamaChat.historyCtrl.LineScroll(OllamaChat.historyCtrl.GetLineCount())
+        prefix := Format("[{}] {}: ", FormatTime(A_Now, "HH:mm:ss"), role)
+        OllamaChat.historyCtrl.Value .= prefix . text . "`r`n"
+        SendMessage(0x115, 7, 0, OllamaChat.historyCtrl) ; scroll to the end
     }
 
     static SendMessage() {

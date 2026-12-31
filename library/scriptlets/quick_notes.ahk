@@ -198,7 +198,7 @@ NewNoteDlg() {
     if (nm = "") {
         nm := "Untitled"
     }
-    if (!InStr(nm, ".md", false, -3) || SubStr(nm, -2) != ".md") {
+    if (SubStr(nm, -3) != ".md") {
         nm .= ".md"
     }
     path := notesDir "\" nm

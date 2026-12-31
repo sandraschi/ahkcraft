@@ -112,33 +112,8 @@ VolumeDown(*) {
 
 ; Get current volume level (0-100)
 GetVolume() {
-    static IAudioEndpointVolume := ""
-    
-    if (!IAudioEndpointVolume) {
-        try {
-            ; Initialize COM if not already done
-            if (!ComObjCreate) {
-                return "??"
-            }
-            
-            ; Get audio endpoint
-            IMMDeviceEnumerator := ComObject("{BCDE0395-E52F-467C-8E3D-C4579291692E}", "{A95664D2-9614-4F35-A746-DE8DB63617E6}")
-            IMMDevice := ComObjQuery(IMMDeviceEnumerator, "{A95664D2-9614-4F35-A746-DE8DB63617E6}")
-            IMMDeviceEnumerator := ""
-            
-            ; Get audio endpoint volume
-            IAudioEndpointVolume := ComObjQuery(IMMDevice, "{5CDF2C82-841E-4546-9722-0CF74078229A}")
-            IMMDevice := ""
-        } catch {
-            return "??"
-        }
-    }
-    
-    ; Get volume level
     try {
-        VarSetCapacity(volume, 4, 0)
-        DllCall(NumGet(NumGet(IAudioEndpointVolume+0) + 12*A_PtrSize, "ptr"), "ptr", IAudioEndpointVolume, "float*", &volume)
-        return Round(volume * 100)
+        return Round(SoundGetVolume())
     } catch {
         return "??"
     }
@@ -210,16 +185,4 @@ ShowOSD(message, icon := "") {
     
     ; Remove OSD after delay
     SetTimer () => OSD_GUI.Hide(), -OSD_DURATION
-}
-
-; Clean up on exit
-OnExit(ExitFunc)
-ExitFunc(ExitReason, ExitCode) {
-    ; Clean up COM objects if they exist
-    try {
-        if (IsObject(IAudioEndpointVolume)) {
-            ObjRelease(IAudioEndpointVolume)
-        }
-    }
-    return 0
 }

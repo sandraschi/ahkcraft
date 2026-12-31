@@ -248,11 +248,19 @@ class MCPLogAnalyzer {
         Loop Files MCPLogAnalyzer.logDir . "\*.log" {
             fileList.Push({path: A_LoopFileFullPath, time: A_LoopFileTimeModified})
         }
-        fileList.Sort((a, b) => a.time > b.time ? -1 : 1)
-        if (limit && fileList.Length > limit) {
-            fileList := fileList.Slice(1, limit)
+        ; newest first
+        order := ""
+        for index, file in fileList {
+            order .= file.time . "|" . index . "`n"
         }
-        return fileList
+        sorted := []
+        Loop Parse, Sort(RTrim(order, "`n"), "R"), "`n" {
+            if (A_LoopField = "" || (limit && sorted.Length >= limit)) {
+                break
+            }
+            sorted.Push(fileList[Integer(StrSplit(A_LoopField, "|")[2])])
+        }
+        return sorted
     }
 
     static RunAnalysis(files) {

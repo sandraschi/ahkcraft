@@ -41,16 +41,19 @@ APPS := Map(
     "#t", "wt.exe"
 )
 
+; v2 has no A_MyPictures and the like. The registry knows where Windows keeps them.
+UserFolder(name) => RegRead("HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders", name, A_MyDocuments)
+
 ; Folder Shortcuts (Ctrl+Alt+Key). NOTE: Map keys are case-insensitive,
 ; so the Shift variant must use explicit "+": "^!+d" (Ctrl+Alt+Shift+D),
 ; NOT "^!D" (identical key to "^!d" -> "Duplicate key" crash at startup).
 FOLDERS := Map(
     "^!d", A_MyDocuments,
     "^!+d", A_MyDocuments "\..\Downloads",
-    "^!p", A_MyPictures,
-    "^!m", A_MyMusic,
-    "^!v", A_MyVideos,
-    "^!s", A_MyPictures "\Screenshots"
+    "^!p", UserFolder("My Pictures"),
+    "^!m", UserFolder("My Music"),
+    "^!v", UserFolder("My Video"),
+    "^!s", UserFolder("My Pictures") "\Screenshots"
 )
 
 ; System Tools (Win+Shift+Key)
@@ -68,16 +71,16 @@ TOOLS := Map(
 SetWorkingDir(A_ScriptDir)
 
 ; Register hotkeys
-for hotkey, target in APPS {
-    Hotkey hotkey, (*) => RunTarget(target)
+for keys, target in APPS {
+    Hotkey keys, ((t, *) => RunTarget(t)).Bind(target)
 }
 
-for hotkey, folder in FOLDERS {
-    Hotkey hotkey, (*) => OpenFolder(folder)
+for keys, folder in FOLDERS {
+    Hotkey keys, ((t, *) => OpenFolder(t)).Bind(folder)
 }
 
-for hotkey, tool in TOOLS {
-    Hotkey hotkey, (*) => RunTarget(tool)
+for keys, tool in TOOLS {
+    Hotkey keys, ((t, *) => RunTarget(t)).Bind(tool)
 }
 
 ; Show notification on startup

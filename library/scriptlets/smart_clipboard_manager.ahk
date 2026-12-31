@@ -48,7 +48,7 @@ class SmartClipboard {
     
     static OnClipboardChange(type) {
         if (type = 1) { ; Text
-            text := ClipboardAll()
+            text := A_Clipboard
             if (text && text != this.GetLastClipboard()) {
                 this.AddToHistory(text)
                 this.AppendLog("Clipboard updated: " . SubStr(text, 1, 50))
@@ -164,7 +164,7 @@ class SmartClipboard {
         selected := this.historyList.GetNext()
         if (selected > 0) {
             item := this.history[this.history.Length - selected + 1]
-            Clipboard := item.text
+            A_Clipboard := item.text
             Send("^v")
             this.AppendLog("Pasted from history: " . SubStr(item.text, 1, 30))
         }
@@ -174,7 +174,7 @@ class SmartClipboard {
         selected := this.historyList.GetNext()
         if (selected > 0) {
             item := this.history[this.history.Length - selected + 1]
-            Clipboard := item.text
+            A_Clipboard := item.text
             this.AppendLog("Copied to clipboard: " . SubStr(item.text, 1, 30))
         }
     }
@@ -190,16 +190,16 @@ class SmartClipboard {
         if (selected > 0) {
             item := this.history[this.history.Length - selected + 1]
             formatted := this.FormatText(item.text)
-            Clipboard := formatted
+            A_Clipboard := formatted
             this.AppendLog("Formatted and copied: " . SubStr(formatted, 1, 30))
         }
     }
     
     static ApplyFormat(formatType) {
-        currentText := ClipboardAll()
+        currentText := A_Clipboard
         if (currentText) {
             formatted := this.FormatText(currentText, formatType)
-            Clipboard := formatted
+            A_Clipboard := formatted
             this.AppendLog("Applied " . formatType . " format")
         }
     }

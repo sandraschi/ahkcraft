@@ -20,6 +20,7 @@
 #Requires AutoHotkey v2.0+
 #SingleInstance Force
 #Include %A_ScriptDir%\lib\ScriptletErrorHandler.ahk
+#Include %A_ScriptDir%\lib\JSON.ahk
 
 
 ; Suppress error popups - log to file instead
@@ -166,9 +167,7 @@ class TextTransformer {
     
     static SortLines(*) {
         text := this.inputArea.Text
-        lines := StrSplit(text, "`n")
-        lines.Sort()
-        this.outputArea.Text := Join(lines, "`n")
+        this.outputArea.Text := Sort(text)
     }
     
     static RemoveDuplicates(*) {
@@ -219,7 +218,7 @@ class TextTransformer {
     }
     
     static CopyOutput(*) {
-        Clipboard := this.outputArea.Text
+        A_Clipboard := this.outputArea.Text
         ToolTip("Output copied to clipboard!")
         SetTimer(() => ToolTip(), -2000)
     }
@@ -241,114 +240,6 @@ class TextTransformer {
             this.gui.Destroy()
             this.gui := ""
         }
-    }
-}
-
-; JSON utility class for parsing and stringifying JSON
-class JSON {
-    static parse(jsonString) {
-        if (!jsonString) {
-            return {}
-        }
-        
-        try {
-            jsonString := Trim(jsonString, " `t`r`n")
-            if (SubStr(jsonString, 1, 1) = "{" && SubStr(jsonString, 0) = "}") {
-                obj := {}
-                content := SubStr(jsonString, 2, -1)
-                
-                ; Simple parser for basic JSON objects
-                Loop Parse, content, "," {
-                    pair := StrSplit(Trim(A_LoopField), ":")
-                    if (pair.Length >= 2) {
-                        key := Trim(pair[1], ' `t"')
-                        value := Trim(pair[2], ' `t"')
-                        ; Handle numeric values
-                        if (RegExMatch(value, "^\d+$") || RegExMatch(value, "^\d+\.\d+$")) {
-                            obj[key] := value + 0  ; Convert to number
-                        } else if (value = "true" || value = "false") {
-                            obj[key] := (value = "true")
-                        } else if (value = "null") {
-                            obj[key] := ""
-                        } else {
-                            obj[key] := value
-                        }
-                    }
-                }
-                return obj
-            }
-            return {}
-        } catch {
-            return {}
-        }
-    }
-    
-    static stringify(obj, indent := 0) {
-        if (!IsObject(obj)) {
-            if (obj = "") {
-                return '""'
-            } else if (obj is String) {
-                escaped := StrReplace(obj, "\", "\\")
-                escaped := StrReplace(escaped, '"', '\"')
-                escaped := StrReplace(escaped, "`n", "\n")
-                escaped := StrReplace(escaped, "`r", "\r")
-                escaped := StrReplace(escaped, "`t", "\t")
-                return '"' . escaped . '"'
-            } else {
-                return obj
-            }
-        }
-        
-        indentStr := ""
-        if (indent > 0) {
-            indentStr := "`n"
-            loop indent {
-                indentStr .= " "
-            }
-        }
-        
-        result := "{"
-        first := true
-        
-        for key, value in obj {
-            if (!first) {
-                result .= ","
-            }
-            if (indent > 0) {
-                result .= indentStr
-            }
-            result .= '"' . key . '": '
-            
-            if (IsObject(value)) {
-                if (indent > 0) {
-                    result .= this.stringify(value, indent)
-                } else {
-                    result .= this.stringify(value, 0)
-                }
-            } else if (value is String) {
-                escaped := StrReplace(value, "\", "\\")
-                escaped := StrReplace(escaped, '"', '\"')
-                escaped := StrReplace(escaped, "`n", "\n")
-                escaped := StrReplace(escaped, "`r", "\r")
-                escaped := StrReplace(escaped, "`t", "\t")
-                result .= '"' . escaped . '"'
-            } else if (value is Number) {
-                result .= value
-            } else if (value = true) {
-                result .= "true"
-            } else if (value = false) {
-                result .= "false"
-            } else {
-                result .= 'null'
-            }
-            first := false
-        }
-        
-        if (indent > 0) {
-            result .= "`n"
-        }
-        result .= "}"
-        return result
     }
 }
 

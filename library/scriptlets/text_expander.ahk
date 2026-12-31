@@ -87,7 +87,7 @@ ShowSnippetsMenu(*) {
         hasCustomSnippets := false
         for key, value in Snippets {
             if (!DefaultSnippets.Has(key)) {
-                menuSnippets.Add(key, (*) => InsertSnippet(key))
+                menuSnippets.Add(key, ((k, *) => InsertSnippet(k)).Bind(key))
                 hasCustomSnippets := true
             }
         }
@@ -99,7 +99,7 @@ ShowSnippetsMenu(*) {
         
         ; Add default snippets
         for key, value in DefaultSnippets {
-            menuSnippets.Add(key, (*) => InsertSnippet(key))
+            menuSnippets.Add(key, ((k, *) => InsertSnippet(k)).Bind(key))
         }
         
         ; Add the "Add New..." option
