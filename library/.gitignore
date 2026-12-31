@@ -1,0 +1,11 @@
+# Scripts write logs, settings and personal files next to themselves.
+# Only scripts, texts and the catalog belong in git.
+*
+!*/
+!.gitignore
+!*.ahk
+!*.md
+!scriptlets/metadata.json
+logs/
+mcp_projects/
+config_backups/
