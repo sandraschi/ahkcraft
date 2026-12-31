@@ -372,7 +372,8 @@ class WindowManagerPro {
             return
         }
         summary := ""
-        for entry in WindowManagerPro.history.Clone().Reverse() {
+        loop WindowManagerPro.history.Length {
+            entry := WindowManagerPro.history[-A_Index]
             when := FormatTime(entry.time, "HH:mm:ss")
             summary .= when . " -> " . entry.action . "`n"
         }

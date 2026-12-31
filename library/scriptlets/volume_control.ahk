@@ -44,8 +44,7 @@ Hotkey("#M", ToggleMute)
 
 ToggleMute(*) {
     Send("{Volume_Mute}")
-    SoundGet(&mute_status, , , "MUTE")
-    if (mute_status = "On") {
+    if (SoundGetMute()) {
         ShowOSD("Muted")
     } else {
         ShowOSD("Unmuted: " . GetVolume() . "%")
@@ -60,7 +59,6 @@ ShowOSD(message) {
 
 ; Get current volume percentage
 GetVolume() {
-    SoundGet(&volume, , "MASTER", "VOLUME")
-    return Round(volume)
+    return Round(SoundGetVolume())
 }
 

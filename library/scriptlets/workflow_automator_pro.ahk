@@ -208,7 +208,7 @@ class WorkflowAutomator {
     static CheckSystemTriggers() {
         ; Check disk space
         try {
-            freeSpaceMB := DriveGetSpace("C:")
+            freeSpaceMB := DriveGetSpaceFree("C:")
             ; Get total space using COM FileSystemObject
             fso := ComObject("Scripting.FileSystemObject")
             drive := fso.GetDrive("C:")

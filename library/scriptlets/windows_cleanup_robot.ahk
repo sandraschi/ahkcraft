@@ -487,7 +487,7 @@ SaveReport(*) {
     }
     FileAppend report, ReportFile
     
-    MsgBox("Report saved to:`n" . ReportFile . "`n`nSend this to your tech support person!", AppName, "64"
+    MsgBox("Report saved to:`n" . ReportFile . "`n`nSend this to your tech support person!", AppName, "64")
     Run "notepad.exe " . ReportFile
 }
 
@@ -499,7 +499,7 @@ RunCleanup(*) {
     global Issues
     
     if Issues.Length = 0 {
-        MsgBox("No issues to clean up!", AppName, "64"
+        MsgBox("No issues to clean up!", AppName, "64")
         return
     }
     
@@ -541,7 +541,7 @@ PerformCleanup() {
         }
     }
     
-    MsgBox("Cleanup operations completed!`n`nRe-run analysis to verify improvements.", AppName, "64"
+    MsgBox("Cleanup operations completed!`n`nRe-run analysis to verify improvements.", AppName, "64")
 }
 
 CleanupTempFiles() {
@@ -556,7 +556,7 @@ CleanupTempFiles() {
         }
     }
     
-    MsgBox("Deleted " . deletedCount . " temporary files.", AppName, "64"
+    MsgBox("Deleted " . deletedCount . " temporary files.", AppName, "64")
 }
 
 RunDiskCleanup() {
@@ -564,7 +564,7 @@ RunDiskCleanup() {
     try {
         Run "cleanmgr.exe"
     } catch {
-        MsgBox("Could not launch Disk Cleanup. Try running it manually.", AppName, "48"
+        MsgBox("Could not launch Disk Cleanup. Try running it manually.", AppName, "48")
     }
 }
 
@@ -621,7 +621,7 @@ This tool uses basic checks. Some warnings may be
 false alarms. When in doubt, ask for help!
     )"
     
-    MsgBox(help, AppName . " - Help", "64"
+    MsgBox(help, AppName . " - Help", "64")
 }
 
 ; ============================================================================
