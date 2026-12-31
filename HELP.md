@@ -114,7 +114,6 @@ From `docs/TIERED_PLAN.md`, as of 2026-12-31:
 - Retire the old `autohotkey-mcp` and `autohotkey-linter` as agent entry points and point agent
   programs at `ahkcraft-mcp` (T3R-c).
 - Overview of all hotkeys with collisions (T5).
-- A release with installer (T6).
 
 ## Other Crafts
 

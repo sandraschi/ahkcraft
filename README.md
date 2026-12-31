@@ -6,7 +6,7 @@ Sandra started the AutoHotkey work in spring 2025. The `.ahk` files are the asse
 
 ## Status
 
-Version 0.1.0, first scaffold 2026-12-06, Storytold beta. As of 2026-12-31 there is no public release: build it from source. Changes are in [CHANGELOG.md](CHANGELOG.md), known limits in [docs/gaps.md](docs/gaps.md).
+Version 0.2.0 (2026-12-31), first scaffold 2026-12-06, Storytold beta. Changes are in [CHANGELOG.md](CHANGELOG.md), known limits in [docs/gaps.md](docs/gaps.md).
 
 | Feature | State | Where |
 |---|---|---|
@@ -21,7 +21,7 @@ Version 0.1.0, first scaffold 2026-12-06, Storytold beta. As of 2026-12-31 there
 | Help for writing AutoHotkey v2 | Implemented | CLI, MCP |
 | Hotkey overview with collisions | Planned | window |
 | Prompt collection and text macros of the old agent server | Planned | CLI, MCP |
-| Public release with installer | Planned | |
+| Installer, plain programs and bundle for Claude Desktop | Implemented; not signed | [releases](https://github.com/sandraschi/ahkcraft/releases) |
 
 ## Screenshot
 
@@ -43,7 +43,7 @@ The pictures show the script library that comes with the program.
 
 ## Download and install
 
-There is no release to download yet. Build it from source (below). To run scripts you also need [AutoHotkey v2](https://www.autohotkey.com/); browsing, checking and editing work without it.
+Take `ahkcraft-<version>-setup.exe` from the [releases page](https://github.com/sandraschi/ahkcraft/releases); it installs for your account only and needs no administrator. If the page has no 0.2.0 yet, build it from source (below). Windows warns about unsigned programs; what to do then, and what the other files are for: [INSTALL.md](INSTALL.md). To run scripts you also need [AutoHotkey v2](https://www.autohotkey.com/); browsing, checking and editing work without it.
 
 ## Quick start
 
@@ -93,6 +93,7 @@ The dashboard is at `http://127.0.0.1:10764/dashboard`. The bridge listens on th
 
 | File | What it holds |
 |---|---|
+| [INSTALL.md](INSTALL.md) | Installing, updating, removing |
 | [HELP.md](HELP.md) | How to use the app; the same text is in Help |
 | [CHANGELOG.md](CHANGELOG.md), [CHANGELOG_LATEST.md](CHANGELOG_LATEST.md) | What changed |
 | [docs/PRD.md](docs/PRD.md) | What the app is for and what it must do |
