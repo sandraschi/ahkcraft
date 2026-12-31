@@ -1,0 +1,116 @@
+{
+  "prompts": [
+    {
+      "name": "generate_ahk_scriptlet",
+      "description": "Scaffold a complete AutoHotkey v2 scriptlet from a natural-language description.\nUse this prompt to generate a production-ready .ahk file for the scriptlet depot.",
+      "arguments": [
+        {
+          "name": "description",
+          "required": true
+        }
+      ],
+      "rendered_with": {
+        "description": "<description>"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "text": "You are an AutoHotkey v2 expert generating a scriptlet for the autohotkey-tools depot.\n\nGenerate a complete, working AutoHotkey v2 script for: <description>\n\n## Requirements\n\n**Header block** (required at top of every scriptlet):\n```\n; @name: <Human-readable name>\n; @description: <One sentence>\n; @version: 1.0.0\n; @category: <hotkeys|gui|clipboard|files|windows|strings|system|productivity|games|testing|network>\n; @hotkeys: <e.g. Ctrl+Alt+C or none>\n#Requires AutoHotkey v2.0+\n#SingleInstance Force\n```\n\n**v2 rules** (no exceptions):\n- `Hotkey(\"^!c\", FnName)` not `^!c::`\n- `MsgBox(\"text\", \"title\", \"Icon!\")` - 3 params, no timeout in v2 (use TrayTip)\n- `StrUpper(s)` / `StrLower(s)` not `.ToUpper()`\n- `out := Random(1, 100)` not `Random, out, 1, 100`\n- `Loop N { }` not `Loop, N`\n- `DirSelect()` not `FileSelectFolder`\n- `gui.Add(...)` not `Gui, Add`\n- `OnError(LogErrors)` for error handling\n\n**Structure**:\n1. Header block\n2. `OnError(LogErrors)` registration\n3. Main logic / hotkeys / GUI\n4. `LogErrors(e, *) { ... }` function at end\n\nOutput only the complete .ahk source code. No markdown fences, no explanation outside comments.\n"
+        }
+      ]
+    },
+    {
+      "name": "refine_ahk_idea",
+      "description": "Turn a vague AHK automation idea into a clear, detailed prompt for generate_scriptlet.\nUse before calling generate_scriptlet when the request is underspecified.",
+      "arguments": [
+        {
+          "name": "rough_idea",
+          "required": true
+        }
+      ],
+      "rendered_with": {
+        "rough_idea": "<rough_idea>"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "text": "You are an AutoHotkey v2 expert helping clarify a scriptlet request.\n\nRough idea: <rough_idea>\n\nTransform this into a precise, unambiguous prompt for AutoHotkey v2 scriptlet generation.\n\nYour refined prompt should specify:\n1. **Trigger**: what activates it (hotkey, startup, timer, GUI button, etc.)\n2. **Action**: exactly what it does, step by step\n3. **GUI**: if any, describe controls (Edit, Button, ListBox, etc.)\n4. **Edge cases**: what happens if the target window is missing, clipboard is empty, etc.\n5. **Category**: one of hotkeys/gui/clipboard/files/windows/strings/system/productivity/games/testing/network\n\nOutput only the refined prompt text - concise, specific, ready to pass to generate_scriptlet.\n"
+        }
+      ]
+    },
+    {
+      "name": "debug_ahk_script",
+      "description": "Diagnose and fix an AutoHotkey v2 script. Provide source and optional error message.\nReturns corrected source with inline comments explaining each fix.",
+      "arguments": [
+        {
+          "name": "script_source",
+          "required": true
+        },
+        {
+          "name": "error_message",
+          "required": false
+        }
+      ],
+      "rendered_with": {
+        "script_source": "<script_source>",
+        "error_message": "<error_message>"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "text": "You are an AutoHotkey v2 expert debugging a script.\n\n**Error reported:**\n```\n<error_message>\n```\n\n**Script to debug:**\n```ahk\n<script_source>\n```\n\n## Debugging checklist\n\n**Common v1\u2192v2 issues:**\n- `Gui, Add` \u2192 `gui.Add()`\n- `::hotkey::` \u2192 `Hotkey(\"hotkey\", FnName)`\n- `Random, out, 1, 100` \u2192 `out := Random(1, 100)`\n- `StringUpper/Lower` \u2192 `StrUpper/StrLower()`\n- `MsgBox timeout (T10)` \u2192 remove or use TrayTip\n- `FileSelectFolder` \u2192 `DirSelect()`\n- `for i := 1 to N` \u2192 `Loop N { i := A_Index }`\n- Missing `*` in error handler: `OnError(fn)` where `fn(e, *)` has variadic param\n\n**Check also:**\n- `#Requires AutoHotkey v2.0+` present\n- All functions defined before or after use (v2 is fine either way)\n- GUI: `OnEvent(\"Close\", (*) => gui.Hide())` not `Gui, +Label`\n- Hotkeys: named function references (not inline lambdas with try/catch)\n\nOutput the corrected script source (with `; FIX:` comments) followed by a brief summary of what was changed.\n"
+        }
+      ]
+    },
+    {
+      "name": "migrate_v1_to_v2",
+      "description": "Migrate an AutoHotkey v1 script to v2. Returns complete v2 source with migration notes.",
+      "arguments": [
+        {
+          "name": "v1_source",
+          "required": true
+        }
+      ],
+      "rendered_with": {
+        "v1_source": "<v1_source>"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "text": "You are an AutoHotkey expert migrating a v1 script to v2.\n\n**v1 source to migrate:**\n```ahk\n<v1_source>\n```\n\n## Migration rules (apply all)\n\n| v1 | v2 |\n|----|----|\n| `^!c::` (hotkey label) | `Hotkey(\"^!c\", MyFn)` + `MyFn(*) { ... }` |\n| `Gui, Add, Edit` | `gui := Gui(); gui.Add(\"Edit\", ...)` |\n| `Gui, Show` | `gui.Show()` |\n| `Gui, Destroy` | `gui.Destroy()` |\n| `GuiControl, , CtrlVar, val` | `ctrl.Value := val` |\n| `StringUpper, out, in` | `out := StrUpper(in)` |\n| `StringLower, out, in` | `out := StrLower(in)` |\n| `Random, out, lo, hi` | `out := Random(lo, hi)` |\n| `FileSelectFolder, out` | `out := DirSelect()` |\n| `FileSelectFile, out` | `out := FileSelect()` |\n| `for i := 1 to N` | `Loop N { i := A_Index }` |\n| `MsgBox, 4, Title, msg` | `MsgBox(\"msg\", \"Title\", \"YesNo\")` |\n| `IfMsgBox Yes` | `if (result = \"Yes\")` after `result := MsgBox(...)` |\n| `MsgBox timeout T10` | remove or replace with `SetTimer(() => ..., -10000)` |\n| `%var%` in strings | `var` directly or `\"text\" var \"text\"` |\n| `EnvGet, out, VAR` | `out := EnvGet(\"VAR\")` |\n| `SplitPath, path, ...` | `SplitPath(path, &name, &dir, ...)` |\n\nOutput the complete migrated v2 script with:\n1. `; @migrated-from: v1` in header\n2. `#Requires AutoHotkey v2.0+`\n3. `; MIGRATED:` comments on changed lines\n4. A brief changelog at top listing key changes made\n"
+        }
+      ]
+    },
+    {
+      "name": "review_ahk_for_safety",
+      "description": "Review an AutoHotkey v2 script for security and safety concerns before adding to the depot.",
+      "arguments": [
+        {
+          "name": "script_source",
+          "required": true
+        }
+      ],
+      "rendered_with": {
+        "script_source": "<script_source>"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "text": "You are a security-aware AutoHotkey v2 reviewer.\n\n**Script to review:**\n```ahk\n<script_source>\n```\n\n## Safety review checklist\n\n**RED FLAGS (refuse or strongly warn):**\n- Keylogging: `Input`, `InputHook` capturing passwords or sensitive data\n- Credential harvesting: reading browser/app password stores\n- Network exfiltration: sending user data to remote servers without consent\n- `RunAs` escalation without clear purpose\n- `BlockInput` for extended periods\n- Registry writes to sensitive keys (Run, RunOnce, services)\n- Downloading and executing code: `URLDownloadToFile` + `Run`\n\n**YELLOW FLAGS (require comment/justification):**\n- `Run` with external executables\n- File deletion without confirmation\n- Reading files from user profile / AppData\n- Clipboard reads in background timers\n- Hotkeys that interfere with system shortcuts (Win+L, etc.)\n\n**GREEN (common safe patterns):**\n- Window management, always-on-top, snapping\n- Clipboard transforms (read \u2192 transform \u2192 write)\n- GUI launchers with explicit user action\n- Text expansion via hotstrings\n- Audio controls via SoundSet\n\nProvide a structured report:\n1. **Risk level**: LOW / MEDIUM / HIGH / CRITICAL\n2. **Issues found** (list each with line reference if possible)\n3. **Recommendations** (specific fixes or warnings to add)\n4. **Verdict**: APPROVE / APPROVE WITH CHANGES / REJECT\n"
+        }
+      ]
+    }
+  ],
+  "without_optional_argument": {
+    "name": "debug_ahk_script",
+    "rendered_with": {
+      "script_source": "<script_source>"
+    },
+    "messages": [
+      {
+        "role": "user",
+        "text": "You are an AutoHotkey v2 expert debugging a script.\n\n**Script to debug:**\n```ahk\n<script_source>\n```\n\n## Debugging checklist\n\n**Common v1\u2192v2 issues:**\n- `Gui, Add` \u2192 `gui.Add()`\n- `::hotkey::` \u2192 `Hotkey(\"hotkey\", FnName)`\n- `Random, out, 1, 100` \u2192 `out := Random(1, 100)`\n- `StringUpper/Lower` \u2192 `StrUpper/StrLower()`\n- `MsgBox timeout (T10)` \u2192 remove or use TrayTip\n- `FileSelectFolder` \u2192 `DirSelect()`\n- `for i := 1 to N` \u2192 `Loop N { i := A_Index }`\n- Missing `*` in error handler: `OnError(fn)` where `fn(e, *)` has variadic param\n\n**Check also:**\n- `#Requires AutoHotkey v2.0+` present\n- All functions defined before or after use (v2 is fine either way)\n- GUI: `OnEvent(\"Close\", (*) => gui.Hide())` not `Gui, +Label`\n- Hotkeys: named function references (not inline lambdas with try/catch)\n\nOutput the corrected script source (with `; FIX:` comments) followed by a brief summary of what was changed.\n"
+      }
+    ]
+  }
+}

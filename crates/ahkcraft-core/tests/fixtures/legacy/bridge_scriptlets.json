@@ -1,0 +1,623 @@
+[
+  {
+    "id": "action_automation_builder_v2",
+    "name": "action automation builder v2",
+    "description": "Visual workflow builder for complex automation tasks with drag-and-drop interface. Create automation workflows visually without coding. Provides drag-and-drop workflow builder, action library, visual canvas, and automation testing. Supports complex task automation with visual representation and step-by-step workflow creation. Essential automation tool for creating complex workflows visually, making automation accessible to non-programmers with intuitive drag-and-drop interface.",
+    "path": "<depot>\\scriptlets\\action_automation_builder_v2.ahk",
+    "running": false,
+    "category": "utilities",
+    "enabled": true
+  },
+  {
+    "id": "ahk_launcher",
+    "name": "ahk launcher",
+    "description": "Searchable launcher for all scriptlets. Ctrl+Alt+A toggle.",
+    "path": "<depot>\\scriptlets\\ahk_launcher.ahk",
+    "running": false,
+    "category": "productivity",
+    "enabled": true
+  },
+  {
+    "id": "ai_code_assistant",
+    "name": "ai code assistant",
+    "description": "Advanced AI-powered coding assistant with real-time suggestions, code analysis, optimization, and debugging. Intelligent code completion and improvement tool. Provides AI-powered code suggestions, bug detection, optimization recommendations, and debugging assistance. Features real-time code analysis, pattern recognition, and automated code improvements. Essential development tool for programmers who want AI-assisted coding with intelligent suggestions, code optimization, and automated debugging assistance.",
+    "path": "<depot>\\scriptlets\\ai_code_assistant.ahk",
+    "running": false,
+    "category": "development",
+    "enabled": true
+  },
+  {
+    "id": "annoying_sounds",
+    "name": "annoying sounds",
+    "description": "Run annoying sounds",
+    "path": "<depot>\\scriptlets\\annoying_sounds.ahk",
+    "running": false,
+    "category": "fun",
+    "enabled": true
+  },
+  {
+    "id": "autohotkey_debug_helper",
+    "name": "autohotkey debug helper",
+    "description": "Comprehensive debugging tools for AutoHotkey v2 scripts including variable inspection, line tracing, key history, and debug logging. Provides real-time debugging GUI with variable listing, active line monitoring, hotkey tracking, and system information display. Essential tool for AutoHotkey developers to troubleshoot scripts, inspect runtime state, and track execution flow.",
+    "path": "<depot>\\scriptlets\\autohotkey_debug_helper.ahk",
+    "running": false,
+    "category": "development",
+    "enabled": true
+  },
+  {
+    "id": "autohotkey_warning",
+    "name": "autohotkey warning",
+    "description": "Shows warning messages about AutoHotkey security and capabilities. Displays important security information about script execution risks. Warns users about AutoHotkey's powerful capabilities including file access, application control, keystroke injection, and system modification. Provides critical security awareness for users running AutoHotkey scripts, especially AI-generated or untrusted scripts.",
+    "path": "<depot>\\scriptlets\\autohotkey_warning.ahk",
+    "running": false,
+    "category": "utilities",
+    "enabled": true
+  },
+  {
+    "id": "blender_helper_popup",
+    "name": "blender helper popup",
+    "description": "Small always-on-top HUD for Blender -- shortcut cheat sheet, quick render-output folder access",
+    "path": "<depot>\\scriptlets\\blender_helper_popup.ahk",
+    "running": false,
+    "category": "utilities",
+    "enabled": true
+  },
+  {
+    "id": "chess_help",
+    "name": "chess help",
+    "description": "Run chess help",
+    "path": "<depot>\\scriptlets\\chess_help.ahk",
+    "running": false,
+    "category": "games",
+    "enabled": true
+  },
+  {
+    "id": "chess_stockfish",
+    "name": "chess stockfish",
+    "description": "You play White. Stockfish plays Black. Pick AI strength from the list under the board. Help tells the Stockfish story. Click a piece, then a destination square. Check, checkmate and stalemate are detected. The human side still has no castling or en passant. Stockfish may castle. Promotion is auto-queen.",
+    "path": "<depot>\\scriptlets\\chess_stockfish.ahk",
+    "running": false,
+    "category": "games",
+    "enabled": true
+  },
+  {
+    "id": "classic_frogger",
+    "name": "classic frogger",
+    "description": "Run classic frogger",
+    "path": "<depot>\\scriptlets\\classic_frogger.ahk",
+    "running": false,
+    "category": "games",
+    "enabled": true
+  },
+  {
+    "id": "classic_pong",
+    "name": "classic pong",
+    "description": "Run classic pong",
+    "path": "<depot>\\scriptlets\\classic_pong.ahk",
+    "running": false,
+    "category": "games",
+    "enabled": true
+  },
+  {
+    "id": "classic_pranks",
+    "name": "classic pranks",
+    "description": "Collection of classic computer pranks with improved error handling and v2 syntax compliance. Features classic computer prank effects like flying bugs, fake blue screen, screen rotation, keyboard swapping, and fake error messages. All pranks are reversible and designed for harmless fun. Entertainment tool for harmless classic computer pranks. Use responsibly and only with consenting participants.",
+    "path": "<depot>\\scriptlets\\classic_pranks.ahk",
+    "running": false,
+    "category": "games",
+    "enabled": true
+  },
+  {
+    "id": "claude_desktop_restart",
+    "name": "claude desktop restart",
+    "description": "Intelligent Claude Desktop restart with graceful shutdown and fallback mechanisms. Automatically detects Claude Desktop installation and restarts it safely. Provides multiple restart methods including graceful shutdown, force termination, and process monitoring. Ensures Claude Desktop restarts cleanly for MCP server updates. Essential development tool for MCP developers who need to restart Claude Desktop after server configuration changes or updates.",
+    "path": "<depot>\\scriptlets\\claude_desktop_restart.ahk",
+    "running": false,
+    "category": "utilities",
+    "enabled": true
+  },
+  {
+    "id": "clipboard_manager",
+    "name": "clipboard manager",
+    "description": "Run clipboard manager",
+    "path": "<depot>\\scriptlets\\clipboard_manager.ahk",
+    "running": false,
+    "category": "system",
+    "enabled": true
+  },
+  {
+    "id": "code_formatter_pro",
+    "name": "code formatter pro",
+    "description": "Multi-language code formatting with syntax highlighting and beautification. Supports JavaScript, Python, JSON, XML, HTML, CSS, SQL, and AutoHotkey. Provides intelligent code formatting, beautification, minification, and validation tools. Includes real-time preview and syntax highlighting. Essential development tool for maintaining consistent code style across multiple programming languages and projects.",
+    "path": "<depot>\\scriptlets\\code_formatter_pro.ahk",
+    "running": false,
+    "category": "development",
+    "enabled": true
+  },
+  {
+    "id": "corporate_pranks",
+    "name": "corporate pranks",
+    "description": "Office-humor pranks distinct from the general/classic prank sets -- corporate-flavored gags with a panic-button stop-all.",
+    "path": "<depot>\\scriptlets\\corporate_pranks.ahk",
+    "running": false,
+    "category": "fun",
+    "enabled": true
+  },
+  {
+    "id": "dev_context_music",
+    "name": "dev context music",
+    "description": "Context-aware sound effects for development workflows using Windows system sounds and beep patterns. Plays appropriate sounds based on build status, Git operations, and development events. Provides audio feedback for build success/failure, repository status changes, test results, and deployment events. Enhances developer productivity with non-intrusive audio cues. Uses Windows built-in system sounds and customizable beep patterns to create a rich audio development environment without requiring external audio files.",
+    "path": "<depot>\\scriptlets\\dev_context_music.ahk",
+    "running": false,
+    "category": "development",
+    "enabled": true
+  },
+  {
+    "id": "eliza",
+    "name": "eliza",
+    "description": "Classic ELIZA chatbot with optional ELIZA++ mode powered by Ollama local LLMs. Toggle between classic pattern-based responses and intelligent LLM-powered conversations. Classic mode implements the original ELIZA algorithm with Rogerian psychotherapy patterns. ELIZA++ mode uses local Ollama models for more intelligent, context-aware therapeutic conversations. Educational and entertaining implementation of one of the earliest chatbots, now enhanced with modern local LLM capabilities. Demonstrates both classic NLP patterns and modern conversational AI.",
+    "path": "<depot>\\scriptlets\\eliza.ahk",
+    "running": false,
+    "category": "utilities",
+    "enabled": true
+  },
+  {
+    "id": "fun_animations",
+    "name": "fun animations",
+    "description": "Collection of fun animated effects and visual pranks including self-destruct countdown, flying cows, and screen animations. Provides entertaining visual effects for harmless pranks and amusement. Includes countdown timers, animated sprites, and screen overlays. Perfect for adding humor to work environments or demonstrations. Use responsibly for entertainment purposes.",
+    "path": "<depot>\\scriptlets\\fun_animations.ahk",
+    "running": false,
+    "category": "fun",
+    "enabled": true
+  },
+  {
+    "id": "fun_games",
+    "name": "fun games",
+    "description": "Run fun games",
+    "path": "<depot>\\scriptlets\\fun_games.ahk",
+    "running": false,
+    "category": "games",
+    "enabled": true
+  },
+  {
+    "id": "game_starter_popup",
+    "name": "game starter popup",
+    "description": "Compact game launcher popup on Ctrl+Win+P. Two-column game grid with quick actions. Launches any depot game by absolute path (works regardless of working directory). Random pick and refresh included.",
+    "path": "<depot>\\scriptlets\\game_starter_popup.ahk",
+    "running": false,
+    "category": "games",
+    "enabled": true
+  },
+  {
+    "id": "git_assistant_pro",
+    "name": "git assistant pro",
+    "description": "Advanced Git workflow automation with commit templates and branch management. Streamlines Git operations with intelligent commit message generation and branch workflow helpers. Provides commit templates, branch pattern matching, repository detection, and common Git command shortcuts. Includes GUI for interactive commit creation and branch management. Essential tool for developers to maintain consistent Git workflows, improve commit message quality, and automate repetitive Git operations.",
+    "path": "<depot>\\scriptlets\\git_assistant_pro.ahk",
+    "running": false,
+    "category": "development",
+    "enabled": true
+  },
+  {
+    "id": "github_repo_manager",
+    "name": "github repo manager",
+    "description": "Manage and display GitHub repositories with URLs, stats, and quick access. Browse your repositories with visual interface and direct links. Provides repository listing with descriptions, languages, star counts, and quick navigation. Includes search and filter capabilities for large repository collections. Essential tool for developers managing multiple GitHub repositories with easy access to project information and repository URLs.",
+    "path": "<depot>\\scriptlets\\github_repo_manager.ahk",
+    "running": false,
+    "category": "development",
+    "enabled": true
+  },
+  {
+    "id": "help_system_pro",
+    "name": "help system pro",
+    "description": "Comprehensive help system explaining AutoHotkey, the bridge, UI, and all features. Interactive documentation and user guide for the scriptlet collection. Provides detailed explanations of AutoHotkey concepts, scriptlet features, usage instructions, and troubleshooting guides. Includes searchable content with topic navigation. Essential reference tool for users learning AutoHotkey or exploring the scriptlet collection features and capabilities.",
+    "path": "<depot>\\scriptlets\\help_system_pro.ahk",
+    "running": false,
+    "category": "system",
+    "enabled": true
+  },
+  {
+    "id": "ide_shortcuts",
+    "name": "ide shortcuts",
+    "description": "Enhanced keyboard shortcuts for various IDEs including VS Code, IntelliJ, Visual Studio, and more. Standardizes shortcuts across different development environments. Provides consistent keyboard shortcuts for common IDE operations like formatting, commenting, line manipulation, and navigation. Automatically detects active IDE and applies appropriate shortcuts. Essential productivity tool for developers working with multiple IDEs who want consistent keyboard shortcuts across all development environments.",
+    "path": "<depot>\\scriptlets\\ide_shortcuts.ahk",
+    "running": false,
+    "category": "utilities",
+    "enabled": true
+  },
+  {
+    "id": "ipad_scroll_widget",
+    "name": "ipad scroll widget",
+    "description": "Slim vertical touch widget for OpenCode, Grok Build, and Antigravity (also great over RustDesk/iPad): PgUp, Up, Down, PgDn, Top, End, Menu, Copy, Paste, Cfg. Menu toggles a wide labeled quick-launch rail, bottom-aligned: AHK dash, files, fleet, web, Claude, Antigravity, export current chat to MD, OC webapp (starts stack if down), OC stack start, DevCraft (forward if open, else start and maximize). Rail edited in a built-in config window (Config button), persisted to scroll_widget.ini. Split transparency, On OpenCode, Cursor, and Antigravity the arrows, Top, and End scroll with a real mouse wheel. A terminal still uses key mode.",
+    "path": "<depot>\\scriptlets\\ipad_scroll_widget.ahk",
+    "running": false,
+    "category": "utilities",
+    "enabled": true
+  },
+  {
+    "id": "lookcraft_quicksearch",
+    "name": "lookcraft quicksearch",
+    "description": "Instant mail search over the lookcraft Rust CLI (JSON API). First of the fleet-CLI scriptlets: wraps tools we actually ship",
+    "path": "<depot>\\scriptlets\\lookcraft_quicksearch.ahk",
+    "running": false,
+    "category": "productivity",
+    "enabled": true
+  },
+  {
+    "id": "macro_editor_pro",
+    "name": "macro editor pro",
+    "description": "Edit and optimize recorded macros with advanced editing capabilities. Modify macro sequences, adjust timing, remove unnecessary actions, and optimize performance. Provides visual macro editor with action list manipulation, timing adjustment, action insertion/deletion, and macro validation. Supports batch editing and macro optimization suggestions. Essential tool for refining recorded macros, removing redundant actions, and creating efficient automation sequences from recorded inputs.",
+    "path": "<depot>\\scriptlets\\macro_editor_pro.ahk",
+    "running": false,
+    "category": "utilities",
+    "enabled": true
+  },
+  {
+    "id": "macro_expander",
+    "name": "macro expander",
+    "description": "Type //name arg1 arg2 then Tab or Enter, anywhere, to expand into a full prompt template loaded from sop/macros.md. Positional {1} {2} substitution. Auto-reloads within 4s of any edit (Ctrl+Alt+R forces it immediately).",
+    "path": "<depot>\\scriptlets\\macro_expander.ahk",
+    "running": false,
+    "category": "utilities",
+    "enabled": true
+  },
+  {
+    "id": "macro_recorder_pro",
+    "name": "macro recorder pro",
+    "description": "Record and replay mouse/keyboard actions with v2 syntax. Capture user interactions and replay them automatically for task automation. Provides comprehensive macro recording with mouse movement, clicks, keystrokes, and timing preservation. Includes playback speed control, loop support, and macro editing capabilities. Essential automation tool for capturing repetitive workflows and replaying them with precise timing and action sequences for productivity enhancement.",
+    "path": "<depot>\\scriptlets\\macro_recorder_pro.ahk",
+    "running": false,
+    "category": "utilities",
+    "enabled": true
+  },
+  {
+    "id": "mcp_config_manager",
+    "name": "mcp config manager",
+    "description": "Run mcp config manager",
+    "path": "<depot>\\scriptlets\\mcp_config_manager.ahk",
+    "running": false,
+    "category": "development",
+    "enabled": true
+  },
+  {
+    "id": "mcp_development_cycle",
+    "name": "mcp development cycle",
+    "description": "Run mcp development cycle",
+    "path": "<depot>\\scriptlets\\mcp_development_cycle.ahk",
+    "running": false,
+    "category": "development",
+    "enabled": true
+  },
+  {
+    "id": "mcp_log_analyzer",
+    "name": "mcp log analyzer",
+    "description": "Analyze Claude Desktop MCP logs for startup issues and errors. Intelligent log parsing and error detection for MCP server troubleshooting. Provides automated log analysis, error pattern detection, startup issue identification, and diagnostic reports. Supports filtering, searching, and exporting analysis results. Essential debugging tool for MCP developers to quickly identify log errors, startup failures, and diagnostic issues from Claude Desktop logs.",
+    "path": "<depot>\\scriptlets\\mcp_log_analyzer.ahk",
+    "running": false,
+    "category": "development",
+    "enabled": true
+  },
+  {
+    "id": "mcp_server_scaffolding",
+    "name": "mcp server scaffolding",
+    "description": "Generate complete MCP server projects with FastMCP 2.12+ patterns. Automated project scaffolding for MCP server development with templates and best practices. Features project template generation, FastMCP integration, dependency management, and project structure creation. Supports multiple project types and feature selection. Essential development tool for quickly bootstrapping new MCP server projects with proper structure, dependencies, and FastMCP integration patterns.",
+    "path": "<depot>\\scriptlets\\mcp_server_scaffolding.ahk",
+    "running": false,
+    "category": "development",
+    "enabled": true
+  },
+  {
+    "id": "mcp_troubleshooter",
+    "name": "mcp troubleshooter",
+    "description": "Smart MCP troubleshooting with automated fixes and diagnostics. Intelligent diagnostic system for MCP server issues with automated resolution suggestions. Features automated server testing, dependency checking, configuration validation, and fix recommendations. Supports server restart, configuration repair, and dependency installation. Essential troubleshooting tool for MCP developers to diagnose and resolve server issues quickly with automated diagnostics and fix recommendations.",
+    "path": "<depot>\\scriptlets\\mcp_troubleshooter.ahk",
+    "running": false,
+    "category": "development",
+    "enabled": true
+  },
+  {
+    "id": "media_controls",
+    "name": "media controls",
+    "description": "Global media control hotkeys for play/pause, next/previous track, volume control, and brightness adjustment. Works with any media player or system controls. Provides comprehensive media and system controls with customizable hotkeys, on-screen display (OSD), and support for multiple media players. Includes volume mixer control and brightness adjustment. Essential productivity tool for controlling media playback and system settings without switching applications or reaching for function keys.",
+    "path": "<depot>\\scriptlets\\media_controls.ahk",
+    "running": false,
+    "category": "system",
+    "enabled": true
+  },
+  {
+    "id": "mini_games_collection",
+    "name": "mini games collection",
+    "description": "Collection of fun mini-games including Snake, Tetris, and Memory. Quick-access entertainment games for breaks and leisure time. Features classic arcade-style games with simple controls and addictive gameplay. Includes Snake, Tetris, and Memory card matching games with score tracking. Perfect for short gaming sessions during breaks with nostalgic gameplay and easy-to-learn mechanics.",
+    "path": "<depot>\\scriptlets\\mini_games_collection.ahk",
+    "running": false,
+    "category": "games",
+    "enabled": true
+  },
+  {
+    "id": "music_controller_pro",
+    "name": "music controller pro",
+    "description": "Lightweight playlist launcher with simulated playback, logging, and safe hotkeys.",
+    "path": "<depot>\\scriptlets\\music_controller_pro.ahk",
+    "running": false,
+    "category": "utilities",
+    "enabled": true
+  },
+  {
+    "id": "office365_automation",
+    "name": "office365 automation",
+    "description": "Comprehensive automation for Office 365 applications. Full-featured automation suite for Outlook, Teams, OneNote, and Office applications. Provides email automation, meeting scheduling, OneNote integration, Teams shortcuts, and Office document management. Includes templates, quick actions, and workflow automation for productivity enhancement. Essential productivity tool for Office 365 power users who need advanced automation, shortcuts, and workflow integration across Microsoft 365 applications.",
+    "path": "<depot>\\scriptlets\\office365_automation.ahk",
+    "running": false,
+    "category": "office",
+    "enabled": true
+  },
+  {
+    "id": "ollama_chatbot",
+    "name": "ollama chatbot",
+    "description": "Run ollama chatbot",
+    "path": "<depot>\\scriptlets\\ollama_chatbot.ahk",
+    "running": false,
+    "category": "utilities",
+    "enabled": true
+  },
+  {
+    "id": "opencode_typo_watcher",
+    "name": "opencode typo watcher",
+    "description": "Keystroke-level autocorrect scoped to opencode-desktop.exe (OpenCode 2.6) and older OpenCode.exe: classic transpositions plus Sandra's personal list. Fires on word end-chars (space, comma, period, Enter). Toggle stats with ^!t.",
+    "path": "<depot>\\scriptlets\\opencode_typo_watcher.ahk",
+    "running": false,
+    "category": "development",
+    "enabled": true
+  },
+  {
+    "id": "pacman_classic",
+    "name": "pacman classic",
+    "description": "Classic Pacman arcade game with ghosts and dots. Real-time maze chase rendered with GDI+ (no ASCII): walled maze, dot pellets, chomping Pac-Man, eyed ghosts. Features dot collection, 2 ghost AI chasers, 3 lives, level speed-up, and score tracking. Arrow keys move, Space starts, P pauses, R resets.",
+    "path": "<depot>\\scriptlets\\pacman_classic.ahk",
+    "running": false,
+    "category": "games",
+    "enabled": true
+  },
+  {
+    "id": "pranks",
+    "name": "pranks",
+    "description": "Collection of harmless prank features for entertainment. Includes fake typing, mouse jiggling, and other harmless prank effects. Provides harmless prank features like fake typing sounds, mouse jiggling, and screen effects. All pranks are reversible and designed for harmless fun. Entertainment tool for harmless pranks and fun interactions. Use responsibly and only with consenting participants.",
+    "path": "<depot>\\scriptlets\\pranks.ahk",
+    "running": false,
+    "category": "fun",
+    "enabled": true
+  },
+  {
+    "id": "prompt_snippets_bank",
+    "name": "prompt snippets bank",
+    "description": "Bank of text snippets for IDE and AI prompting. Avoid repetitive typing: scaffold MCP server, FastMCP 3.1 upgrade, PR template, commit message, code review checklist, Cursor rules. ASCII-only compact UI, hotkey to show table, copy prompt to clipboard.",
+    "path": "<depot>\\scriptlets\\prompt_snippets_bank.ahk",
+    "running": false,
+    "category": "utilities",
+    "enabled": true
+  },
+  {
+    "id": "PuzzleGame",
+    "name": "PuzzleGame",
+    "description": "Classic 4x4 sliding-tile (15-puzzle) game with move counter, shuffle and reset.",
+    "path": "<depot>\\scriptlets\\PuzzleGame.ahk",
+    "running": false,
+    "category": "games",
+    "enabled": true
+  },
+  {
+    "id": "qbert_game",
+    "name": "qbert game",
+    "description": "Pyramid-hopping arcade game -- color every cube by landing on it, avoid falling off the edge.",
+    "path": "<depot>\\scriptlets\\qbert_game.ahk",
+    "running": false,
+    "category": "games",
+    "enabled": true
+  },
+  {
+    "id": "quick_launch",
+    "name": "quick launch",
+    "description": "Fast application and folder launcher with customizable hotkeys. Launch applications and open folders instantly with simple keyboard shortcuts. Provides configurable application shortcuts (Win+Key), folder shortcuts (Ctrl+Alt+Key), and system tools shortcuts (Win+Shift+Key). Easy to customize for your specific applications and workflows. Essential productivity tool for quick access to frequently used applications and folders without navigating menus or desktop icons.",
+    "path": "<depot>\\scriptlets\\quick_launch.ahk",
+    "running": false,
+    "category": "productivity",
+    "enabled": true
+  },
+  {
+    "id": "quick_notes",
+    "name": "quick notes",
+    "description": "Run quick notes",
+    "path": "<depot>\\scriptlets\\quick_notes.ahk",
+    "running": false,
+    "category": "productivity",
+    "enabled": true
+  },
+  {
+    "id": "scriptlet_tester",
+    "name": "scriptlet tester",
+    "description": "Tests scriptlets and shows syntax errors",
+    "path": "<depot>\\scriptlets\\scriptlet_tester.ahk",
+    "running": false,
+    "category": "utilities",
+    "enabled": true
+  },
+  {
+    "id": "ScriptletLauncher",
+    "name": "ScriptletLauncher",
+    "description": "Main launcher GUI for all AutoHotkey scriptlets. Centralized launcher interface for browsing, launching, and managing scriptlets. Features categorized scriptlet browsing, search functionality, quick launch, and scriptlet management. Provides organized access to all available scriptlets with descriptions and hotkeys. Essential launcher tool for accessing and managing the complete scriptlet collection with intuitive GUI and search capabilities.",
+    "path": "<depot>\\scriptlets\\ScriptletLauncher.ahk",
+    "running": false,
+    "category": "productivity",
+    "enabled": true
+  },
+  {
+    "id": "security_guide_pro",
+    "name": "security guide pro",
+    "description": "Comprehensive security guide for AutoHotkey scriptlets with warnings, limitations, and best practices. Educational resource about AutoHotkey security capabilities and risks. Provides detailed information about AutoHotkey's powerful capabilities, security warnings, best practices, and safe scripting guidelines. Includes examples of secure code patterns and common vulnerabilities. Essential security awareness tool for AutoHotkey users to understand the risks and responsibilities when writing and running automation scripts.",
+    "path": "<depot>\\scriptlets\\security_guide_pro.ahk",
+    "running": false,
+    "category": "utilities",
+    "enabled": true
+  },
+  {
+    "id": "smart_assistant_pro",
+    "name": "smart assistant pro",
+    "description": "Productivity palette with quick commands, simulated workflows, and logging. Offers single-click utilities, workflow automation, voice-toggle simulation, and an activity log suitable for dashboards.",
+    "path": "<depot>\\scriptlets\\smart_assistant_pro.ahk",
+    "running": false,
+    "category": "utilities",
+    "enabled": true
+  },
+  {
+    "id": "smart_clipboard_manager",
+    "name": "smart clipboard manager",
+    "description": "Advanced clipboard management with history, formatting, and automation. Enhanced clipboard manager with intelligent history tracking and text transformation capabilities. Provides clipboard history, text formatting tools, automation triggers, and smart paste features. Includes search, filtering, and quick formatting options for improved productivity. Essential productivity tool for power users who frequently copy and paste content with advanced formatting and automation needs.",
+    "path": "<depot>\\scriptlets\\smart_clipboard_manager.ahk",
+    "running": false,
+    "category": "system",
+    "enabled": true
+  },
+  {
+    "id": "sudoku",
+    "name": "sudoku",
+    "description": "Run sudoku",
+    "path": "<depot>\\scriptlets\\sudoku.ahk",
+    "running": false,
+    "category": "games",
+    "enabled": true
+  },
+  {
+    "id": "system_info",
+    "name": "system info",
+    "description": "Run system info",
+    "path": "<depot>\\scriptlets\\system\\system_info.ahk",
+    "running": false,
+    "category": "system",
+    "enabled": true
+  },
+  {
+    "id": "system_monitor",
+    "name": "system monitor",
+    "description": "Real-time system resource monitoring with process list, CPU, memory, and network statistics. Visual system performance monitoring tool. Provides live updates of system resources including CPU usage, memory consumption, active processes, and network activity. Includes filtering, sorting, and detailed process information. Essential system administration tool for monitoring resource usage, identifying performance bottlenecks, and managing running processes.",
+    "path": "<depot>\\scriptlets\\system_monitor.ahk",
+    "running": false,
+    "category": "system",
+    "enabled": true
+  },
+  {
+    "id": "system_monitor_pro",
+    "name": "system monitor pro",
+    "description": "Advanced real-time system monitoring with alerts and analytics. Professional-grade system resource monitoring with visual charts and intelligent alerts. Features CPU, memory, and network performance charts, process monitoring, alert thresholds, and historical data tracking. Includes customizable dashboards and export capabilities. Comprehensive system monitoring solution for IT professionals and power users who need detailed insights into system performance and resource utilization.",
+    "path": "<depot>\\scriptlets\\system_monitor_pro.ahk",
+    "running": false,
+    "category": "system",
+    "enabled": true
+  },
+  {
+    "id": "system_shortcuts",
+    "name": "system shortcuts",
+    "description": "Essential system management shortcuts for power management, system toggles, and administrative tools. Quick access to common system operations and settings. Provides hotkeys for shutdown, restart, hibernate, lock workstation, system property access, task manager, and various system toggle functions. Includes help screen with all available shortcuts. Essential productivity tool for system administrators and power users who frequently access system tools and perform administrative tasks.",
+    "path": "<depot>\\scriptlets\\system_shortcuts.ahk",
+    "running": false,
+    "category": "system",
+    "enabled": true
+  },
+  {
+    "id": "tetris_classic",
+    "name": "tetris classic",
+    "description": "Classic Tetris falling blocks puzzle game. GDI+ rendered board with beveled color tetrominoes and a live next-piece preview. Features 7 tetromino pieces, level progression, increasing speed, and score tracking. Up rotates, Down soft-drops, Space starts, P pauses, R resets.",
+    "path": "<depot>\\scriptlets\\tetris_classic.ahk",
+    "running": false,
+    "category": "games",
+    "enabled": true
+  },
+  {
+    "id": "text_expander",
+    "name": "text expander",
+    "description": "Text snippet expander with abbreviations and templates. Expand short abbreviations into full text snippets for faster typing. Features customizable snippets, variable substitution, date/time placeholders, and hotkey-based expansion. Supports dynamic content like timestamps and user names. Essential productivity tool for users who frequently type repetitive text, email signatures, code snippets, or standard responses.",
+    "path": "<depot>\\scriptlets\\text_expander.ahk",
+    "running": false,
+    "category": "productivity",
+    "enabled": true
+  },
+  {
+    "id": "text_transformer_pro",
+    "name": "text transformer pro",
+    "description": "Advanced text manipulation with case conversion, formatting, and encoding. Transform text with multiple conversion options and encoding support. Provides uppercase, lowercase, title case, sentence case, camelCase, PascalCase, and encoding conversions. Includes clipboard integration and bulk text processing capabilities. Essential text processing tool for developers and writers who need quick text transformations and encoding conversions.",
+    "path": "<depot>\\scriptlets\\text_transformer_pro.ahk",
+    "running": false,
+    "category": "productivity",
+    "enabled": true
+  },
+  {
+    "id": "video_filename_scrubber",
+    "name": "video filename scrubber",
+    "description": "Cleans and organizes video filenames by removing brackets, replacing dots with spaces, and formatting episodes/movies correctly.",
+    "path": "<depot>\\scriptlets\\video_filename_scrubber.ahk",
+    "running": false,
+    "category": "utilities",
+    "enabled": true
+  },
+  {
+    "id": "volume_control",
+    "name": "volume control",
+    "description": "System volume control with keyboard shortcuts and on-screen display. Quick volume adjustment with visual feedback. Provides volume up/down, mute toggle, and on-screen display (OSD) for current volume level. Supports keyboard shortcuts and visual feedback. Essential productivity tool for quick volume control without opening system settings or reaching for volume buttons.",
+    "path": "<depot>\\scriptlets\\volume_control.ahk",
+    "running": false,
+    "category": "system",
+    "enabled": true
+  },
+  {
+    "id": "window_management",
+    "name": "window management",
+    "description": "Basic window management with snapping and organization. Simple window control with edge snapping and window switching. Provides window snapping to screen edges, window switching, and basic window organization. Lightweight alternative to advanced window managers. Essential productivity tool for users who want basic window management without complex features.",
+    "path": "<depot>\\scriptlets\\window_management.ahk",
+    "running": false,
+    "category": "system",
+    "enabled": true
+  },
+  {
+    "id": "window_manager_pro",
+    "name": "window manager pro",
+    "description": "Window snapping, tiling and quick layouts with logging and safe hotkeys.",
+    "path": "<depot>\\scriptlets\\window_manager_pro.ahk",
+    "running": false,
+    "category": "system",
+    "enabled": true
+  },
+  {
+    "id": "window_snapping",
+    "name": "window snapping",
+    "description": "Window snapping with Win+Arrow keys. Quick window positioning with keyboard shortcuts for efficient workspace organization. Snaps windows to screen edges and corners using Win+Arrow key combinations. Includes restore, maximize, and center window functions. Essential productivity tool for users who frequently arrange windows and want quick keyboard-based window positioning.",
+    "path": "<depot>\\scriptlets\\window_snapping.ahk",
+    "running": false,
+    "category": "system",
+    "enabled": true
+  },
+  {
+    "id": "windows_cleanup_robot",
+    "name": "windows cleanup robot",
+    "description": "Analyzes Windows for common issues (disk space, temp files, startup bloat) and offers safe, explained cleanup options. Built for non-technical users -- no admin prompt unless a chosen action truly needs one.",
+    "path": "<depot>\\scriptlets\\windows_cleanup_robot.ahk",
+    "running": false,
+    "category": "system",
+    "enabled": true
+  },
+  {
+    "id": "word_games",
+    "name": "word games",
+    "description": "Wordle, Anagrams, Hangman. Button-based input (no Hotkey).",
+    "path": "<depot>\\scriptlets\\word_games.ahk",
+    "running": false,
+    "category": "office",
+    "enabled": true
+  },
+  {
+    "id": "workflow_automator_pro",
+    "name": "workflow automator pro",
+    "description": "Advanced workflow automation with triggers, conditions, and actions. Create complex automation workflows with conditional logic and event triggers. Features trigger-based automation, conditional execution, multi-step workflows, and action chaining. Supports file monitoring, time-based triggers, and keyboard/mouse event triggers. Powerful automation tool for advanced users who need to create complex multi-step workflows with conditional logic and event-based triggers.",
+    "path": "<depot>\\scriptlets\\workflow_automator_pro.ahk",
+    "running": false,
+    "category": "productivity",
+    "enabled": true
+  }
+]

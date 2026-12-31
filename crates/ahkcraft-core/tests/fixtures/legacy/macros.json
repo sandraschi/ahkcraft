@@ -1,0 +1,377 @@
+{
+  "file_before": "# Macro SOP \u2014 //trigger definitions for macro_expander.ahk\n\nEach `## name` heading below is a macro. Typing `//name arg1 arg2` then\nTab or Enter (in any app) expands it using the body text as a template.\n\n- `{1}`, `{2}`, ... are positional parameters, filled from space-separated\n  args typed after the macro name.\n- Unused placeholders are stripped if you don't pass enough args.\n- Edit this file, then press Ctrl+Alt+R (while macro_expander.ahk is running)\n  to reload without restarting the script.\n\n## vqa\nAssess {1} for {2} \u2014 check for real bugs (not stylistic nits), fleet standards compliance (AGENT_PROTOCOLS.md), test coverage gaps, and doc drift against its own STATUS.md/TODO.md/CHANGELOG.md. Be brutally honest, no rah-rah.\n\n## status\nGive me a full, honest status reassessment of {1}: what changed since last check, real bugs found (cite file/line), standards compliance gaps, and whether STATUS.md/TODO.md/CHANGELOG.md still match reality.\n\n## newmcp\nScaffold a new MCP server called {1}: pyproject.toml (fastmcp>=3.4.2,<4), src/{1}_mcp/server.py with FastMCP app, GET /health and POST /tool, stdio-only when stdin is not a TTY, README with run instructions, STATUS.md/TODO.md/CHANGELOG.md per fleet doc standards.\n\n## prcheck\nReview this PR/diff for: correctness, edge cases, error handling, security (no secrets, safe inputs), performance, style/naming, test coverage of the actual change, and doc updates if user-facing.\n\n## commit\nWrite a conventional commit message for: {1}. Format: type(scope): message. Types: feat, fix, docs, style, refactor, test, chore.\n\n## v2check\nScan {1} for AutoHotkey v1-vs-v2 syntax issues: Gui/GuiControl labels, hotkey labels instead of Hotkey(), StringUpper/Lower, Random legacy syntax, FileSelectFolder, missing #Requires AutoHotkey v2.0+, missing OnError registration.\n",
+  "steps": [
+    {
+      "arguments": {
+        "operation": "list"
+      },
+      "result": {
+        "success": true,
+        "macros": [
+          {
+            "name": "vqa",
+            "template": "Assess {1} for {2} \u2014 check for real bugs (not stylistic nits), fleet standards compliance (AGENT_PROTOCOLS.md), test coverage gaps, and doc drift against its own STATUS.md/TODO.md/CHANGELOG.md. Be brutally honest, no rah-rah.",
+            "param_count": 2
+          },
+          {
+            "name": "status",
+            "template": "Give me a full, honest status reassessment of {1}: what changed since last check, real bugs found (cite file/line), standards compliance gaps, and whether STATUS.md/TODO.md/CHANGELOG.md still match reality.",
+            "param_count": 1
+          },
+          {
+            "name": "newmcp",
+            "template": "Scaffold a new MCP server called {1}: pyproject.toml (fastmcp>=3.4.2,<4), src/{1}_mcp/server.py with FastMCP app, GET /health and POST /tool, stdio-only when stdin is not a TTY, README with run instructions, STATUS.md/TODO.md/CHANGELOG.md per fleet doc standards.",
+            "param_count": 1
+          },
+          {
+            "name": "prcheck",
+            "template": "Review this PR/diff for: correctness, edge cases, error handling, security (no secrets, safe inputs), performance, style/naming, test coverage of the actual change, and doc updates if user-facing.",
+            "param_count": 0
+          },
+          {
+            "name": "commit",
+            "template": "Write a conventional commit message for: {1}. Format: type(scope): message. Types: feat, fix, docs, style, refactor, test, chore.",
+            "param_count": 1
+          },
+          {
+            "name": "v2check",
+            "template": "Scan {1} for AutoHotkey v1-vs-v2 syntax issues: Gui/GuiControl labels, hotkey labels instead of Hotkey(), StringUpper/Lower, Random legacy syntax, FileSelectFolder, missing #Requires AutoHotkey v2.0+, missing OnError registration.",
+            "param_count": 1
+          }
+        ],
+        "count": 6,
+        "sop_path": "<depot>\\sop\\macros.md"
+      }
+    },
+    {
+      "arguments": {
+        "operation": "get",
+        "name": " VQA "
+      },
+      "result": {
+        "success": true,
+        "name": "vqa",
+        "template": "Assess {1} for {2} \u2014 check for real bugs (not stylistic nits), fleet standards compliance (AGENT_PROTOCOLS.md), test coverage gaps, and doc drift against its own STATUS.md/TODO.md/CHANGELOG.md. Be brutally honest, no rah-rah."
+      }
+    },
+    {
+      "arguments": {
+        "operation": "get",
+        "name": "absent"
+      },
+      "result": {
+        "success": false,
+        "error": "Macro 'absent' not found"
+      }
+    },
+    {
+      "arguments": {
+        "operation": "get"
+      },
+      "result": {
+        "success": false,
+        "error": "name is required for operation='get'"
+      }
+    },
+    {
+      "arguments": {
+        "operation": "upsert",
+        "name": "Bad-Name",
+        "template": "x"
+      },
+      "result": {
+        "success": false,
+        "error": "name must be lowercase letters, digits, underscore only"
+      }
+    },
+    {
+      "arguments": {
+        "operation": "upsert",
+        "name": "standup",
+        "template": "   "
+      },
+      "result": {
+        "success": false,
+        "error": "template cannot be empty"
+      }
+    },
+    {
+      "arguments": {
+        "operation": "upsert",
+        "name": "standup"
+      },
+      "result": {
+        "success": false,
+        "error": "name and template are required for operation='upsert'"
+      }
+    },
+    {
+      "arguments": {
+        "operation": "upsert",
+        "name": "standup",
+        "template": " Status: {1}. Again {1}. Blockers: {2}. "
+      },
+      "result": {
+        "success": true,
+        "name": "standup",
+        "created": true
+      }
+    },
+    {
+      "arguments": {
+        "operation": "upsert",
+        "name": "standup",
+        "template": "Short: {1}"
+      },
+      "result": {
+        "success": true,
+        "name": "standup",
+        "created": false
+      }
+    },
+    {
+      "arguments": {
+        "operation": "delete",
+        "name": "commit"
+      },
+      "result": {
+        "success": true,
+        "deleted": true,
+        "name": "commit"
+      }
+    },
+    {
+      "arguments": {
+        "operation": "delete",
+        "name": "commit"
+      },
+      "result": {
+        "success": false,
+        "deleted": false,
+        "error": "Macro 'commit' not found"
+      }
+    },
+    {
+      "arguments": {
+        "operation": "delete"
+      },
+      "result": {
+        "success": false,
+        "error": "name is required for operation='delete'"
+      }
+    },
+    {
+      "arguments": {
+        "operation": "list"
+      },
+      "result": {
+        "success": true,
+        "macros": [
+          {
+            "name": "vqa",
+            "template": "Assess {1} for {2} \u2014 check for real bugs (not stylistic nits), fleet standards compliance (AGENT_PROTOCOLS.md), test coverage gaps, and doc drift against its own STATUS.md/TODO.md/CHANGELOG.md. Be brutally honest, no rah-rah.",
+            "param_count": 2
+          },
+          {
+            "name": "status",
+            "template": "Give me a full, honest status reassessment of {1}: what changed since last check, real bugs found (cite file/line), standards compliance gaps, and whether STATUS.md/TODO.md/CHANGELOG.md still match reality.",
+            "param_count": 1
+          },
+          {
+            "name": "newmcp",
+            "template": "Scaffold a new MCP server called {1}: pyproject.toml (fastmcp>=3.4.2,<4), src/{1}_mcp/server.py with FastMCP app, GET /health and POST /tool, stdio-only when stdin is not a TTY, README with run instructions, STATUS.md/TODO.md/CHANGELOG.md per fleet doc standards.",
+            "param_count": 1
+          },
+          {
+            "name": "prcheck",
+            "template": "Review this PR/diff for: correctness, edge cases, error handling, security (no secrets, safe inputs), performance, style/naming, test coverage of the actual change, and doc updates if user-facing.",
+            "param_count": 0
+          },
+          {
+            "name": "v2check",
+            "template": "Scan {1} for AutoHotkey v1-vs-v2 syntax issues: Gui/GuiControl labels, hotkey labels instead of Hotkey(), StringUpper/Lower, Random legacy syntax, FileSelectFolder, missing #Requires AutoHotkey v2.0+, missing OnError registration.",
+            "param_count": 1
+          },
+          {
+            "name": "standup",
+            "template": "Short: {1}",
+            "param_count": 1
+          }
+        ],
+        "count": 6,
+        "sop_path": "<depot>\\sop\\macros.md"
+      }
+    }
+  ],
+  "file_after": "# Macro SOP \u2014 //trigger definitions for macro_expander.ahk\n\nEach `## name` heading below is a macro. Typing `//name arg1 arg2` then\nTab or Enter (in any app) expands it using the body text as a template.\n\n- `{1}`, `{2}`, ... are positional parameters, filled from space-separated\n  args typed after the macro name.\n- Unused placeholders are stripped if you don't pass enough args.\n- Edit this file, then press Ctrl+Alt+R (while macro_expander.ahk is running)\n  to reload without restarting the script.\n\n## vqa\nAssess {1} for {2} \u2014 check for real bugs (not stylistic nits), fleet standards compliance (AGENT_PROTOCOLS.md), test coverage gaps, and doc drift against its own STATUS.md/TODO.md/CHANGELOG.md. Be brutally honest, no rah-rah.\n\n## status\nGive me a full, honest status reassessment of {1}: what changed since last check, real bugs found (cite file/line), standards compliance gaps, and whether STATUS.md/TODO.md/CHANGELOG.md still match reality.\n\n## newmcp\nScaffold a new MCP server called {1}: pyproject.toml (fastmcp>=3.4.2,<4), src/{1}_mcp/server.py with FastMCP app, GET /health and POST /tool, stdio-only when stdin is not a TTY, README with run instructions, STATUS.md/TODO.md/CHANGELOG.md per fleet doc standards.\n\n## prcheck\nReview this PR/diff for: correctness, edge cases, error handling, security (no secrets, safe inputs), performance, style/naming, test coverage of the actual change, and doc updates if user-facing.\n\n## v2check\nScan {1} for AutoHotkey v1-vs-v2 syntax issues: Gui/GuiControl labels, hotkey labels instead of Hotkey(), StringUpper/Lower, Random legacy syntax, FileSelectFolder, missing #Requires AutoHotkey v2.0+, missing OnError registration.\n\n## standup\nShort: {1}\n",
+  "special_cases": [
+    {
+      "name": "missing_file",
+      "file_before": null,
+      "arguments": {
+        "operation": "list"
+      },
+      "result": {
+        "success": true,
+        "macros": [],
+        "count": 0,
+        "sop_path": "<depot>\\sop\\macros.md"
+      },
+      "list_after": {
+        "success": true,
+        "macros": [],
+        "count": 0,
+        "sop_path": "<depot>\\sop\\macros.md"
+      },
+      "file_after": null
+    },
+    {
+      "name": "missing_file_upsert_creates_it",
+      "file_before": null,
+      "arguments": {
+        "operation": "upsert",
+        "name": "a",
+        "template": "x"
+      },
+      "result": {
+        "success": true,
+        "name": "a",
+        "created": true
+      },
+      "list_after": {
+        "success": true,
+        "macros": [
+          {
+            "name": "a",
+            "template": "x",
+            "param_count": 0
+          }
+        ],
+        "count": 1,
+        "sop_path": "<depot>\\sop\\macros.md"
+      },
+      "file_after": "# Macro SOP - //trigger definitions for macro_expander.ahk\n\nEach `## name` heading below is a macro. Typing `//name arg1 arg2` then\nTab or Enter (in any app) expands it using the body text as a template.\n\n- `{1}`, `{2}`, ... are positional parameters, filled from space-separated\n  args typed after the macro name.\n- Unused placeholders are stripped if you don't pass enough args.\n- macro_expander.ahk polls this file's mtime and reloads automatically\n  within a few seconds of any edit (no restart needed).\n\n## a\nx\n"
+    },
+    {
+      "name": "heading_on_first_line_is_lost",
+      "file_before": "## one\nbody\n\n## two\nbody\n",
+      "arguments": {
+        "operation": "list"
+      },
+      "result": {
+        "success": true,
+        "macros": [
+          {
+            "name": "two",
+            "template": "body",
+            "param_count": 0
+          }
+        ],
+        "count": 1,
+        "sop_path": "<depot>\\sop\\macros.md"
+      },
+      "list_after": {
+        "success": true,
+        "macros": [
+          {
+            "name": "two",
+            "template": "body",
+            "param_count": 0
+          }
+        ],
+        "count": 1,
+        "sop_path": "<depot>\\sop\\macros.md"
+      },
+      "file_after": "## one\nbody\n\n## two\nbody\n"
+    },
+    {
+      "name": "duplicate_name_last_wins",
+      "file_before": "# t\n\n## a\nold\n\n## a\nnew\n",
+      "arguments": {
+        "operation": "list"
+      },
+      "result": {
+        "success": true,
+        "macros": [
+          {
+            "name": "a",
+            "template": "new",
+            "param_count": 0
+          }
+        ],
+        "count": 1,
+        "sop_path": "<depot>\\sop\\macros.md"
+      },
+      "list_after": {
+        "success": true,
+        "macros": [
+          {
+            "name": "a",
+            "template": "new",
+            "param_count": 0
+          }
+        ],
+        "count": 1,
+        "sop_path": "<depot>\\sop\\macros.md"
+      },
+      "file_after": "# t\n\n## a\nold\n\n## a\nnew\n"
+    },
+    {
+      "name": "upper_case_name_cannot_be_fetched",
+      "file_before": "# t\n\n## Loud\nbody\n",
+      "arguments": {
+        "operation": "get",
+        "name": "Loud"
+      },
+      "result": {
+        "success": false,
+        "error": "Macro 'loud' not found"
+      },
+      "list_after": {
+        "success": true,
+        "macros": [
+          {
+            "name": "Loud",
+            "template": "body",
+            "param_count": 0
+          }
+        ],
+        "count": 1,
+        "sop_path": "<depot>\\sop\\macros.md"
+      },
+      "file_after": "# t\n\n## Loud\nbody\n"
+    },
+    {
+      "name": "heading_inside_template_adds_a_macro",
+      "file_before": "# t\n\n## a\nbody\n",
+      "arguments": {
+        "operation": "upsert",
+        "name": "a",
+        "template": "first\n## evil\nsecond"
+      },
+      "result": {
+        "success": true,
+        "name": "a",
+        "created": false
+      },
+      "list_after": {
+        "success": true,
+        "macros": [
+          {
+            "name": "a",
+            "template": "first",
+            "param_count": 0
+          },
+          {
+            "name": "evil",
+            "template": "second",
+            "param_count": 0
+          }
+        ],
+        "count": 2,
+        "sop_path": "<depot>\\sop\\macros.md"
+      },
+      "file_after": "# t\n\n## a\nfirst\n## evil\nsecond\n"
+    }
+  ]
+}

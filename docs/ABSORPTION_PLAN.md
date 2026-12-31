@@ -1,6 +1,6 @@
 # AhkCraft absorbs autohotkey-mcp: plan
 
-Status: DRAFT, waiting for Sandra's approval. Nothing here is built yet.
+Status: APPROVED by Sandra in chat, 2026-12-31. Phase 0 is recorded, nothing of the new program is built yet.
 Written: 2026-12-31, claude.
 Directive (Sandra, chat, 2026-12-31): "ahkcraft has to swallow all of autohotkey-mcp, including the bridge and the script collection so it becomes standalone."
 
@@ -15,11 +15,12 @@ Done means: with `autohotkey-mcp`, `autohotkey-tools` and `autohotkey-linter` re
 1. **The bridge and the scripts are not in autohotkey-mcp.** They live in `autohotkey-tools`. This plan therefore absorbs two repos. The third, `autohotkey-linter`, was already ported to Rust on 2026-12-06.
 2. **This reverses the 2026-12-06 PRD**, which says "do not copy the script library", "do not bind 10764" and "the depot stays in autohotkey-tools". The no-Python rule stays.
 3. **The bridge is open to any web page.** It answers plain GET requests on `/run/<name>` and `/stop/<name>` with no check on who is asking, and sends `Access-Control-Allow-Origin: *` (confirmed on the live bridge). A page open in the browser could start or stop a scriptlet. Not tried as an attack; browsers may block part of it.
-4. **Stop matches too much.** The bridge uses the name as a pattern against every AutoHotkey command line. Stopping `quick_notes` would also stop a script called `my_quick_notes`.
+4. **Stop matches too much.** The bridge uses the name as a pattern against every AutoHotkey command line. Stopping `quick_notes` would also stop a script called `my_quick_notes`. Confirmed in phase 0 with dummy scripts. The name is a regular expression, so `/stop/.` would stop every AutoHotkey script.
 5. **The bridge is AutoHotkey that writes a PowerShell web server into `%TEMP%` and starts it.** At start it also kills whatever holds port 10764.
 6. **The red HUD's stop button does nothing.** It sets a flag that no code outside `cua_hud.py` reads.
 7. **AhkCraft still calls Python** for `generate` and `help`, and has no `list_prompts`, `refine_prompt` or `macro_ops`. Its `stop` ignores `pid`. `promote` treats a failed lint run as a pass.
 8. AhkCraft has 11 tests. The T1 release floor is 20.
+9. **The bridge never reports a running script** (found in phase 0). `running` is always `false`, because the generated PowerShell compares with the literal text `$scriptPath`. The dashboard's "Running now" and AhkCraft's `list_running` have been empty for that reason.
 
 ## Approaches
 
@@ -87,6 +88,7 @@ Each phase ends in a state that works, with a session-log entry. At most 10 file
 - `dashboard.html` in `autohotkey-tools` has 263 uncommitted new lines from 18 December. Review and commit them there first, or the import loses them.
 - Record today's answers as test fixtures: `/scriptlets` (69 rows), all help levels, prompt catalog, personas, macros, generate validation cases.
 - Verify: fixtures committed, both old repos clean and pushed.
+- Result 2026-12-31: `dashboard.html` committed unchanged as `ef92d9e` in `autohotkey-tools`. Recordings and their known faults: `crates/ahkcraft-core/tests/fixtures/legacy/README.md`. Still open: the push of `ef92d9e`, and three untracked leftovers in `autohotkey-tools` (`__pycache__/`, `_widget_ui.err.txt`, `scriptlets/_puzzle_look.png`), left alone.
 
 ### Phase 1: script library moves in
 
@@ -100,8 +102,9 @@ Each phase ends in a state that works, with a session-log entry. At most 10 file
 
 - Server, process list, run, stop, dashboard page. Developed on a test port, not 10764.
 - Tests first for: foreign origin refused, path tricks refused, `quick_notes` does not stop `my_quick_notes`, port taken, bridge survives its parent.
-- Move the dashboard over and correct its text about the old repos.
-- Verify: answers match the fixtures. Then switch 10764 on Goliath, with Sandra's OK because it stops the running bridge. Dashboard and iPad strip checked by hand.
+- Tests also for: a started script is reported as running, and a script in a subfolder can be started.
+- Move the dashboard over and correct its text about the old repos. Lesson 6 of its school is also wrong: the description line needs a colon (`; @description: ...`), `@name` is not read, and drafts in `ai_generated` do appear in the list.
+- Verify: answers match the fixtures, except the faults listed in their README. Then switch 10764 on Goliath, with Sandra's OK because it stops the running bridge. Dashboard and iPad strip checked by hand.
 - Way back: stop the new bridge, start `ScriptletCOMBridge.ahk`.
 
 ### Phase 3: agent tools, no Python

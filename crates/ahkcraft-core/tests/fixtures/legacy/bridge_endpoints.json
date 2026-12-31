@@ -1,0 +1,378 @@
+{
+  "steps": [
+    {
+      "name": "root",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "72",
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-headers": "Content-Type"
+        },
+        "body": "Scriptlet Bridge Server v2.0 - Use /status, /scriptlets, /exit endpoints"
+      }
+    },
+    {
+      "name": "status",
+      "request": {
+        "method": "GET",
+        "path": "/status",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "14",
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-headers": "Content-Type"
+        },
+        "body": "Server running"
+      }
+    },
+    {
+      "name": "list_nothing_running",
+      "request": {
+        "method": "GET",
+        "path": "/scriptlets",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<varies>",
+          "content-type": "application/json; charset=utf-8",
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-headers": "Content-Type"
+        },
+        "body": "[{\"id\":\"zzfix_draft\",\"name\":\"zzfix draft\",\"description\":\"draft\",\"path\":\"<depot>\\\\scriptlets\\\\ai_generated\\\\zzfix_draft.ahk\",\"running\":false,\"category\":\"utilities\",\"enabled\":true},{\"id\":\"zzfix-nested\",\"name\":\"zzfix nested\",\"description\":\"nested\",\"path\":\"<depot>\\\\scriptlets\\\\sub\\\\zzfix-nested.ahk\",\"running\":false,\"category\":\"utilities\",\"enabled\":true},{\"id\":\"zzfix_umlaut\",\"name\":\"zzfix umlaut\",\"description\":\"gr\u00c3\u00bc\u00c3\u0178e \u00e2\u20ac\u201d dash\",\"path\":\"<depot>\\\\scriptlets\\\\zzfix_umlaut.ahk\",\"running\":false,\"category\":\"utilities\",\"enabled\":true},{\"id\":\"my_zzfix_notes\",\"name\":\"my zzfix notes\",\"description\":\"Run my zzfix notes\",\"path\":\"<depot>\\\\scriptlets\\\\my_zzfix_notes.ahk\",\"running\":false,\"category\":\"productivity\",\"enabled\":true},{\"id\":\"zzfix_notes\",\"name\":\"zzfix notes\",\"description\":\"first line second line\",\"path\":\"<depot>\\\\scriptlets\\\\zzfix_notes.ahk\",\"running\":false,\"category\":\"productivity\",\"enabled\":true}]"
+      }
+    },
+    {
+      "name": "dashboard",
+      "request": {
+        "method": "GET",
+        "path": "/dashboard",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "34",
+          "content-type": "text/html; charset=utf-8",
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-headers": "Content-Type"
+        },
+        "body": "<!doctype html><title>stub</title>"
+      },
+      "note": "dashboard.html replaced by a stub for this recording"
+    },
+    {
+      "name": "unknown_path",
+      "request": {
+        "method": "GET",
+        "path": "/nope",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "15",
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-headers": "Content-Type"
+        },
+        "body": "Unknown command"
+      }
+    },
+    {
+      "name": "preflight",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/status",
+        "headers": {
+          "Origin": "https://example.com"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "transfer-encoding": "chunked",
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-headers": "Content-Type"
+        },
+        "body": ""
+      }
+    },
+    {
+      "name": "foreign_origin_status",
+      "request": {
+        "method": "GET",
+        "path": "/status",
+        "headers": {
+          "Origin": "https://example.com"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "14",
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-headers": "Content-Type"
+        },
+        "body": "Server running"
+      },
+      "note": "DEFECT: a foreign web page is answered and allowed to read. Do not keep."
+    },
+    {
+      "name": "run_missing",
+      "request": {
+        "method": "GET",
+        "path": "/run/zzfix_absent.ahk",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "45",
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-headers": "Content-Type"
+        },
+        "body": "ERROR: Scriptlet not found - zzfix_absent.ahk"
+      }
+    },
+    {
+      "name": "stop_not_running",
+      "request": {
+        "method": "GET",
+        "path": "/stop/zzfix_absent.ahk",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "38",
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-headers": "Content-Type"
+        },
+        "body": "INFO: zzfix_absent.ahk was not running"
+      }
+    },
+    {
+      "name": "run_without_extension",
+      "request": {
+        "method": "GET",
+        "path": "/run/zzfix_notes",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "40",
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-headers": "Content-Type"
+        },
+        "body": "ERROR: Scriptlet not found - zzfix_notes"
+      }
+    },
+    {
+      "name": "run_first",
+      "request": {
+        "method": "GET",
+        "path": "/run/zzfix_notes.ahk",
+        "headers": {
+          "Origin": "https://example.com"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "32",
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-headers": "Content-Type"
+        },
+        "body": "SUCCESS: Started zzfix_notes.ahk"
+      },
+      "note": "DEFECT: the foreign origin was allowed to start a script. Do not keep."
+    },
+    {
+      "name": "run_second",
+      "request": {
+        "method": "GET",
+        "path": "/run/my_zzfix_notes.ahk",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "35",
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-headers": "Content-Type"
+        },
+        "body": "SUCCESS: Started my_zzfix_notes.ahk"
+      }
+    },
+    {
+      "name": "list_while_two_run",
+      "request": {
+        "method": "GET",
+        "path": "/scriptlets",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<varies>",
+          "content-type": "application/json; charset=utf-8",
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-headers": "Content-Type"
+        },
+        "body": "[{\"id\":\"zzfix_draft\",\"name\":\"zzfix draft\",\"description\":\"draft\",\"path\":\"<depot>\\\\scriptlets\\\\ai_generated\\\\zzfix_draft.ahk\",\"running\":false,\"category\":\"utilities\",\"enabled\":true},{\"id\":\"zzfix-nested\",\"name\":\"zzfix nested\",\"description\":\"nested\",\"path\":\"<depot>\\\\scriptlets\\\\sub\\\\zzfix-nested.ahk\",\"running\":false,\"category\":\"utilities\",\"enabled\":true},{\"id\":\"zzfix_umlaut\",\"name\":\"zzfix umlaut\",\"description\":\"gr\u00c3\u00bc\u00c3\u0178e \u00e2\u20ac\u201d dash\",\"path\":\"<depot>\\\\scriptlets\\\\zzfix_umlaut.ahk\",\"running\":false,\"category\":\"utilities\",\"enabled\":true},{\"id\":\"my_zzfix_notes\",\"name\":\"my zzfix notes\",\"description\":\"Run my zzfix notes\",\"path\":\"<depot>\\\\scriptlets\\\\my_zzfix_notes.ahk\",\"running\":false,\"category\":\"productivity\",\"enabled\":true},{\"id\":\"zzfix_notes\",\"name\":\"zzfix notes\",\"description\":\"first line second line\",\"path\":\"<depot>\\\\scriptlets\\\\zzfix_notes.ahk\",\"running\":false,\"category\":\"productivity\",\"enabled\":true}]"
+      },
+      "note": "DEFECT: running is false for every row although two scripts run (single-quoted $scriptPath in the generated script). Do not keep."
+    },
+    {
+      "name": "stop_first",
+      "request": {
+        "method": "GET",
+        "path": "/stop/zzfix_notes.ahk",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "32",
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-headers": "Content-Type"
+        },
+        "body": "SUCCESS: Stopped zzfix_notes.ahk"
+      },
+      "note": "DEFECT: also stops my_zzfix_notes, see processes_after_stop. Do not keep."
+    },
+    {
+      "name": "run_nested_by_id",
+      "request": {
+        "method": "GET",
+        "path": "/run/zzfix-nested.ahk",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "45",
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-headers": "Content-Type"
+        },
+        "body": "ERROR: Scriptlet not found - zzfix-nested.ahk"
+      },
+      "note": "DEFECT: listed in /scriptlets but cannot be started by name because it is in a subfolder."
+    },
+    {
+      "name": "run_nested_by_path",
+      "request": {
+        "method": "GET",
+        "path": "/run/sub/zzfix-nested.ahk",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "37",
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-headers": "Content-Type"
+        },
+        "body": "SUCCESS: Started sub/zzfix-nested.ahk"
+      }
+    },
+    {
+      "name": "stop_by_pattern",
+      "request": {
+        "method": "GET",
+        "path": "/stop/zz.ix.nes",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "26",
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-headers": "Content-Type"
+        },
+        "body": "SUCCESS: Stopped zz.ix.nes"
+      },
+      "note": "DEFECT: the name is a regular expression, so /stop/. would stop every AutoHotkey script. Do not keep."
+    },
+    {
+      "name": "dashboard_file_missing",
+      "request": {
+        "method": "GET",
+        "path": "/dashboard",
+        "headers": {}
+      },
+      "response": {
+        "connection_error": "TimeoutError"
+      },
+      "note": "DEFECT: never answers, the client waits until it gives up. Do not keep."
+    },
+    {
+      "name": "status_after_missing_dashboard",
+      "request": {
+        "method": "GET",
+        "path": "/status",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "14",
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-headers": "Content-Type"
+        },
+        "body": "Server running"
+      }
+    },
+    {
+      "name": "exit",
+      "request": {
+        "method": "GET",
+        "path": "/exit",
+        "headers": {}
+      },
+      "response": {
+        "connection_error": "ConnectionResetError"
+      },
+      "note": "the listener stops before it answers"
+    }
+  ],
+  "processes_before_stop": [
+    "my_zzfix_notes",
+    "zzfix_notes"
+  ],
+  "running_per_bridge_before_stop": [],
+  "processes_after_stop": [],
+  "processes_before_pattern_stop": [
+    "zzfix-nested"
+  ],
+  "processes_after_pattern_stop": []
+}

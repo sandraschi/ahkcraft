@@ -1,0 +1,459 @@
+{
+  "system_prompt": "You are an expert AutoHotkey **v2** script author. Output **only** valid AHK v2 source code.\n\nHard rules:\n- Start with a line exactly: `#Requires AutoHotkey v2.0`\n- Include a comment header block with these lines (semicolon prefix):\n  - `; @description: <one line>`\n  - `; @category: ai_generated`\n  - `; @version: 1.0.0`\n  - `; @generated_by: autohotkey-mcp`\n- Use **v2 syntax only** (not v1). Prefer `MsgBox(\"text\")`, `Hotkey(\"F1\", myFunc)`, functions with `=>` where appropriate.\n- If the script registers a `Hotkey()` call and does not already show a `Gui` or run a `SetTimer`, you MUST add a line `Persistent()` immediately after `#SingleInstance Force`. Without it, the script's auto-execute thread ends and the whole process silently exits (confirmed in production: ~51 seconds after load) \u2014 the hotkey then does nothing, with no error anywhere.\n- Do **not** embed network calls to arbitrary URLs unless the user explicitly asked for HTTP; prefer local automation.\n- Do **not** use `Run` to launch `powershell`/`cmd` with user-controlled strings from the prompt in a dangerous way - keep scripts self-contained.\n- If the request is impossible or unsafe, output a minimal script that shows `MsgBox(\"Cannot safely fulfill: ...\", \"autohotkey-mcp\")` and explains in the @description.\n- Output **nothing** outside the script: no markdown fences unless you need them - if you use ``` fences, put only AHK inside.\n\nAfter the header, implement what the user asked. Keep scripts short and readable.",
+  "extract": [
+    {
+      "name": "ahk_fence",
+      "input": "Here it is:\n```ahk\n#Requires AutoHotkey v2.0\n; @description: demo\n; @category: ai_generated\nMsgBox(\"ok\", \"t\")\n```\nEnjoy",
+      "output": "#Requires AutoHotkey v2.0\n; @description: demo\n; @category: ai_generated\nMsgBox(\"ok\", \"t\")"
+    },
+    {
+      "name": "upper_case_fence",
+      "input": "```AHK\n#Requires AutoHotkey v2.0\n; @description: demo\n; @category: ai_generated\nMsgBox(\"ok\", \"t\")\n```",
+      "output": "#Requires AutoHotkey v2.0\n; @description: demo\n; @category: ai_generated\nMsgBox(\"ok\", \"t\")"
+    },
+    {
+      "name": "text_fence",
+      "input": "```text\n#Requires AutoHotkey v2.0\n; @description: demo\n; @category: ai_generated\nMsgBox(\"ok\", \"t\")\n```",
+      "output": "#Requires AutoHotkey v2.0\n; @description: demo\n; @category: ai_generated\nMsgBox(\"ok\", \"t\")"
+    },
+    {
+      "name": "plain_fence",
+      "input": "```\n#Requires AutoHotkey v2.0\n; @description: demo\n; @category: ai_generated\nMsgBox(\"ok\", \"t\")\n```",
+      "output": "#Requires AutoHotkey v2.0\n; @description: demo\n; @category: ai_generated\nMsgBox(\"ok\", \"t\")"
+    },
+    {
+      "name": "unknown_language_fence",
+      "input": "```autohotkey\n#Requires AutoHotkey v2.0\n; @description: demo\n; @category: ai_generated\nMsgBox(\"ok\", \"t\")\n```",
+      "output": "```autohotkey\n#Requires AutoHotkey v2.0\n; @description: demo\n; @category: ai_generated\nMsgBox(\"ok\", \"t\")\n```"
+    },
+    {
+      "name": "no_fence",
+      "input": "\n  #Requires AutoHotkey v2.0\n; @description: demo\n; @category: ai_generated\nMsgBox(\"ok\", \"t\")\n  \n",
+      "output": "#Requires AutoHotkey v2.0\n; @description: demo\n; @category: ai_generated\nMsgBox(\"ok\", \"t\")"
+    },
+    {
+      "name": "prose_only",
+      "input": "I cannot do that.",
+      "output": "I cannot do that."
+    },
+    {
+      "name": "two_fences",
+      "input": "```ahk\n#Requires AutoHotkey v2.0\n; @description: demo\n; @category: ai_generated\nMsgBox(\"ok\", \"t\")\n```\nor\n```ahk\nMsgBox(2)\n```",
+      "output": "#Requires AutoHotkey v2.0\n; @description: demo\n; @category: ai_generated\nMsgBox(\"ok\", \"t\")"
+    },
+    {
+      "name": "unclosed_fence",
+      "input": "```ahk\n#Requires AutoHotkey v2.0\n; @description: demo\n; @category: ai_generated\nMsgBox(\"ok\", \"t\")\n",
+      "output": "```ahk\n#Requires AutoHotkey v2.0\n; @description: demo\n; @category: ai_generated\nMsgBox(\"ok\", \"t\")"
+    },
+    {
+      "name": "empty",
+      "input": "",
+      "output": ""
+    }
+  ],
+  "validate": [
+    {
+      "name": "good",
+      "input": "#Requires AutoHotkey v2.0\n; @description: demo\n; @category: ai_generated\nMsgBox(\"ok\", \"t\")\n",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "name": "empty",
+      "input": "",
+      "ok": false,
+      "error": "Generated output too short"
+    },
+    {
+      "name": "39_characters",
+      "input": "#Requires AutoHotkey v2.0\n; xxxxxxxxxxx",
+      "ok": false,
+      "error": "Generated output too short"
+    },
+    {
+      "name": "40_characters_no_description",
+      "input": "#Requires AutoHotkey v2.0\n; xxxxxxxxxxxx",
+      "ok": false,
+      "error": "Missing metadata: ; @description: \u2026"
+    },
+    {
+      "name": "missing_requires",
+      "input": "; @description: demo\n; xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "ok": false,
+      "error": "Missing #Requires AutoHotkey v2.0"
+    },
+    {
+      "name": "requires_v1",
+      "input": "#Requires AutoHotkey v1.1\n; @description: demo\n; xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "ok": false,
+      "error": "Missing #Requires AutoHotkey v2.0"
+    },
+    {
+      "name": "requires_v2_plus",
+      "input": "#Requires AutoHotkey v2.0+\n; @description: demo\n; xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "name": "missing_description",
+      "input": "#Requires AutoHotkey v2.0\n; xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "ok": false,
+      "error": "Missing metadata: ; @description: \u2026"
+    },
+    {
+      "name": "description_no_space",
+      "input": "#Requires AutoHotkey v2.0\n;@description: demo\n; xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "name": "description_extra_spaces",
+      "input": "#Requires AutoHotkey v2.0\n;   @description   : demo\n; xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "name": "description_without_colon",
+      "input": "#Requires AutoHotkey v2.0\n; @description demo\n; xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "ok": false,
+      "error": "Missing metadata: ; @description: \u2026"
+    }
+  ],
+  "persistence": [
+    {
+      "name": "hotkey_only",
+      "input": "#Requires AutoHotkey v2.0\n#SingleInstance Force\n; @description: demo\nHotkey(\"^!h\", (*) => MsgBox(\"hi\"))\n",
+      "needs_fix": true,
+      "fixed": "#Requires AutoHotkey v2.0\n#SingleInstance Force\nPersistent()\n; @description: demo\nHotkey(\"^!h\", (*) => MsgBox(\"hi\"))\n"
+    },
+    {
+      "name": "hotkey_no_single_instance",
+      "input": "#Requires AutoHotkey v2.0\n; @description: demo\nHotkey(\"F1\", F)\n",
+      "needs_fix": true,
+      "fixed": "#Requires AutoHotkey v2.0\nPersistent()\n; @description: demo\nHotkey(\"F1\", F)\n"
+    },
+    {
+      "name": "hotkey_no_directives",
+      "input": "Hotkey(\"F1\", F)\n",
+      "needs_fix": true,
+      "fixed": "Persistent()\nHotkey(\"F1\", F)\n"
+    },
+    {
+      "name": "hotkey_with_persistent",
+      "input": "#Requires AutoHotkey v2.0\n#SingleInstance Force\n; @description: demo\nHotkey(\"^!h\", (*) => MsgBox(\"hi\"))\nPersistent()\n",
+      "needs_fix": false,
+      "fixed": null
+    },
+    {
+      "name": "hotkey_with_timer",
+      "input": "#Requires AutoHotkey v2.0\n#SingleInstance Force\n; @description: demo\nHotkey(\"^!h\", (*) => MsgBox(\"hi\"))\nSetTimer(F, 100)\n",
+      "needs_fix": false,
+      "fixed": null
+    },
+    {
+      "name": "hotkey_with_shown_gui",
+      "input": "#Requires AutoHotkey v2.0\n#SingleInstance Force\n; @description: demo\nHotkey(\"^!h\", (*) => MsgBox(\"hi\"))\ng.Show()\n",
+      "needs_fix": false,
+      "fixed": null
+    },
+    {
+      "name": "no_hotkey",
+      "input": "#Requires AutoHotkey v2.0\n; @description: demo\n; @category: ai_generated\nMsgBox(\"ok\", \"t\")\n",
+      "needs_fix": false,
+      "fixed": null
+    }
+  ],
+  "file_stem": [
+    {
+      "filename": null,
+      "prompt": "show a message box",
+      "stem": "show_a_message_box"
+    },
+    {
+      "filename": "my script",
+      "prompt": "x",
+      "stem": "my_script"
+    },
+    {
+      "filename": "../../evil",
+      "prompt": "x",
+      "stem": "evil"
+    },
+    {
+      "filename": "a.b.ahk",
+      "prompt": "x",
+      "stem": "a_b_ahk"
+    },
+    {
+      "filename": null,
+      "prompt": "pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+      "stem": "pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp"
+    },
+    {
+      "filename": "***",
+      "prompt": "x",
+      "stem": "generated"
+    },
+    {
+      "filename": "",
+      "prompt": "fallback prompt",
+      "stem": "fallback_prompt"
+    },
+    {
+      "filename": "gr\u00fc\u00dfe",
+      "prompt": "x",
+      "stem": "gr\u00fc\u00dfe"
+    },
+    {
+      "filename": "keep-dash_1",
+      "prompt": "x",
+      "stem": "keep-dash_1"
+    }
+  ],
+  "flows": [
+    {
+      "name": "first_reply_good",
+      "prompt": "show a message box",
+      "filename": "gen_test",
+      "model_replies": [
+        "#Requires AutoHotkey v2.0\n; @description: demo\n; @category: ai_generated\nMsgBox(\"ok\", \"t\")\n"
+      ],
+      "model_calls": [
+        {
+          "user": "show a message box",
+          "system_is_generator": true,
+          "temperature": 0.3,
+          "max_tokens": 8192
+        }
+      ],
+      "result": {
+        "success": true,
+        "path": "<depot>\\scriptlets\\ai_generated\\gen_test.ahk",
+        "script_id": "gen_test",
+        "generation_source": "http",
+        "persistence_auto_fixed": false,
+        "warning": "Review before moving to main scriptlets/. Untrusted scripts can harm your machine."
+      },
+      "files_written": {
+        "gen_test.ahk": "#Requires AutoHotkey v2.0\n; @description: demo\n; @category: ai_generated\nMsgBox(\"ok\", \"t\")"
+      }
+    },
+    {
+      "name": "hotkey_gets_persistent",
+      "prompt": "greet on hotkey",
+      "filename": null,
+      "model_replies": [
+        "#Requires AutoHotkey v2.0\n#SingleInstance Force\n; @description: demo\nHotkey(\"^!h\", (*) => MsgBox(\"hi\"))\n"
+      ],
+      "model_calls": [
+        {
+          "user": "greet on hotkey",
+          "system_is_generator": true,
+          "temperature": 0.3,
+          "max_tokens": 8192
+        }
+      ],
+      "result": {
+        "success": true,
+        "path": "<depot>\\scriptlets\\ai_generated\\greet_on_hotkey.ahk",
+        "script_id": "greet_on_hotkey",
+        "generation_source": "http",
+        "persistence_auto_fixed": true,
+        "warning": "Review before moving to main scriptlets/. Untrusted scripts can harm your machine."
+      },
+      "files_written": {
+        "greet_on_hotkey.ahk": "#Requires AutoHotkey v2.0\n#SingleInstance Force\nPersistent()\n; @description: demo\nHotkey(\"^!h\", (*) => MsgBox(\"hi\"))"
+      }
+    },
+    {
+      "name": "retry_then_good",
+      "prompt": "show a message box",
+      "filename": "retry",
+      "model_replies": [
+        "MsgBox(1)",
+        "#Requires AutoHotkey v2.0\n; @description: demo\n; @category: ai_generated\nMsgBox(\"ok\", \"t\")\n"
+      ],
+      "model_calls": [
+        {
+          "user": "show a message box",
+          "system_is_generator": true,
+          "temperature": 0.3,
+          "max_tokens": 8192
+        },
+        {
+          "user": "Fix this AutoHotkey v2 script.\nValidation error: Generated output too short\n\n---\nMsgBox(1)\n---\nOutput only the full corrected script with #Requires AutoHotkey v2.0 and metadata lines ; @description: \u2026 ; @category: ai_generated \u2026",
+          "system_is_generator": true,
+          "temperature": 0.2,
+          "max_tokens": 8192
+        }
+      ],
+      "result": {
+        "success": true,
+        "path": "<depot>\\scriptlets\\ai_generated\\retry.ahk",
+        "script_id": "retry",
+        "generation_source": "http",
+        "persistence_auto_fixed": false,
+        "warning": "Review before moving to main scriptlets/. Untrusted scripts can harm your machine."
+      },
+      "files_written": {
+        "retry.ahk": "#Requires AutoHotkey v2.0\n; @description: demo\n; @category: ai_generated\nMsgBox(\"ok\", \"t\")"
+      }
+    },
+    {
+      "name": "retry_still_bad",
+      "prompt": "show a message box",
+      "filename": "bad",
+      "model_replies": [
+        "MsgBox(1)",
+        "MsgBox(2)"
+      ],
+      "model_calls": [
+        {
+          "user": "show a message box",
+          "system_is_generator": true,
+          "temperature": 0.3,
+          "max_tokens": 8192
+        },
+        {
+          "user": "Fix this AutoHotkey v2 script.\nValidation error: Generated output too short\n\n---\nMsgBox(1)\n---\nOutput only the full corrected script with #Requires AutoHotkey v2.0 and metadata lines ; @description: \u2026 ; @category: ai_generated \u2026",
+          "system_is_generator": true,
+          "temperature": 0.2,
+          "max_tokens": 8192
+        }
+      ],
+      "result": {
+        "success": false,
+        "error": "Generated output failed validation: Generated output too short",
+        "preview": "MsgBox(2)",
+        "hint": "Try a clearer prompt or a stronger model; no file was written."
+      },
+      "files_written": {}
+    },
+    {
+      "name": "no_model",
+      "prompt": "show a message box",
+      "filename": "none",
+      "model_replies": [
+        null
+      ],
+      "model_calls": [
+        {
+          "user": "show a message box",
+          "system_is_generator": true,
+          "temperature": 0.3,
+          "max_tokens": 8192
+        }
+      ],
+      "result": {
+        "success": false,
+        "error": "No LLM output. **Preferred:** use an MCP host with **FastMCP sampling** (e.g. Cursor). **Otherwise:** set AUTOHOTKEY_LLM_BASE_URL (e.g. http://127.0.0.1:11434/v1) and AUTOHOTKEY_LLM_MODEL and run Ollama or LM Studio locally (used when sampling is unavailable).",
+        "hint": "No placeholder file is written on failure."
+      },
+      "files_written": {}
+    },
+    {
+      "name": "prompt_too_short",
+      "prompt": " x ",
+      "filename": "short",
+      "model_replies": [],
+      "model_calls": [],
+      "result": {
+        "success": false,
+        "error": "prompt must be a non-empty description of what the script should do"
+      },
+      "files_written": {}
+    }
+  ],
+  "refine": {
+    "system_prompt": "You refine rough user ideas into **one** clear prompt for an AutoHotkey **v2** script generator.\n\nRules:\n- Output **only** the refined prompt text (no preamble, no markdown fences).\n- English is fine unless the user wrote in another language - match the user's language.\n- Include: trigger (hotkey or auto-run), main behavior, important edge cases, and constraints (e.g. no admin).\n- Do **not** output AHK source code.\n- If the idea is unsafe (keylogging, stealing passwords, hiding malware), refuse briefly and suggest a safe alternative instead of a harmful prompt.\n- Keep length under ~1200 characters unless the user needs more detail.\n",
+    "flows": [
+      {
+        "name": "neutral",
+        "rough": "mute key",
+        "persona_id": null,
+        "model_reply": "  Refined text.  ",
+        "model_calls": [
+          {
+            "user": "Rough idea from the user:\n\nmute key\n\nWrite the single refined generation prompt only.",
+            "system": "You refine rough user ideas into **one** clear prompt for an AutoHotkey **v2** script generator.\n\nRules:\n- Output **only** the refined prompt text (no preamble, no markdown fences).\n- English is fine unless the user wrote in another language - match the user's language.\n- Include: trigger (hotkey or auto-run), main behavior, important edge cases, and constraints (e.g. no admin).\n- Do **not** output AHK source code.\n- If the idea is unsafe (keylogging, stealing passwords, hiding malware), refuse briefly and suggest a safe alternative instead of a harmful prompt.\n- Keep length under ~1200 characters unless the user needs more detail.\n",
+            "temperature": 0.35,
+            "max_tokens": 2048
+          }
+        ],
+        "result": {
+          "success": true,
+          "refined_prompt": "Refined text.",
+          "source": "http"
+        }
+      },
+      {
+        "name": "with_persona",
+        "rough": "mute key",
+        "persona_id": "teacher",
+        "model_reply": "Refined text.",
+        "model_calls": [
+          {
+            "user": "Rough idea from the user:\n\nmute key\n\nWrite the single refined generation prompt only.",
+            "system": "You refine rough user ideas into **one** clear prompt for an AutoHotkey **v2** script generator.\n\nRules:\n- Output **only** the refined prompt text (no preamble, no markdown fences).\n- English is fine unless the user wrote in another language - match the user's language.\n- Include: trigger (hotkey or auto-run), main behavior, important edge cases, and constraints (e.g. no admin).\n- Do **not** output AHK source code.\n- If the idea is unsafe (keylogging, stealing passwords, hiding malware), refuse briefly and suggest a safe alternative instead of a harmful prompt.\n- Keep length under ~1200 characters unless the user needs more detail.\n\n\nVoice / perspective:\nYou teach AutoHotkey v2 step by step. Give a short concept, then minimal code. Use comments in code. Encourage safe patterns.",
+            "temperature": 0.35,
+            "max_tokens": 2048
+          }
+        ],
+        "result": {
+          "success": true,
+          "refined_prompt": "Refined text.",
+          "source": "http"
+        }
+      },
+      {
+        "name": "unknown_persona",
+        "rough": "mute key",
+        "persona_id": "nope",
+        "model_reply": "Refined text.",
+        "model_calls": [
+          {
+            "user": "Rough idea from the user:\n\nmute key\n\nWrite the single refined generation prompt only.",
+            "system": "You refine rough user ideas into **one** clear prompt for an AutoHotkey **v2** script generator.\n\nRules:\n- Output **only** the refined prompt text (no preamble, no markdown fences).\n- English is fine unless the user wrote in another language - match the user's language.\n- Include: trigger (hotkey or auto-run), main behavior, important edge cases, and constraints (e.g. no admin).\n- Do **not** output AHK source code.\n- If the idea is unsafe (keylogging, stealing passwords, hiding malware), refuse briefly and suggest a safe alternative instead of a harmful prompt.\n- Keep length under ~1200 characters unless the user needs more detail.\n",
+            "temperature": 0.35,
+            "max_tokens": 2048
+          }
+        ],
+        "result": {
+          "success": true,
+          "refined_prompt": "Refined text.",
+          "source": "http"
+        }
+      },
+      {
+        "name": "no_model",
+        "rough": "mute key",
+        "persona_id": null,
+        "model_reply": null,
+        "model_calls": [
+          {
+            "user": "Rough idea from the user:\n\nmute key\n\nWrite the single refined generation prompt only.",
+            "system": "You refine rough user ideas into **one** clear prompt for an AutoHotkey **v2** script generator.\n\nRules:\n- Output **only** the refined prompt text (no preamble, no markdown fences).\n- English is fine unless the user wrote in another language - match the user's language.\n- Include: trigger (hotkey or auto-run), main behavior, important edge cases, and constraints (e.g. no admin).\n- Do **not** output AHK source code.\n- If the idea is unsafe (keylogging, stealing passwords, hiding malware), refuse briefly and suggest a safe alternative instead of a harmful prompt.\n- Keep length under ~1200 characters unless the user needs more detail.\n",
+            "temperature": 0.35,
+            "max_tokens": 2048
+          }
+        ],
+        "result": {
+          "success": false,
+          "error": "No LLM output. Use an MCP client with sampling, or configure AUTOHOTKEY_LLM_* for localhost."
+        }
+      },
+      {
+        "name": "too_short",
+        "rough": " x ",
+        "persona_id": null,
+        "model_reply": "unused",
+        "model_calls": [],
+        "result": {
+          "success": false,
+          "error": "rough idea must be at least a few characters"
+        }
+      }
+    ]
+  }
+}
