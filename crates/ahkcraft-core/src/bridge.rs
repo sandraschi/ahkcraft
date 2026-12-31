@@ -169,7 +169,7 @@ pub fn ensure_bridge(depot: &Path) -> Result<(), AhkError> {
     let bridge_ahk = depot.join("ScriptletCOMBridge.ahk");
     if !bridge_ahk.is_file() {
         return Err(AhkError::Bridge(format!(
-            "missing {}",
+            "running scripts still needs the bridge from autohotkey-tools, and {} is missing",
             bridge_ahk.display()
         )));
     }

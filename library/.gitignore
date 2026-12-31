@@ -9,3 +9,5 @@
 logs/
 mcp_projects/
 config_backups/
+# exports of macro_editor_pro.ahk
+scriptlets/macro_[0-9]*.ahk

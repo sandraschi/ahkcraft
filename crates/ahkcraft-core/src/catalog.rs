@@ -1,5 +1,6 @@
 //! Scriptlet catalog from `metadata.json` and depot scans (works when the bridge is down).
 
+use crate::header::read_description;
 use crate::AhkError;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -107,14 +108,12 @@ fn load_plugins(depot: &Path) -> Result<HashMap<String, PluginEntry>, AhkError> 
 }
 
 fn should_skip(path: &Path) -> bool {
-    let lowered = path
-        .components()
-        .filter_map(|c| c.as_os_str().to_str())
-        .map(str::to_ascii_lowercase)
-        .collect::<Vec<_>>();
-    lowered
-        .iter()
-        .any(|p| p == "v1" || p == "lib" || p == "_archive")
+    // The folder's own name only: the library itself may lie below a folder called `lib`.
+    path.file_name().and_then(OsStr::to_str).is_some_and(|n| {
+        ["v1", "lib", "_archive"]
+            .iter()
+            .any(|s| n.eq_ignore_ascii_case(s))
+    })
 }
 
 fn hotkeys_line(entry: Option<&PluginEntry>) -> String {
@@ -151,14 +150,20 @@ fn row_from_plugin(id: &str, plugin: &PluginEntry, running: bool) -> ScriptletRo
     }
 }
 
-fn row_from_file(id: &str, plugins: &HashMap<String, PluginEntry>, running: bool) -> ScriptletRow {
+fn row_from_file(
+    id: &str,
+    path: &Path,
+    plugins: &HashMap<String, PluginEntry>,
+    running: bool,
+) -> ScriptletRow {
     if let Some(plugin) = plugins.get(id) {
         return row_from_plugin(id, plugin, running);
     }
     ScriptletRow {
         id: id.to_string(),
         name: id.replace('_', " "),
-        description: String::new(),
+        description: read_description(path)
+            .unwrap_or_else(|| format!("Run {}", id.replace(['_', '-'], " "))),
         category: "utilities".to_string(),
         hotkeys: String::new(),
         running,
@@ -166,12 +171,16 @@ fn row_from_file(id: &str, plugins: &HashMap<String, PluginEntry>, running: bool
     }
 }
 
-/// Resolve `scriptlets/<id>.ahk` or `scriptlets/ai_generated/<id>.ahk`.
+/// Resolve `scriptlets/<id>.ahk`, or the script of that name in a subfolder.
+/// An unknown id gives the place where a draft of that name would be.
 pub fn scriptlet_path(depot: &Path, script_id: &str) -> PathBuf {
     let id = script_id.trim().trim_end_matches(".ahk");
     let base = depot.join("scriptlets").join(format!("{id}.ahk"));
     if base.is_file() {
         return base;
+    }
+    if let Some(path) = scan_paths(depot).ok().and_then(|mut m| m.remove(id)) {
+        return path;
     }
     depot
         .join("scriptlets")
@@ -181,6 +190,10 @@ pub fn scriptlet_path(depot: &Path, script_id: &str) -> PathBuf {
 
 /// Walk `scriptlets/` for `*.ahk` (same exclusions as ScriptletCOMBridge).
 pub fn scan_depot_scriptlets(depot: &Path) -> Result<Vec<String>, AhkError> {
+    Ok(scan_paths(depot)?.into_keys().collect())
+}
+
+fn scan_paths(depot: &Path) -> Result<BTreeMap<String, PathBuf>, AhkError> {
     let root = depot.join("scriptlets");
     if !root.is_dir() {
         return Err(AhkError::Depot(format!(
@@ -190,10 +203,10 @@ pub fn scan_depot_scriptlets(depot: &Path) -> Result<Vec<String>, AhkError> {
     }
     let mut ids = BTreeMap::new();
     scan_dir(&root, &mut ids)?;
-    Ok(ids.into_keys().collect())
+    Ok(ids)
 }
 
-fn scan_dir(dir: &Path, ids: &mut BTreeMap<String, ()>) -> Result<(), AhkError> {
+fn scan_dir(dir: &Path, ids: &mut BTreeMap<String, PathBuf>) -> Result<(), AhkError> {
     let entries = std::fs::read_dir(dir)
         .map_err(|e| AhkError::Depot(format!("read dir {}: {e}", dir.display())))?;
     for entry in entries.flatten() {
@@ -208,11 +221,8 @@ fn scan_dir(dir: &Path, ids: &mut BTreeMap<String, ()>) -> Result<(), AhkError> 
         if path.extension() != Some(OsStr::new("ahk")) {
             continue;
         }
-        if should_skip(&path) {
-            continue;
-        }
         if let Some(stem) = path.file_stem().and_then(|s| s.to_str()) {
-            ids.insert(stem.to_string(), ());
+            ids.insert(stem.to_string(), path.clone());
         }
     }
     Ok(())
@@ -221,10 +231,10 @@ fn scan_dir(dir: &Path, ids: &mut BTreeMap<String, ()>) -> Result<(), AhkError> 
 /// Offline catalog: metadata merged over directory scan.
 pub fn catalog_from_depot(depot: &Path) -> Result<Vec<ScriptletRow>, AhkError> {
     let plugins = load_plugins(depot)?;
-    let ids = scan_depot_scriptlets(depot)?;
-    let mut rows: Vec<ScriptletRow> = ids
+    let paths = scan_paths(depot)?;
+    let mut rows: Vec<ScriptletRow> = paths
         .iter()
-        .map(|id| row_from_file(id, &plugins, false))
+        .map(|(id, path)| row_from_file(id, path, &plugins, false))
         .collect();
     rows.sort_by(|a, b| a.id.cmp(&b.id));
     Ok(rows)

@@ -4,8 +4,8 @@ use crate::header::read_file_metadata;
 use crate::promote::promote_scriptlet;
 use crate::python_bridge::{find_autohotkey_mcp_root, run_python_bridge};
 use crate::{
-    bridge, dispatch, dispatch_run, dispatch_stop, find_depot, scriptlet_path, AhkError, Command,
-    DispatchResult, ListSource,
+    bridge, dispatch, dispatch_run, dispatch_stop, resolve_depot, scriptlet_path, AhkError,
+    Command, DispatchResult, ListSource,
 };
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
@@ -37,10 +37,6 @@ impl AutomationRoots {
     pub fn allow_write(&self, path: &Path) -> bool {
         path.starts_with(&self.write_root)
     }
-}
-
-fn depot() -> Result<PathBuf, AhkError> {
-    find_depot().ok_or_else(|| AhkError::Depot("autohotkey-tools not found".into()))
 }
 
 pub fn scriptlet_ops(operation: &str, args: &Value, roots: Option<&AutomationRoots>) -> Value {
@@ -123,8 +119,9 @@ fn scriptlet_stop(args: &Value) -> Value {
 }
 
 fn scriptlet_list_running() -> Value {
-    let Ok(depot_path) = depot() else {
-        return json!({"success": false, "error": "depot not found"});
+    let depot_path = match resolve_depot() {
+        Ok(path) => path,
+        Err(e) => return json!({"success": false, "error": e.to_string()}),
     };
     match bridge::list_scriptlets(&depot_path) {
         Ok((rows, _)) => {
@@ -156,8 +153,9 @@ fn scriptlet_get_source(args: &Value, roots: Option<&AutomationRoots>) -> Value 
     let Some(script_id) = args.get("script_id").and_then(Value::as_str) else {
         return json!({"success": false, "error": "script_id is required for operation='get_source'"});
     };
-    let Ok(depot_path) = depot() else {
-        return json!({"success": false, "error": "depot not found"});
+    let depot_path = match resolve_depot() {
+        Ok(path) => path,
+        Err(e) => return json!({"success": false, "error": e.to_string()}),
     };
     let path = scriptlet_path(&depot_path, script_id);
     if let Some(roots) = roots {
@@ -187,8 +185,9 @@ fn scriptlet_get_metadata(args: &Value, roots: Option<&AutomationRoots>) -> Valu
     let Some(script_id) = args.get("script_id").and_then(Value::as_str) else {
         return json!({"success": false, "error": "script_id is required for operation='get_metadata'"});
     };
-    let Ok(depot_path) = depot() else {
-        return json!({"success": false, "error": "depot not found"});
+    let depot_path = match resolve_depot() {
+        Ok(path) => path,
+        Err(e) => return json!({"success": false, "error": e.to_string()}),
     };
     let path = scriptlet_path(&depot_path, script_id);
     if let Some(roots) = roots {
@@ -215,8 +214,9 @@ fn scriptlet_promote(args: &Value, roots: Option<&AutomationRoots>) -> Value {
     let Some(script_id) = args.get("script_id").and_then(Value::as_str) else {
         return json!({"success": false, "error": "script_id is required for operation='promote'"});
     };
-    let Ok(depot_path) = depot() else {
-        return json!({"success": false, "error": "depot not found"});
+    let depot_path = match resolve_depot() {
+        Ok(path) => path,
+        Err(e) => return json!({"success": false, "error": e.to_string()}),
     };
     let dest = depot_path
         .join("scriptlets")
@@ -283,7 +283,7 @@ fn ahk_generate(args: &Value, roots: Option<&AutomationRoots>) -> Value {
             "error": "autohotkey-mcp not found for generate (set AUTOHOTKEY_MCP_ROOT)",
         });
     }
-    if let Ok(depot_path) = depot() {
+    if let Ok(depot_path) = resolve_depot() {
         let ai_dir = depot_path.join("scriptlets").join("ai_generated");
         if let Some(roots) = roots {
             if !roots.allow_write(&ai_dir) {

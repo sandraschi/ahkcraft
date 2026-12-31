@@ -2,7 +2,7 @@
 #![forbid(unsafe_code)]
 
 use ahkcraft_core::{
-    dispatch, dispatch_run, dispatch_stop, find_depot, lint_editor_buffer, lint_scriptlets_tree,
+    dispatch, dispatch_run, dispatch_stop, lint_editor_buffer, lint_scriptlets_tree, resolve_depot,
     scriptlet_path, status_report, AhkError, Command, DispatchResult, LintFinding, LintReport,
     ListSource, Report, ScriptletRow,
 };
@@ -107,9 +107,12 @@ impl AhkApp {
         if self.editor_loaded_id.as_deref() == Some(id.as_str()) {
             return;
         }
-        let Some(depot) = find_depot() else {
-            self.lint_error = self.word("Depot not found.", "Depot nicht gefunden.");
-            return;
+        let depot = match resolve_depot() {
+            Ok(path) => path,
+            Err(e) => {
+                self.lint_error = e.to_string();
+                return;
+            }
         };
         let path = scriptlet_path(&depot, &id);
         match std::fs::read_to_string(&path) {
@@ -148,9 +151,12 @@ impl AhkApp {
 
     fn lint_whole_depot(&mut self) {
         self.lint_error.clear();
-        let Some(depot) = find_depot() else {
-            self.lint_error = self.word("Depot not found.", "Depot nicht gefunden.");
-            return;
+        let depot = match resolve_depot() {
+            Ok(path) => path,
+            Err(e) => {
+                self.lint_error = e.to_string();
+                return;
+            }
         };
         match lint_scriptlets_tree(&depot) {
             Ok(report) => self.lint_report = Some(report),

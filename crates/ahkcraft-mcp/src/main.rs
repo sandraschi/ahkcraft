@@ -4,9 +4,10 @@
 mod mcp;
 
 use ahkcraft_core::{
-    ahk_dev_ops, dispatch, dispatch_run, dispatch_stop, find_depot, lint_scriptlet,
-    lint_scriptlets_tree, scriptlet_ops, status_report, AhkError, AutomationRoots, Command,
-    DispatchResult, LintReport, ListSource,
+    ahk_dev_ops, dispatch, dispatch_run, dispatch_stop, find_depot,
+    library::{library_report, never_unpack},
+    lint_scriptlet, lint_scriptlets_tree, resolve_depot, scriptlet_ops, status_report, AhkError,
+    AutomationRoots, Command, DispatchResult, LintReport, ListSource,
 };
 use mcp::run_mcp_stdio;
 use std::env;
@@ -34,6 +35,7 @@ fn main() -> ExitCode {
             None => usage_exit(),
         },
         Some("lint-tree") => print_lint_tree(),
+        Some("library") => print_library(),
         Some("scriptlet-ops") => {
             let op = iter.next().map(String::as_str).unwrap_or("list");
             let script_id = iter.next().map(String::as_str);
@@ -75,6 +77,7 @@ fn run_mcp_mode(args: &[String]) -> ExitCode {
     };
     match AutomationRoots::normalize(read.into(), write.into()) {
         Ok(roots) => {
+            never_unpack();
             run_mcp_stdio(roots);
             ExitCode::SUCCESS
         }
@@ -93,7 +96,7 @@ fn flag_value(args: &[String], name: &str) -> Option<String> {
 
 fn usage_exit() -> ExitCode {
     eprintln!(
-        "usage: ahkcraft-mcp [status|list|run ID|stop ID|lint ID|lint-tree|scriptlet-ops OP [ID]|dev-ops OP [prompt]]"
+        "usage: ahkcraft-mcp [status|list|run ID|stop ID|lint ID|lint-tree|library|scriptlet-ops OP [ID]|dev-ops OP [prompt]]"
     );
     eprintln!("       ahkcraft-mcp --mcp --automation-read-root PATH --automation-write-root PATH");
     ExitCode::from(2)
@@ -105,6 +108,36 @@ fn print_status(report: &ahkcraft_core::Report) {
         "depot={} scripts={} bridge={}",
         report.depot, report.script_count, bridge
     );
+}
+
+/// Where the scripts are, and what bringing the user's copy up to date changed or left alone.
+fn print_library() -> ExitCode {
+    match resolve_depot() {
+        Ok(path) => {
+            println!("library={}", path.display());
+            if let Some(report) = library_report() {
+                println!(
+                    "added={} updated={}",
+                    report.added.len(),
+                    report.updated.len()
+                );
+                for name in &report.kept {
+                    println!("kept, changed by you\t{name}");
+                }
+                for name in &report.deleted {
+                    println!("not restored, deleted by you\t{name}");
+                }
+                for problem in &report.failed {
+                    println!("not updated\t{problem}");
+                }
+            }
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            eprintln!("{e}");
+            ExitCode::from(1)
+        }
+    }
 }
 
 fn print_list() -> ExitCode {
@@ -151,9 +184,12 @@ fn print_lint(report: &LintReport) {
 }
 
 fn print_lint_scriptlet(id: &str) -> ExitCode {
-    let Some(depot) = find_depot() else {
-        eprintln!("depot not found");
-        return ExitCode::from(1);
+    let depot = match resolve_depot() {
+        Ok(path) => path,
+        Err(e) => {
+            eprintln!("{e}");
+            return ExitCode::from(1);
+        }
     };
     match lint_scriptlet(&depot, id) {
         Ok(report) => {
@@ -168,9 +204,12 @@ fn print_lint_scriptlet(id: &str) -> ExitCode {
 }
 
 fn print_lint_tree() -> ExitCode {
-    let Some(depot) = find_depot() else {
-        eprintln!("depot not found");
-        return ExitCode::from(1);
+    let depot = match resolve_depot() {
+        Ok(path) => path,
+        Err(e) => {
+            eprintln!("{e}");
+            return ExitCode::from(1);
+        }
     };
     match lint_scriptlets_tree(&depot) {
         Ok(report) => {
