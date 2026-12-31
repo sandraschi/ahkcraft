@@ -13,7 +13,7 @@ Window, chat and MCP server run every tool through `ahkcraft_core::call_tool`. T
 
 ## Script library
 
-`library/` is built into the programs by `crates/ahkcraft-core/build.rs`. The first folder that exists is used: `AHKCRAFT_DEPOT`, `library/` of a source checkout, or the unpacked copy in `%USERPROFILE%\AhkCraft\library`. An update of the copy never overwrites a script you changed or brings back one you deleted.
+`library/` is built into the programs by `crates/ahkcraft-core/build.rs`. `AHKCRAFT_DEPOT` names the folder to use; it is an error if that has no `scriptlets`. Without it the first that exists is used: `library/` of a source checkout, or the unpacked copy in `%USERPROFILE%\AhkCraft\library`. An update of the copy never overwrites a script you changed or brings back one you deleted.
 
 ## Bridge
 
@@ -29,7 +29,7 @@ A bridge that serves another library is refused, because it would run other file
 
 ## Limits for agents
 
-The MCP server needs a read folder and a write folder. A path is resolved before it is compared, so a link that leads out of the folder does not count as inside, and a path with `..` is refused. The server unpacks the script library only if its place is inside the write folder. Listing, reading and checking need the library inside the read folder; `save` and `promote` need it inside the write folder. Not limited by the two folders: `run`, `stop` and `ahk_bridge`, which use the bridge, and `ahkcraft_status`, which names the library folder and counts the scripts. The window has no such limits: there you are the one who clicks.
+The MCP server needs a read folder and a write folder. A path is resolved before it is compared, so a link that leads out of the folder does not count as inside, and a path with `..` is refused. The server unpacks the script library only if its place is inside the write folder. Listing, reading, checking, running and stopping need the library inside the read folder; `save` and `promote` need it inside the write folder. Not limited by the two folders: `ahk_bridge`, which starts and stops the bridge, and `ahkcraft_status`, which names the library folder and counts the scripts. Starting the bridge also puts its copy into `%USERPROFILE%\AhkCraft\bridge`. A script that an agent runs is a normal program and can do what you can do. The window has no such limits: there you are the one who clicks.
 
 ## Files on this PC
 

@@ -21,7 +21,9 @@ Newest first.
 
 - The bridge is written in Rust and replaces `ScriptletCOMBridge.ahk` on port 10764.
 - German texts have real umlauts.
-- The installer asks you to close AhkCraft first instead of failing on a file in use.
+- The installer asks you to close AhkCraft, or the agent program that uses it, instead of failing on a file in use.
+- Agents can run and stop only scripts inside the folders they were given. `AHKCRAFT_DEPOT` with a wrong folder is an error; it used to be ignored.
+- AutoHotkey is also found when it is installed for one user only.
 
 ### Fixed
 

@@ -34,7 +34,7 @@
     "library": {
       "type": "directory",
       "title": "Script library",
-      "description": "The folder with your scripts. The default is where AhkCraft puts its own library.",
+      "description": "The folder that contains a folder named scriptlets with your scripts. The default is where AhkCraft puts its own library; keep it if you are not sure.",
       "default": "${HOME}/AhkCraft/library",
       "required": true
     }

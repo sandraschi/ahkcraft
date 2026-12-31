@@ -60,7 +60,7 @@ Take `ahkcraft-<version>-setup.exe` from the [releases page](https://github.com/
 
 `start.ps1` is shared by the Craft apps and copied in from their common documentation. The full check is `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\craft-floor.ps1`.
 
-The scripts come from the first of these that exists: the folder in `AHKCRAFT_DEPOT` (it must contain `scriptlets`), `library/` of this checkout, or the built-in library, unpacked to `%USERPROFILE%\AhkCraft\library`. `ahkcraft-mcp library` shows the folder in use.
+The scripts come from the folder in `AHKCRAFT_DEPOT`, if that is set (it must contain `scriptlets`), else from `library/` of this checkout, or the built-in library, unpacked to `%USERPROFILE%\AhkCraft\library`. `ahkcraft-mcp library` shows the folder in use.
 
 ## Bridge
 
@@ -87,7 +87,7 @@ The dashboard is at `http://127.0.0.1:10764/dashboard`. The bridge listens on th
 }
 ```
 
-`<library>` is the folder that `ahkcraft-mcp library` prints; the Setup page of the window shows this text ready to copy. Without both folders the server does not start. The command line has the same functions: `list`, `run`, `stop`, `lint`, `lint-tree`, `commands`, `library`, `bridge`, `status`, `scriptlet-ops`, `dev-ops`. All tools: [docs/TOOLS.md](docs/TOOLS.md).
+`<library>` is the folder that `ahkcraft-mcp library` prints; the Setup page of the window shows this text ready to copy, with the full path of `ahkcraft-mcp.exe` (the installer does not add it to PATH). Without both folders the server does not start. The command line has the same functions: `list`, `run`, `stop`, `lint`, `lint-tree`, `commands`, `library`, `bridge`, `status`, `scriptlet-ops`, `dev-ops`. All tools: [docs/TOOLS.md](docs/TOOLS.md).
 
 ## Documentation
 

@@ -67,6 +67,19 @@ Function ${UN}EnsureAppClosed
     MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "${PRODUCT_NAME} is running. Close every ${PRODUCT_NAME} window, then press Retry." IDRETRY check
     Abort
   done:
+!ifdef CLI_EXE
+  ; An agent program may have the command line open. Opening a running program for writing fails.
+  checkcli:
+    IfFileExists "$INSTDIR\${CLI_EXE}" 0 clidone
+    ClearErrors
+    FileOpen $0 "$INSTDIR\${CLI_EXE}" a
+    IfErrors 0 clifree
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Another program is using ${CLI_EXE}, for example an AI agent. Close that program, then press Retry." /SD IDCANCEL IDRETRY checkcli
+    Abort
+  clifree:
+    FileClose $0
+  clidone:
+!endif
 FunctionEnd
 !macroend
 !insertmacro ENSURE_APP_CLOSED ""
