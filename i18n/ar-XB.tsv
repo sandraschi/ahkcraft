@@ -1,0 +1,9 @@
+# Pseudo right-to-left catalog, made from en.tsv, for layout tests; not offered.
+@id	language.name	[RTL:hsilgnE]
+@id	product.name	[RTL:tfarCkhA]
+@id	product.tagline	[RTL:.CP siht no stpircs 2v yektoHotuA ruoy nur dna tide ,kcehc ,dniF]
+@id	ahkcraft_status	[RTL:ecnalg a ta yektoHotuA dna egdirb ,stpircs ,yrarbiL]
+@id	scriptlet_ops	[RTL:stpircs evas dna pots ,nur ,daer ,tsiL]
+@id	ahk_lint	[RTL:meht gninnur tuohtiw stpircs kcehC]
+@id	ahk_bridge	[RTL:egdirb eht ksa ro pots ,tratS]
+@id	ahk_dev_ops	[RTL:pleh repoleved ,noitpircsed a morf tpircs weN]

@@ -1,0 +1,10 @@
+# English source catalog for AhkCraft. Window texts are their own keys (docs/i18n.md).
+# Columns (TAB-separated): @id <TAB> stable id <TAB> English text
+@id	language.name	English
+@id	product.name	AhkCraft
+@id	product.tagline	Find, check, edit and run your AutoHotkey v2 scripts on this PC.
+@id	ahkcraft_status	Library, scripts, bridge and AutoHotkey at a glance
+@id	scriptlet_ops	List, read, run, stop and save scripts
+@id	ahk_lint	Check scripts without running them
+@id	ahk_bridge	Start, stop or ask the bridge
+@id	ahk_dev_ops	New script from a description, developer help

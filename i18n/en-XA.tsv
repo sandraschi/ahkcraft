@@ -1,0 +1,9 @@
+# Pseudo-Latin catalog, made from en.tsv, for layout tests; not offered.
+@id	language.name	[Éñglíšh ~~~~]
+@id	product.name	[ÁhkÇráft ~~~~]
+@id	product.tagline	[Fíñd, çhéçk, édít áñd rúñ ýóúr ÁútóHótkéý v2 šçríptš óñ thíš PÇ. ~~~~]
+@id	ahkcraft_status	[Líbrárý, šçríptš, brídgé áñd ÁútóHótkéý át á gláñçé ~~~~]
+@id	scriptlet_ops	[Líšt, réád, rúñ, štóp áñd šávé šçríptš ~~~~]
+@id	ahk_lint	[Çhéçk šçríptš wíthóút rúññíñg thém ~~~~]
+@id	ahk_bridge	[Štárt, štóp ór ášk thé brídgé ~~~~]
+@id	ahk_dev_ops	[Néw šçrípt fróm á déšçríptíóñ, dévélópér hélp ~~~~]
