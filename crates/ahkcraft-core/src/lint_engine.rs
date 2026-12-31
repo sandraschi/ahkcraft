@@ -417,20 +417,105 @@ fn check_safety(source: &str) -> Vec<EngineIssue> {
 
 /// Variables that are only ever assigned, with the byte position of the first time. AutoHotkey
 /// ignores case. A property (`gui.Title := x`) is no variable: setting it does something.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Part {
+    Code,
+    /// Inside round or square brackets: parameters with a default, conditions.
+    Bracket,
+    Text,
+    Comment,
+}
+
+/// What each byte of `source` belongs to.
+fn parts(source: &str) -> Vec<Part> {
+    let mut out = Vec::with_capacity(source.len());
+    let mut quote = None;
+    let (mut in_block, mut in_section) = (false, false);
+    let mut depth = 0_usize;
+    let mut lines = source.split_inclusive('\n').peekable();
+    while let Some(line) = lines.next() {
+        let trimmed = line.trim_start();
+        if in_block || (quote.is_none() && trimmed.starts_with("/*")) {
+            in_block = !line.trim_end().ends_with("*/") && !trimmed.starts_with("*/");
+            out.resize(out.len() + line.len(), Part::Comment);
+            continue;
+        }
+        // Lines in brackets that continue a text: quotes mean nothing there.
+        if in_section && !trimmed.starts_with(')') {
+            out.resize(out.len() + line.len(), Part::Text);
+            continue;
+        }
+        in_section = false;
+        let (mut before, mut escaped, mut comment) = (' ', false, false);
+        for c in line.chars() {
+            let part = if comment {
+                Part::Comment
+            } else if let Some(end) = quote {
+                if c == end && !escaped {
+                    quote = None;
+                }
+                escaped = c == '`' && !escaped;
+                Part::Text
+            } else {
+                match c {
+                    ';' if before.is_whitespace() => comment = true,
+                    '"' | '\'' => quote = Some(c),
+                    '(' | '[' => depth += 1,
+                    ')' | ']' => depth = depth.saturating_sub(1),
+                    _ => {}
+                }
+                match (comment, quote.is_some(), depth) {
+                    (true, ..) => Part::Comment,
+                    (_, true, _) => Part::Text,
+                    (.., 0) => Part::Code,
+                    _ => Part::Bracket,
+                }
+            };
+            before = c;
+            out.resize(out.len() + c.len_utf8(), part);
+        }
+        if quote.is_some() {
+            in_section = lines
+                .peek()
+                .is_some_and(|next| next.trim_start().starts_with('('));
+            if !in_section {
+                quote = None;
+            }
+        }
+    }
+    out
+}
+
+/// Variables that are set and never read. Parameters with a default are left out, as are
+/// `global` and `static` ones: another file may read those. A name in a text counts as read,
+/// because it may be put together from there.
 fn unread_variables(source: &str) -> Vec<(&str, usize)> {
     let Some(words) = compile_re(r"\w+") else {
         return Vec::new();
     };
+    let parts = parts(source);
     let mut first_set = HashMap::new();
     let mut read = HashSet::new();
     for word in words.find_iter(source) {
         let name = word.as_str().to_lowercase();
-        let is_set = source[word.end()..].trim_start().starts_with(":=")
-            && !source[..word.start()].ends_with('.');
+        let part = parts[word.start()];
+        let before = &source[..word.start()];
+        let is_set = matches!(part, Part::Code | Part::Bracket)
+            && source[word.end()..].trim_start().starts_with(":=")
+            && !before.ends_with('.');
+        if part == Part::Comment || name == "global" || name == "static" {
+            continue;
+        }
+        let last = before.split_whitespace().next_back().unwrap_or_default();
+        let is_shared = ["global", "static"]
+            .iter()
+            .any(|w| last.eq_ignore_ascii_case(w));
         if is_set && !name.starts_with("a_") {
-            first_set
-                .entry(name)
-                .or_insert((word.as_str(), word.start()));
+            if part == Part::Code && !is_shared {
+                first_set
+                    .entry(name)
+                    .or_insert((word.as_str(), word.start()));
+            }
         } else {
             read.insert(name);
         }
@@ -525,6 +610,23 @@ mod tests {
             .map(|i| i.line)
             .collect();
         assert_eq!(unread, [1]);
+    }
+
+    /// Comments, texts, parameters and shared variables are no unread variables.
+    #[test]
+    fn s020_leaves_out_what_is_no_variable() {
+        let sample = concat!(
+            "; debug := true\n/*\nold := 1\n*/\nMsgBox(\"write x := 5\")\n",
+            "note := \"\n(\nspeed := 3 \"quoted\"\n)\"\nMsgBox(note)\n",
+            "Click(ctrl := \"\", info := 1) {\n}\nglobal Version := 2\n",
+            "quoted := 'a `'b := 1'\nMsgBox(quoted)\nSpare := 1 ; Spare is not read here\n"
+        );
+        let unread: Vec<_> = lint_source(sample)
+            .into_iter()
+            .filter(|i| i.rule == "S020")
+            .map(|i| i.message)
+            .collect();
+        assert_eq!(unread, ["Variable 'Spare' assigned but never read"]);
     }
 
     /// The limit counts characters: an umlaut is one, not two.

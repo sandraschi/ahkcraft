@@ -156,6 +156,9 @@ fn agents_stay_inside_their_folder() -> Result<(), Box<dyn Error>> {
     assert!(!ask_tool("ahk_lint", "library", lint("demo"))?.contains("denied"));
     assert!(ask_tool("ahk_lint", "library", lint("../../outside"))?.contains("denied"));
 
+    let run = serde_json::json!({"operation": "run", "script_id": "demo"});
+    assert!(ask("other", run)?.contains("denied"));
+
     // Promoting deletes the draft, so a name must not lead to another file.
     let own = setup.depot.join("other/own.ahk");
     fs::write(&own, "mine")?;

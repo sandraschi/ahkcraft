@@ -446,8 +446,14 @@ impl AhkCraft {
                 widgets::section(ui, tr("For agents (MCP)"), None);
                 ui.label(tr("Agents may read and write only in the two folders named here."));
                 let library = self.status["library"].as_str().unwrap_or("LIBRARY");
+                // The installer changes no PATH, so the full path is needed.
+                let server = std::env::current_exe()
+                    .map(|own| own.with_file_name("ahkcraft-mcp.exe"))
+                    .ok()
+                    .filter(|path| path.is_file())
+                    .unwrap_or_else(|| "ahkcraft-mcp".into());
                 let config = json!({"mcpServers": {"ahkcraft": {
-                    "command": "ahkcraft-mcp",
+                    "command": server,
                     "args": ["--mcp", "--automation-read-root", library, "--automation-write-root", library],
                 }}});
                 let text = serde_json::to_string_pretty(&config).unwrap_or_default();

@@ -48,7 +48,7 @@ pub fn never_unpack() {
     READ_ONLY.store(true, Ordering::Relaxed);
 }
 
-fn user_library_dir() -> Result<PathBuf, AhkError> {
+pub(crate) fn user_library_dir() -> Result<PathBuf, AhkError> {
     // Not %LOCALAPPDATA%: a server started by a packaged desktop app can get a
     // private copy of that folder, and would then see other scripts than the window.
     let home = std::env::home_dir()
@@ -59,7 +59,16 @@ fn user_library_dir() -> Result<PathBuf, AhkError> {
 /// Unpack or update the user's copy if all of it lies inside `write_root`. The MCP server calls
 /// this before `never_unpack`: on a new PC its folder does not exist yet.
 pub fn unpack_inside(write_root: &Path) -> Result<(), AhkError> {
-    if user_library_dir()?.starts_with(write_root) {
+    let dir = user_library_dir()?;
+    let leads_out = |root: &Path| {
+        dir.join("scriptlets")
+            .canonicalize()
+            .is_ok_and(|real| !real.starts_with(root))
+    };
+    if write_root.is_absolute()
+        && dir.starts_with(write_root)
+        && !write_root.canonicalize().is_ok_and(|root| leads_out(&root))
+    {
         user_library()?;
     }
     Ok(())

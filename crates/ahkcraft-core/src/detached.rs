@@ -67,7 +67,12 @@ fn copy_for_bridge(program: &Path, folder: &Path) -> std::io::Result<PathBuf> {
     }
     std::fs::create_dir_all(folder)?;
     for old in std::fs::read_dir(folder)?.flatten() {
-        if old.file_name().to_string_lossy().starts_with(COPY_PREFIX) {
+        // A new one may belong to a program that is about to start it.
+        let is_new = old
+            .metadata()
+            .and_then(|info| info.created())
+            .is_ok_and(|at| at.elapsed().is_ok_and(|age| age.as_secs() < 60));
+        if !is_new && old.file_name().to_string_lossy().starts_with(COPY_PREFIX) {
             // One that still runs cannot be removed and goes next time.
             std::fs::remove_file(old.path()).ok();
         }

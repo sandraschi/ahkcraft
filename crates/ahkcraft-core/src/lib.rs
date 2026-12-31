@@ -87,7 +87,7 @@ pub fn find_depot() -> Option<PathBuf> {
     resolve_depot().ok()
 }
 
-/// The script library in use: `AHKCRAFT_DEPOT`, else `library/` of a source checkout, else the
+/// The script library in use: `AHKCRAFT_DEPOT` (an error if it is no library), else `library/` of a source checkout, else the
 /// built-in library, unpacked to the user's folder.
 pub fn resolve_depot() -> Result<PathBuf, AhkError> {
     if let Ok(raw) = std::env::var("AHKCRAFT_DEPOT") {
@@ -96,6 +96,13 @@ pub fn resolve_depot() -> Result<PathBuf, AhkError> {
             // The bridge and the scripts run in other folders than we do.
             return std::path::absolute(&path)
                 .map_err(|e| AhkError::Depot(format!("{}: {e}", path.display())));
+        }
+        // The usual place may just not be unpacked yet.
+        if !path.as_os_str().is_empty() && path != library::user_library_dir()? {
+            return Err(AhkError::Depot(format!(
+                "{} has no folder named scriptlets; put your scripts into one there",
+                path.display()
+            )));
         }
     }
     let mut starts = Vec::new();

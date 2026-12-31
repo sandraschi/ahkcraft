@@ -66,8 +66,14 @@ pub(crate) fn check_read(roots: Option<&AutomationRoots>, path: &Path) -> Result
 }
 
 pub fn scriptlet_ops(operation: &str, args: &Value, roots: Option<&AutomationRoots>) -> Value {
-    if operation.starts_with("list") {
-        let allowed = resolve_depot().and_then(|dir| check_read(roots, &dir.join("scriptlets")));
+    let script = args["script_id"]
+        .as_str()
+        .filter(|_| matches!(operation, "run" | "stop"));
+    if operation.starts_with("list") || script.is_some() {
+        let allowed = resolve_depot().and_then(|dir| {
+            let path = script.map_or_else(|| dir.join("scriptlets"), |id| scriptlet_path(&dir, id));
+            check_read(roots, &path)
+        });
         if let Err(e) = allowed {
             return json!({"success": false, "error": e.to_string()});
         }

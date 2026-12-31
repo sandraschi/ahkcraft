@@ -158,19 +158,15 @@ pub fn find_ahk_exe() -> Result<std::path::PathBuf, AhkError> {
     let program_files = std::env::var_os("ProgramFiles")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| std::path::PathBuf::from(r"C:\Program Files"));
-    let candidates = [
-        program_files
-            .join("AutoHotkey")
-            .join("v2")
-            .join("AutoHotkey64.exe"),
-        program_files
-            .join("AutoHotkey")
-            .join("v2")
-            .join("AutoHotkey32.exe"),
-    ];
-    for path in candidates {
-        if path.is_file() {
-            return Ok(path);
+    // The installer of AutoHotkey can also install for one user only.
+    let for_user = std::env::var_os("LOCALAPPDATA")
+        .map(|local| std::path::PathBuf::from(local).join("Programs"));
+    for place in std::iter::once(program_files).chain(for_user) {
+        for name in ["AutoHotkey64.exe", "AutoHotkey32.exe"] {
+            let path = place.join("AutoHotkey").join("v2").join(name);
+            if path.is_file() {
+                return Ok(path);
+            }
         }
     }
     Err(AhkError::Bridge(
@@ -231,6 +227,10 @@ pub fn ensure_bridge(depot: &Path) -> Result<(), AhkError> {
     }
     let port = bridge_port()?;
     if let Some(holder) = port_holder(port) {
+        // Another of our programs may have started one at this moment.
+        if bridge_status_ok() {
+            return same_library(depot);
+        }
         return Err(AhkError::Bridge(format!(
             "port {port} is taken by {holder}, which is not a bridge"
         )));
