@@ -2,7 +2,7 @@
 
 use regex::Regex;
 use serde_json::Value;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
 fn compile_re(pattern: &str) -> Option<Regex> {
@@ -332,7 +332,7 @@ fn check_style(source: &str) -> Vec<EngineIssue> {
         if line != line.trim_end() && !stripped.starts_with(';') {
             issues.push(issue("S011", "style", "Remove trailing whitespace", ln));
         }
-        let visible_len = line.trim_end_matches('\r').len();
+        let visible_len = line.trim_end_matches('\r').chars().count();
         if visible_len > 120 && !stripped.starts_with(';') {
             issues.push(issue(
                 "S012",
@@ -415,85 +415,42 @@ fn check_safety(source: &str) -> Vec<EngineIssue> {
     issues
 }
 
-fn find_assignments(source: &str) -> HashSet<String> {
-    let Some(re) = compile_re(r"(\w+)\s*:=") else {
-        return HashSet::new();
+/// Variables that are only ever assigned, with the byte position of the first time. AutoHotkey
+/// ignores case. A property (`gui.Title := x`) is no variable: setting it does something.
+fn unread_variables(source: &str) -> Vec<(&str, usize)> {
+    let Some(words) = compile_re(r"\w+") else {
+        return Vec::new();
     };
-    let skip = [
-        "if", "for", "while", "try", "catch", "global", "static", "return", "throw", "else",
-    ];
-    let mut out = HashSet::new();
-    for caps in re.captures_iter(source) {
-        let name = caps[1].to_string();
-        let lower = name.to_lowercase();
-        if !skip.contains(&lower.as_str()) {
-            out.insert(name);
+    let mut first_set = HashMap::new();
+    let mut read = HashSet::new();
+    for word in words.find_iter(source) {
+        let name = word.as_str().to_lowercase();
+        let is_set = source[word.end()..].trim_start().starts_with(":=")
+            && !source[..word.start()].ends_with('.');
+        if is_set && !name.starts_with("a_") {
+            first_set
+                .entry(name)
+                .or_insert((word.as_str(), word.start()));
+        } else {
+            read.insert(name);
         }
     }
-    out
-}
-
-fn find_references(source: &str) -> HashSet<String> {
-    let Some(re) = compile_re(r"\b(\w+)\b") else {
-        return HashSet::new();
-    };
-    let skip = [
-        "if", "for", "while", "try", "catch", "global", "static", "return", "throw", "else",
-        "true", "false", "null", "and", "or", "not", "in", "is", "has",
-    ];
-    let builtins = [
-        "A_Index",
-        "A_LoopField",
-        "A_TickCount",
-        "A_Now",
-        "A_ScriptDir",
-        "A_ScriptName",
-        "A_WorkingDir",
-        "A_LineNumber",
-        "A_ThisFunc",
-        "A_Gui",
-        "A_GuiControl",
-        "A_EventInfo",
-        "A_PriorKey",
-        "A_PID",
-        "A_ProcessName",
-        "A_ProcessPath",
-    ];
-    let mut out = HashSet::new();
-    for caps in re.captures_iter(source) {
-        let name = caps[1].to_string();
-        let lower = name.to_lowercase();
-        if skip.contains(&lower.as_str()) {
-            continue;
-        }
-        if builtins.contains(&name.as_str()) {
-            continue;
-        }
-        out.insert(name);
-    }
-    out
+    first_set.retain(|name, _| !read.contains(name));
+    let mut unread: Vec<_> = first_set.into_values().collect();
+    unread.sort_by_key(|(_, position)| *position);
+    unread
 }
 
 fn check_dead_code(source: &str) -> Vec<EngineIssue> {
     let mut issues = Vec::new();
-    let assigned = find_assignments(source);
-    let referenced = find_references(source);
     let lines: Vec<&str> = source.lines().collect();
-    for var in assigned {
-        if referenced.contains(&var) || var.starts_with("A_") {
-            continue;
-        }
-        for (i, line) in lines.iter().enumerate() {
-            if line.contains(":=") && line.contains(&var) {
-                issues.push(issue(
-                    "S020",
-                    "dead_code",
-                    format!("Variable '{var}' assigned but never read"),
-                    (i as u32) + 1,
-                ));
-                break;
-            }
-        }
+    for (name, position) in unread_variables(source) {
+        issues.push(issue(
+            "S020",
+            "dead_code",
+            format!("Variable '{name}' assigned but never read"),
+            line_number(source, position),
+        ));
     }
     for (i, line) in lines.iter().enumerate() {
         let stripped = line.trim();
@@ -556,5 +513,25 @@ mod tests {
         let sample = "#Requires AutoHotkey v2.0\n#SingleInstance Force\nEnvAdd, x, 1\n";
         let issues = lint_source(sample);
         assert!(issues.iter().any(|i| i.rule == "V1_EnvAdd"));
+    }
+
+    /// An assignment is no use of the variable, case does not matter, and a property is no variable.
+    #[test]
+    fn s020_reports_variables_that_are_only_set() {
+        let sample = "Spare := 1\nCount := 2\nMsgBox(count)\nwindow := Gui()\nwindow.Title := 3\n";
+        let unread: Vec<_> = lint_source(sample)
+            .into_iter()
+            .filter(|i| i.rule == "S020")
+            .map(|i| i.line)
+            .collect();
+        assert_eq!(unread, [1]);
+    }
+
+    /// The limit counts characters: an umlaut is one, not two.
+    #[test]
+    fn s012_counts_characters() {
+        let long = |line: String| lint_source(&line).iter().any(|i| i.rule == "S012");
+        assert!(!long("\u{fc}".repeat(120)));
+        assert!(long("\u{fc}".repeat(121)));
     }
 }
