@@ -2,7 +2,8 @@
 
 As of 2026-12-31.
 
-- Many scripts of the library do not do what they say, and some can lose work or disturb: `quick_notes` can replace a whole note when formatting, `pranks` types and clicks in other programs. Review and plan: [LIBRARY_PLAN.md](LIBRARY_PLAN.md).
+- 19 of the 23 scripts in the library still have known faults, for example `mcp_config_manager` can damage the Claude settings when it saves. List and plan: [LIBRARY_PLAN.md](LIBRARY_PLAN.md).
+- An update leaves scripts that were taken out of the library in the folder `AhkCraft\library` of people who already have them. A new installation does not get them.
 - New scripts from a description need a language model on this PC. The model of the window's chat is not used for it.
 - Prompts, personas, macros and resources of the old agent server are not here yet (absorption phase 3).
 - No overview of hotkeys and their collisions yet (absorption phase 4).

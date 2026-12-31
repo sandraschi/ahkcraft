@@ -2,6 +2,22 @@
 
 Newest first.
 
+## Unreleased
+
+### Added
+
+- Screen Pranks, written new: a boss key that hides everything behind a spreadsheet (Ctrl+Alt+Z), a fake blue screen (Ctrl+Alt+Shift+W) and ants on the screen (Ctrl+Alt+Shift+A).
+
+### Fixed
+
+- Quick Notes: a Format command changes only the selection or its lines, no longer the whole note. A deleted note goes to the Recycle Bin and stays deleted. Ctrl+Alt+N no longer opens a second window, a note that cannot be read no longer takes the text of the one before, and the list of notes is filled. Backups are made only when something changed, at most once an hour.
+- System Shortcuts: shutdown, restart and sign out ask first. File extensions, Recycle Bin, Device Manager and Disk Cleanup moved to Ctrl+Alt+Shift+F, B, G and C. Win+L and the taskbar functions, which did not work, are gone.
+- Tetris: a landed piece no longer hangs the game.
+
+### Removed
+
+- 47 of the 69 scripts: they showed invented numbers, did nothing, did less than Windows, could disturb or lose work, or were made for one PC. Reasons in [LIBRARY_PLAN.md](docs/LIBRARY_PLAN.md). An update does not delete copies you already have.
+
 ## 0.2.0 - 2026-12-31
 
 ### Added

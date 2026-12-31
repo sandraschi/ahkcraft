@@ -1,34 +1,31 @@
-# Scriptlet Catalogue (Snapshot)
+# Scriptlet Catalogue
 
-This section lists the most actively maintained scriptlets. Each one follows the v2 ruleset: metadata header, logging, timed notifications, and safe hotkeys.
+The scripts that come with AhkCraft. Several still have known faults; `docs/LIBRARY_PLAN.md` in the AhkCraft repository lists them.
 
-## Productivity & Automation
+## Productivity
 
-- **Smart Assistant Pro** - configurable workflows, quick command palette, voice-toggle stub.  
-- **Workflow Automator Pro** - trigger-based sequences with logging, status bar, and pause/resume.  
-- **Quick Notes** - markdown editor with autosave, backups, search, and export.  
-- **Clipboard Manager** - history, pinning, and preview; `Win+V` to open, `Ctrl+Alt+C` to copy.
+- **Quick Notes** - markdown notes with a list, formatting, autosave, backups, search and export.  
+- **Text Expander**, **Macro Expander** - insert prepared text.  
+- **Text Transformer Pro** - change case, sort, remove duplicates, Base64, JSON.  
+- **Quick Launch**, **AHK Launcher** - start programs and scripts.
 
-## Development Utilities
+## Development
 
-- **MCP Log Analyzer** - scan Claude Desktop logs, filter by severity, produce recommendations.  
-- **MCP Server Scaffolding** - generate FastMCP-ready skeletons, JSON config, and logging stubs.  
-- **Code Formatter Pro** - multi-language formatting / validation, diff preview, live stats.  
-- **Git Assistant Pro** - status dashboard, staged diff preview, guided commit templates.
+- **MCP Log Analyzer** - scan Claude Desktop logs for known errors.  
+- **MCP Config Manager** - edit the Claude Desktop configuration.
 
-## System Tools
+## System
 
-- **Window Manager Pro** - snapping presets, multi-monitor helpers, window history.  
-- **Music Controller Pro** - playlist manager with progress display, shuffle, and hotkeys.  
-- **System Monitor Pro** - CPU, RAM, GPU metrics with alerts and log view.  
-- **Claude Desktop Restart Helper** - graceful restart workflow with fallback kill + relaunch.
+- **System Shortcuts** - power, Explorer settings and Windows tools; `Ctrl+Shift+H` lists the keys.  
+- **Window Management** - always on top, center, next monitor, transparency.  
+- **Media Controls** - playback and volume.  
+- **iPad Scroll Widget** - touch strip for scrolling.
 
-## Games & Experiments
+## Games
 
-- **Snake (Fun Games)** - arrow-key control, status bar, pause, emergency stop.  
-- **Pac-Man Classic** - mini maze with ghost AI and hotkey controls.  
-- **Tetris Classic** - rotation, next-piece preview, score logging.  
-- **Classic Pranks (opt-in)** - fake BSOD, cursor swap, screen flip; only runs on request.
+- **Tetris**, **Pong**, **Frogger**, **Pac-Man**, **Q*bert**, **PuzzleGame**, **Sudoku**, **Word Games**, **Chess**  
+- **ELIZA** - the classic conversation program.
+- **Screen Pranks** - boss key (`Ctrl+Alt+Z`), fake blue screen (`Ctrl+Alt+Shift+W`), ants (`Ctrl+Alt+Shift+A`).
 
 ## What Every Scriptlet Shares
 

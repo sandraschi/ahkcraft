@@ -25,10 +25,10 @@ No. Rule #7 in `.cursorrules`: when you discover a bad pattern, sweep the repo a
 Press `F9` (mandatory emergency stop) or close the script window. If the process still hangs, the harness or task manager will kill it after timeout.
 
 ### Can I add new docs?
-Yes. Drop Markdown files into `docs/help_topics/` and register them in `help_system_pro.ahk`. Keep the tone practical, emphasise error handling, and document hotkeys/cleanup steps.
+Yes. Drop Markdown files into `docs/help_topics/`. Keep the tone practical, emphasise error handling, and document hotkeys/cleanup steps.
 
 ### Where do I get more help?
-- `Ctrl+Alt+H` opens this window.  
+- Help > Help Center in AhkCraft.  
 - The cloned AutoHotkey manual lives in `AutoHotkeyDocs/`.  
 - Lint output is your friend - run it whenever you touch a file.
 

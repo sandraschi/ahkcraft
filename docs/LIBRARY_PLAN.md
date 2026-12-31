@@ -1,6 +1,6 @@
 # Script library: review and plan
 
-Status: proposal of 2026-12-31. Nothing has been removed. Sandra decides.
+Status: approved by Sandra on 2026-12-31. The 47 scripts are out; `quick_notes`, `system_shortcuts` and `tetris_classic` are repaired. The other repairs and the new scripts are open.
 
 All 69 scripts were read, not run. The gravest claims were checked a second time in the code; the rest are findings from reading and must be confirmed when a script is worked on.
 
@@ -18,9 +18,9 @@ Why so many: scripts that show random numbers as measurements, that call themsel
 
 | Script | To do |
 |---|---|
-| `quick_notes` | **First:** a Format menu item replaces the whole note with the selected text; a deleted note comes back |
-| `system_shortcuts` | Ask before shutdown and restart; remove the taskbar functions that do not work |
-| `tetris_classic` | Hangs when the first piece lands (`row.Has(0)` tests the position, not the value) |
+| `quick_notes` | Done: formatting changes only the selection, deleted notes stay deleted, unreadable notes and the show key no longer lose text, the list is filled |
+| `system_shortcuts` | Done: shutdown, restart and sign out ask first; taskbar functions and Win+L are gone; readable help; four keys moved |
+| `tetris_classic` | Done: full rows are cleared instead of hanging; pieces stand still while paused; Start begins a new game |
 | `text_expander` | Write anew with real abbreviations that expand while typing |
 | `macro_expander` | Make `//name` work; take over the prompts of `prompt_snippets_bank` |
 | `text_transformer_pro` | Work on the selected text; buttons overlap |
@@ -56,7 +56,7 @@ Why so many: scripts that show random numbers as measurements, that call themsel
 | Merged into another script | `ScriptletLauncher`, `game_starter_popup`, `prompt_snippets_bank`, `chess_help` |
 | Little use | `blender_helper_popup` |
 
-They stay in the git history and in `autohotkey-tools`.
+They stay in the git history and in `autohotkey-tools`. `chess_help` is part of the chess board and is now in `lib/`.
 
 ## New scripts
 
@@ -74,6 +74,8 @@ Each shows something from "Why AutoHotkey" in the README.
 | Excel on a key | Example for COM: selected rows from any program into the open workbook |
 | Key overview | Shows the keys of all running scripts (belongs to absorption phase 4) |
 
+`screen_pranks` is done: boss key, fake blue screen and ants, on Sandra's wish of 2027-01-01 ("old faves"). The boss key and the ants are new; the old bluescreen did not close by itself.
+
 ## Rules for every script
 
 1. It does what its description says. No invented data, no buttons that only show a message.
@@ -82,10 +84,11 @@ Each shows something from "Why AutoHotkey" in the README.
 4. No Ctrl+Alt key that another script of the library uses.
 5. Nothing personal: no paths, names or ports of one PC.
 6. It asks before it deletes, overwrites, sends or shuts down.
+7. Warnings of AutoHotkey never open a popup: `#Warn All, OutputDebug` at the top.
 
 ## Order
 
-1. Take the retired and personal scripts out, in steps of at most 10 files. Check first what an update does with unchanged copies in `%USERPROFILE%\AhkCraft\library`.
-2. Repair the 22, beginning with `quick_notes`, `system_shortcuts` and `tetris_classic`.
+1. Done: take the retired and personal scripts out. An update does not delete copies that are already in `%USERPROFILE%\AhkCraft\library`; whether it should remove unchanged ones is open.
+2. Repair the 22; three are done.
 3. Write the new ones, beginning with "Model on the selection".
 4. Release 0.3.0. Announce AhkCraft only after that.

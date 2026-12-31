@@ -13,7 +13,7 @@
 2. **Clone or unzip** the repository into a writable directory.  
 3. **Run** `plugin_loader.ahk`; a tray icon appears when the loader is ready.  
 4. **Launch** `launcher_enhanced.html` to open the web interface.  
-5. **Test** a scriptlet (`Win+V` for Clipboard Manager, `Ctrl+Alt+H` for this help).
+5. **Test** a scriptlet (`Ctrl+Alt+N` shows and hides Quick Notes).
 
 ## Running Scriptlets Directly
 

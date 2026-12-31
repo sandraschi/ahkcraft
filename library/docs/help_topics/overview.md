@@ -13,10 +13,10 @@ Welcome! This repository contains a curated collection of professional AutoHotke
 
 | Area | What You Get | Highlights |
 | ---- | ------------ | ---------- |
-| **Automation** | Smart Assistant, Workflow Automator, Clipboard tools | Logging, error handling, GUI feedback |
-| **Development** | Log analyzers, scaffolding helpers, code formatters | Strict v2 syntax, structured output |
-| **System** | Window managers, media controls, restart helpers | Non-blocking alerts, safe hotkeys |
-| **Fun** | Snake, Frogger, Pac-Man, pranks (opt-in) | Timed notifications, F9 emergency stop |
+| **Productivity** | Quick Notes, Text Expander, Macro Expander, Text Transformer | Notes with autosave and backups |
+| **Development** | MCP Log Analyzer, MCP Config Manager | Read logs, edit the Claude config |
+| **System** | Window Management, System Shortcuts, Media Controls | Keys for windows, power and sound |
+| **Fun** | Tetris, Pong, Frogger, Pac-Man, chess, word games | Small games |
 
 ## How Everything Connects
 
