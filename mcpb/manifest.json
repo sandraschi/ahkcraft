@@ -1,0 +1,69 @@
+{
+  "manifest_version": "0.2",
+  "name": "ahkcraft",
+  "display_name": "AhkCraft",
+  "version": "__VERSION__",
+  "description": "Your AutoHotkey v2 scripts for Claude: list, read, check, write, run and stop them. Needs AutoHotkey v2. Claude reaches only the library folder you choose.",
+  "author": {
+    "name": "Sandra Schipal",
+    "url": "https://github.com/sandraschi"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sandraschi/ahkcraft"
+  },
+  "license": "MIT OR Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "ahkcraft-mcp.exe",
+    "mcp_config": {
+      "command": "${__dirname}/ahkcraft-mcp.exe",
+      "args": [
+        "--automation-read-root",
+        "${user_config.library}",
+        "--automation-write-root",
+        "${user_config.library}",
+        "--mcp"
+      ],
+      "env": {
+        "AHKCRAFT_DEPOT": "${user_config.library}"
+      }
+    }
+  },
+  "user_config": {
+    "library": {
+      "type": "directory",
+      "title": "Script library",
+      "description": "The folder with your scripts. The default is where AhkCraft puts its own library.",
+      "default": "${HOME}/AhkCraft/library",
+      "required": true
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "win32"
+    ]
+  },
+  "tools": [
+    {
+      "name": "ahkcraft_status",
+      "description": "Library folder, number of scripts, whether the bridge answers, and where AutoHotkey is."
+    },
+    {
+      "name": "scriptlet_ops",
+      "description": "Scripts of the library: list, run, stop, list_running, get_source, get_metadata, save (replaces an existing script and keeps the previous text as .bak), promote. run executes real AutoHotkey code."
+    },
+    {
+      "name": "ahk_lint",
+      "description": "Check AutoHotkey v2 code without running it: one script by script_id, a text by source, or the whole library when neither is given."
+    },
+    {
+      "name": "ahk_bridge",
+      "description": "The local server that runs the scripts: status, start or stop. Scripts keep running when it stops."
+    },
+    {
+      "name": "ahk_dev_ops",
+      "description": "Help for writing AutoHotkey v2 scripts. generate: a new script from a description, written by the language model on this PC; it goes to scriptlets/ai_generated/ and is not run."
+    }
+  ]
+}

@@ -12,6 +12,6 @@
     McpArgs     = @('--automation-read-root', '.', '--automation-write-root', '.', '--mcp')
     McpSmoke    = @('--automation-read-root', '.', '--automation-write-root', '.', '--mcp')
     Installer   = $true
-    Mcpb        = $false
+    Mcpb        = $true
     Floor       = $true
 }
