@@ -1,0 +1,1450 @@
+{
+  "plugins": {
+    "clipboard_manager": {
+      "name": "Clipboard Manager",
+      "version": "1.0.0",
+      "description": "Enhanced clipboard operations with history and management",
+      "category": "utilities",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "#v",
+        "^!v",
+        "^!+c"
+      ],
+      "enabled": true,
+      "priority": 10,
+      "tags": [
+        "clipboard",
+        "productivity",
+        "utilities"
+      ]
+    },
+    "system_monitor": {
+      "name": "System Monitor",
+      "version": "1.0.0",
+      "description": "Real-time system resource monitoring with GUI",
+      "category": "system",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!s"
+      ],
+      "enabled": true,
+      "priority": 20,
+      "tags": [
+        "system",
+        "monitoring",
+        "performance"
+      ]
+    },
+    "window_management": {
+      "name": "Window Management",
+      "version": "1.0.0",
+      "description": "Advanced window management and positioning tools",
+      "category": "utilities",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!w",
+        "^!c",
+        "^!t"
+      ],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "windows",
+        "management",
+        "productivity"
+      ]
+    },
+    "quick_notes": {
+      "name": "Quick Notes",
+      "version": "2.2.0",
+      "description": "Rapid note-taking with sidebar multi-note library, autosave, and hotkey access",
+      "category": "productivity",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!n"
+      ],
+      "enabled": true,
+      "priority": 25,
+      "tags": [
+        "notes",
+        "productivity",
+        "writing"
+      ]
+    },
+    "media_controls": {
+      "name": "Media Controls",
+      "version": "1.0.0",
+      "description": "Global media control hotkeys for music and video",
+      "category": "media",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!space",
+        "^!left",
+        "^!right",
+        "^!up",
+        "^!down"
+      ],
+      "enabled": true,
+      "priority": 30,
+      "tags": [
+        "media",
+        "music",
+        "video",
+        "controls"
+      ]
+    },
+    "volume_control": {
+      "name": "Volume Control",
+      "version": "1.0.0",
+      "description": "Advanced volume control with visual feedback",
+      "category": "media",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!+up",
+        "^!+down",
+        "^!+m"
+      ],
+      "enabled": true,
+      "priority": 35,
+      "tags": [
+        "volume",
+        "audio",
+        "media"
+      ]
+    },
+    "text_expander": {
+      "name": "Text Expander",
+      "version": "1.0.0",
+      "description": "Text expansion and snippet management system",
+      "category": "productivity",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!e"
+      ],
+      "enabled": true,
+      "priority": 40,
+      "tags": [
+        "text",
+        "expansion",
+        "snippets",
+        "productivity"
+      ]
+    },
+    "ide_shortcuts": {
+      "name": "IDE Shortcuts",
+      "version": "1.0.0",
+      "description": "Enhanced IDE shortcuts and development tools",
+      "category": "development",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!i",
+        "^!d",
+        "^!f"
+      ],
+      "enabled": true,
+      "priority": 5,
+      "tags": [
+        "ide",
+        "development",
+        "shortcuts",
+        "coding"
+      ]
+    },
+    "ollama_chatbot": {
+      "name": "Ollama Chatbot",
+      "version": "1.0.0",
+      "description": "AI chatbot integration with Ollama local models",
+      "category": "ai",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!o",
+        "^!a"
+      ],
+      "enabled": true,
+      "priority": 50,
+      "tags": [
+        "ai",
+        "chatbot",
+        "ollama",
+        "llm"
+      ]
+    },
+    "sudoku": {
+      "name": "Sudoku Game",
+      "version": "1.0.0",
+      "description": "Complete Sudoku game with solver and hints",
+      "category": "games",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^#s"
+      ],
+      "enabled": true,
+      "priority": 70,
+      "tags": [
+        "game",
+        "sudoku",
+        "puzzle",
+        "entertainment"
+      ]
+    },
+    "eliza": {
+      "name": "ELIZA Chatbot",
+      "version": "2.0.0",
+      "description": "ELIZA therapist chatbot - classic patterns plus optional Ollama-powered ELIZA++ mode",
+      "category": "ai",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!e"
+      ],
+      "enabled": true,
+      "priority": 80,
+      "tags": [
+        "ai",
+        "chatbot",
+        "eliza",
+        "classic"
+      ]
+    },
+    "pranks": {
+      "name": "Harmless Pranks",
+      "version": "1.0.0",
+      "description": "Collection of harmless prank scripts",
+      "category": "fun",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!p"
+      ],
+      "enabled": false,
+      "priority": 90,
+      "tags": [
+        "pranks",
+        "fun",
+        "harmless",
+        "entertainment"
+      ]
+    },
+    "annoying_sounds": {
+      "name": "Annoying Sounds",
+      "version": "1.0.0",
+      "description": "Collection of annoying sound effects",
+      "category": "fun",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!a"
+      ],
+      "enabled": false,
+      "priority": 95,
+      "tags": [
+        "sounds",
+        "fun",
+        "annoying",
+        "effects"
+      ]
+    },
+    "fun_animations": {
+      "name": "Fun Animations",
+      "version": "1.0.0",
+      "description": "Screen animations and visual effects",
+      "category": "fun",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!f"
+      ],
+      "enabled": false,
+      "priority": 100,
+      "tags": [
+        "animations",
+        "fun",
+        "visual",
+        "effects"
+      ]
+    },
+    "fun_games": {
+      "name": "Fun Games",
+      "version": "1.0.0",
+      "description": "Collection of simple games and entertainment",
+      "category": "games",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^#n snake",
+        "^#j jiggler",
+        "^#e fake error",
+        "^#f flip screen"
+      ],
+      "enabled": true,
+      "priority": 75,
+      "tags": [
+        "games",
+        "fun",
+        "entertainment",
+        "simple"
+      ]
+    },
+    "smart_clipboard_manager": {
+      "name": "Smart Clipboard Manager",
+      "version": "2.0.0",
+      "description": "Advanced clipboard management with history, formatting, and smart paste",
+      "category": "utilities",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "#v",
+        "^!c",
+        "^!v"
+      ],
+      "enabled": true,
+      "priority": 5,
+      "tags": [
+        "clipboard",
+        "advanced",
+        "formatting",
+        "history"
+      ]
+    },
+    "text_transformer_pro": {
+      "name": "Text Transformer Pro",
+      "version": "1.0.0",
+      "description": "Advanced text manipulation with case conversion, formatting, and encoding",
+      "category": "utilities",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!t",
+        "^!u",
+        "^!l",
+        "^!s"
+      ],
+      "enabled": true,
+      "priority": 8,
+      "tags": [
+        "text",
+        "transformation",
+        "encoding",
+        "formatting"
+      ]
+    },
+    "window_manager_pro": {
+      "name": "Window Manager Pro",
+      "version": "1.0.0",
+      "description": "Advanced window management with snapping, tiling, and organization",
+      "category": "utilities",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "#Left",
+        "#Right",
+        "#Up",
+        "#Down",
+        "#Space",
+        "#Tab"
+      ],
+      "enabled": true,
+      "priority": 12,
+      "tags": [
+        "windows",
+        "management",
+        "snapping",
+        "tiling"
+      ]
+    },
+    "code_formatter_pro": {
+      "name": "Code Formatter Pro",
+      "version": "1.0.0",
+      "description": "Multi-language code formatting with syntax highlighting and beautification",
+      "category": "development",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!f",
+        "^!b",
+        "^!c"
+      ],
+      "enabled": true,
+      "priority": 3,
+      "tags": [
+        "code",
+        "formatting",
+        "syntax",
+        "beautification"
+      ]
+    },
+    "git_assistant_pro": {
+      "name": "Git Assistant Pro",
+      "version": "1.0.0",
+      "description": "Advanced Git workflow automation with commit templates and branch management",
+      "category": "development",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!g",
+        "^!commit",
+        "^!branch"
+      ],
+      "enabled": true,
+      "priority": 2,
+      "tags": [
+        "git",
+        "workflow",
+        "automation",
+        "commits"
+      ]
+    },
+    "music_controller_pro": {
+      "name": "Music Controller Pro",
+      "version": "1.0.0",
+      "description": "Advanced music control with playlist management and visualizer",
+      "category": "media",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "#Space",
+        "#Left",
+        "#Right",
+        "#Up",
+        "#Down",
+        "#M"
+      ],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "music",
+        "playlist",
+        "visualizer",
+        "control"
+      ]
+    },
+    "lookcraft_quicksearch": {
+      "name": "LookCraft Quick Search",
+      "version": "1.0.0",
+      "description": "Instant mail search over the lookcraft Rust CLI: hotkey prompt, results list, full-body reader, mark-read",
+      "category": "productivity",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!j"
+      ],
+      "enabled": true,
+      "priority": 25,
+      "tags": [
+        "lookcraft",
+        "mail",
+        "search",
+        "fleet-cli",
+        "productivity"
+      ]
+    },
+    "mini_games_collection": {
+      "name": "Mini Games Collection",
+      "version": "1.0.0",
+      "description": "Reaction timer and number-guess mini-games",
+      "category": "games",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^#g show",
+        "^#q hide"
+      ],
+      "enabled": true,
+      "priority": 65,
+      "tags": [
+        "games",
+        "snake",
+        "tetris",
+        "memory",
+        "collection"
+      ]
+    },
+    "smart_assistant_pro": {
+      "name": "Smart Assistant Pro",
+      "version": "1.0.0",
+      "description": "AI-powered assistant with voice commands, automation, and smart workflows",
+      "category": "ai",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!a",
+        "#v",
+        "^!s"
+      ],
+      "enabled": true,
+      "priority": 45,
+      "tags": [
+        "ai",
+        "assistant",
+        "voice",
+        "automation",
+        "workflows"
+      ]
+    },
+    "workflow_automator_pro": {
+      "name": "Workflow Automator Pro",
+      "version": "1.0.0",
+      "description": "Advanced workflow automation with triggers, conditions, and actions",
+      "category": "ai",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!w",
+        "^!r",
+        "^!t"
+      ],
+      "enabled": true,
+      "priority": 40,
+      "tags": [
+        "workflow",
+        "automation",
+        "triggers",
+        "conditions",
+        "actions"
+      ]
+    },
+    "help_system_pro": {
+      "name": "Help System Pro",
+      "version": "1.0.0",
+      "description": "Comprehensive help system explaining AutoHotkey, the bridge, UI, and all features",
+      "category": "utilities",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "F1",
+        "^!h",
+        "^!?"
+      ],
+      "enabled": true,
+      "priority": 1,
+      "tags": [
+        "help",
+        "documentation",
+        "guide",
+        "tutorial",
+        "beginner"
+      ]
+    },
+    "security_guide_pro": {
+      "name": "Security Guide Pro",
+      "version": "1.0.0",
+      "description": "Comprehensive security guide for AutoHotkey scriptlets - warnings, limitations, and best practices",
+      "category": "utilities",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!s",
+        "F2"
+      ],
+      "enabled": true,
+      "priority": 2,
+      "tags": [
+        "security",
+        "warning",
+        "safety",
+        "ai",
+        "limitations",
+        "critical"
+      ]
+    },
+    "classic_pong": {
+      "name": "Classic Pong Game",
+      "version": "1.0.0",
+      "description": "Classic Pong arcade game with AI opponent and sound effects",
+      "category": "games",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!p",
+        "F5"
+      ],
+      "enabled": true,
+      "priority": 85,
+      "tags": [
+        "game",
+        "pong",
+        "arcade",
+        "classic",
+        "ai",
+        "retro"
+      ]
+    },
+    "classic_frogger": {
+      "name": "Classic Frogger Game",
+      "version": "2.0.0",
+      "description": "Classic Frogger arcade game with GDI+ rendering: animated road, directional cars with headlights, goal slots, arrow-key frog",
+      "category": "games",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "Up",
+        "Down",
+        "Left",
+        "Right"
+      ],
+      "enabled": true,
+      "priority": 86,
+      "tags": [
+        "game",
+        "frogger",
+        "arcade",
+        "classic",
+        "retro",
+        "frog"
+      ]
+    },
+    "chess_stockfish": {
+      "name": "Chess Game",
+      "version": "1.2.1",
+      "description": "You play White against Stockfish 17. Strength list under the board, 0 Beginner Elo 1320 through 20 Full. Default 10 Club Elo 2255 with the strength cap on. Full turns the cap off and thinks for one second. Help (F1) has three parts: the engine, the strength list, and the genealogy. Titles are Gabriola, the notes are Segoe Script.",
+      "category": "games",
+      "author": "Sandra",
+      "dependencies": [
+        "stockfish.exe"
+      ],
+      "hotkeys": [
+        "^#c show",
+        "n new game",
+        "F1 help"
+      ],
+      "enabled": true,
+      "priority": 87,
+      "tags": [
+        "game",
+        "chess",
+        "stockfish",
+        "ai",
+        "strategy",
+        "classic"
+      ]
+    },
+    "claude_desktop_restart": {
+      "name": "Claude Desktop Restart Helper",
+      "version": "1.0.0",
+      "description": "Intelligent Claude Desktop restart with graceful shutdown and fallback",
+      "category": "development",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!r",
+        "^!x",
+        "F8"
+      ],
+      "enabled": true,
+      "priority": 1,
+      "tags": [
+        "claude",
+        "restart",
+        "mcp",
+        "development",
+        "automation"
+      ]
+    },
+    "mcp_server_scaffolding": {
+      "name": "MCP Server Scaffolding Tool",
+      "version": "1.0.0",
+      "description": "Generate complete MCP server projects with FastMCP 2.12+ patterns",
+      "category": "development",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!m",
+        "F9"
+      ],
+      "enabled": true,
+      "priority": 2,
+      "tags": [
+        "mcp",
+        "scaffolding",
+        "generator",
+        "fastmcp",
+        "development"
+      ]
+    },
+    "mcp_log_analyzer": {
+      "name": "MCP Log Analyzer",
+      "version": "1.0.0",
+      "description": "Analyze Claude Desktop MCP logs for startup issues and errors",
+      "category": "development",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!l",
+        "F10"
+      ],
+      "enabled": true,
+      "priority": 3,
+      "tags": [
+        "mcp",
+        "logs",
+        "analysis",
+        "debugging",
+        "troubleshooting"
+      ]
+    },
+    "mcp_troubleshooter": {
+      "name": "MCP Troubleshooter",
+      "version": "1.0.0",
+      "description": "Smart MCP troubleshooting with automated fixes and diagnostics",
+      "category": "development",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!t",
+        "F11"
+      ],
+      "enabled": true,
+      "priority": 4,
+      "tags": [
+        "mcp",
+        "troubleshooting",
+        "diagnostics",
+        "fixes",
+        "automation"
+      ]
+    },
+    "mcp_config_manager": {
+      "name": "MCP Config Manager",
+      "version": "1.0.0",
+      "description": "Manage Claude Desktop MCP configuration with validation and backup",
+      "category": "development",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!c",
+        "F12"
+      ],
+      "enabled": true,
+      "priority": 5,
+      "tags": [
+        "mcp",
+        "config",
+        "management",
+        "validation",
+        "backup"
+      ]
+    },
+    "mcp_development_cycle": {
+      "name": "MCP Development Cycle",
+      "version": "1.0.0",
+      "description": "Orchestrate complete MCP development workflow from idea to deployment",
+      "category": "development",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!d",
+        "Ctrl+F12"
+      ],
+      "enabled": true,
+      "priority": 6,
+      "tags": [
+        "mcp",
+        "development",
+        "workflow",
+        "orchestration",
+        "deployment"
+      ]
+    },
+    "autohotkey_debug_helper": {
+      "name": "AutoHotkey Debug Helper",
+      "version": "1.0.0",
+      "description": "Comprehensive debugging tools for AutoHotkey v2 scripts with debug flags and analysis",
+      "category": "development",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!d",
+        "F3",
+        "^!v",
+        "^!l",
+        "^!k"
+      ],
+      "enabled": true,
+      "priority": 7,
+      "tags": [
+        "debug",
+        "debugging",
+        "analysis",
+        "variables",
+        "lines",
+        "hotkeys"
+      ]
+    },
+    "game_starter_popup": {
+      "name": "Game Starter Popup",
+      "version": "1.1.0",
+      "description": "Compact game launcher popup on Ctrl+Win+P - two-column grid, random pick, absolute-path launching",
+      "category": "games",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^#p popup"
+      ],
+      "enabled": true,
+      "priority": 8,
+      "tags": [
+        "games",
+        "launcher",
+        "popup",
+        "starter",
+        "arcade"
+      ]
+    },
+    "tetris_classic": {
+      "name": "Tetris Classic",
+      "version": "1.1.0",
+      "description": "Classic Tetris with GDI+ beveled blocks and next-piece preview",
+      "category": "games",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^#t show",
+        "Arrow keys",
+        "Space",
+        "P",
+        "R"
+      ],
+      "enabled": true,
+      "priority": 9,
+      "tags": [
+        "tetris",
+        "puzzle",
+        "classic",
+        "blocks",
+        "arcade"
+      ]
+    },
+    "pacman_classic": {
+      "name": "Pacman Classic",
+      "version": "2.0.0",
+      "description": "Classic Pacman with GDI+ maze, 2 ghost chasers, lives and levels",
+      "category": "games",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^#m show",
+        "Arrow keys",
+        "Space",
+        "P",
+        "R"
+      ],
+      "enabled": true,
+      "priority": 10,
+      "tags": [
+        "pacman",
+        "arcade",
+        "classic",
+        "ghosts",
+        "dots"
+      ]
+    },
+    "ai_code_assistant": {
+      "name": "AI-Powered Code Assistant",
+      "version": "1.0.0",
+      "description": "Advanced AI-powered coding assistant with real-time suggestions",
+      "category": "development",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!a",
+        "Ctrl+Alt+I"
+      ],
+      "enabled": true,
+      "priority": 12,
+      "tags": [
+        "ai",
+        "code",
+        "assistant",
+        "development",
+        "suggestions"
+      ]
+    },
+    "system_monitor_pro": {
+      "name": "Real-time System Monitor Pro",
+      "version": "1.0.0",
+      "description": "Advanced real-time system monitoring with alerts and analytics",
+      "category": "system",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!m",
+        "F10"
+      ],
+      "enabled": true,
+      "priority": 13,
+      "tags": [
+        "system",
+        "monitor",
+        "real-time",
+        "alerts",
+        "analytics"
+      ]
+    },
+    "office365_automation": {
+      "name": "Office 365 Automation Suite",
+      "version": "1.0.0",
+      "description": "Comprehensive automation for Outlook, Teams, OneNote, and Office applications",
+      "category": "productivity",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!o",
+        "^!n",
+        "^!t",
+        "^!w",
+        "^!e"
+      ],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "office365",
+        "automation",
+        "productivity",
+        "outlook",
+        "teams",
+        "onenote"
+      ]
+    },
+    "windows_cleanup_robot": {
+      "name": "Windows Cleanup Robot",
+      "version": "1.0.0",
+      "description": "Analyzes Windows for common issues and offers safe, explained cleanup options for non-technical users",
+      "category": "system",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "cleanup",
+        "disk-space",
+        "maintenance",
+        "system"
+      ]
+    },
+    "github_repo_manager": {
+      "name": "GitHub Repository Manager",
+      "version": "1.0.0",
+      "description": "Manage and display GitHub repositories with URLs, stats, and quick access",
+      "category": "development",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!g",
+        "Ctrl+Alt+R"
+      ],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "github",
+        "repository",
+        "development",
+        "git"
+      ]
+    },
+    "macro_editor_pro": {
+      "name": "Macro Editor Pro",
+      "version": "1.0.0",
+      "description": "Edit and optimize recorded macros -- adjust timing, remove redundant actions, validate sequences",
+      "category": "automation",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!e"
+      ],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "macro",
+        "editor",
+        "automation",
+        "recording"
+      ]
+    },
+    "macro_recorder_pro": {
+      "name": "Macro Recorder Pro",
+      "version": "1.0.0",
+      "description": "Record and replay mouse/keyboard actions with v2 syntax, playback speed control and looping",
+      "category": "automation",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!r",
+        "^!p",
+        "^!s",
+        "^!t"
+      ],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "macro",
+        "recorder",
+        "automation",
+        "playback"
+      ]
+    },
+    "macro_expander": {
+      "name": "Macro Expander",
+      "version": "1.0.0",
+      "description": "Type //name arg1 arg2 to expand into a full prompt template loaded from sop/macros.md, with positional substitution and auto-reload",
+      "category": "productivity",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "// trigger string",
+        "^!r reload"
+      ],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "macros",
+        "text-expansion",
+        "sop",
+        "prompts"
+      ]
+    },
+    "prompt_snippets_bank": {
+      "name": "Prompt Snippets Bank",
+      "version": "1.0.0",
+      "description": "Bank of text snippets for IDE and AI prompting -- scaffold, upgrade, PR, commit and review templates",
+      "category": "productivity",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!p"
+      ],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "prompts",
+        "snippets",
+        "ide",
+        "mcp"
+      ]
+    },
+    "quick_launch": {
+      "name": "Quick Launch",
+      "version": "1.0.0",
+      "description": "Fast application and folder launcher with customizable hotkeys",
+      "category": "utilities",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "configurable"
+      ],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "launcher",
+        "shortcuts",
+        "applications"
+      ]
+    },
+    "ipad_scroll_widget": {
+      "name": "iPad Scroll Widget",
+      "version": "1.7.14",
+      "description": "Slim vertical touch widget for iPad-as-second-screen + RustDesk. Follows the focused OpenCode, Cursor, or Antigravity window. On those editors the arrows, Top, and End scroll with a real mouse wheel; a terminal still uses key mode. Wide labeled quick-launch rail with a built-in config window. Dev brings an open DevCraft window forward, or starts it and maximizes the new one. Export chat starts the API when it is down, then opens the Markdown in Notepad++. Copy/Paste/Cfg touch buttons, narrow rail sized from the window DPI",
+      "category": "widgets",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!s toggle",
+        "^!w pick target",
+        "^!m snap to target",
+        "^!k wheel/key mode",
+        "^!a autohide on/off",
+        "^!q quick rail",
+        "^!e export chat MD",
+        "^!o rail config"
+      ],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "scroll",
+        "ipad",
+        "widget",
+        "rustdesk",
+        "opencode",
+        "cursor",
+        "antigravity",
+        "touch",
+        "a11y"
+      ]
+    },
+    "opencode_typo_watcher": {
+      "name": "OpenCode Typo Watcher",
+      "version": "1.0.1",
+      "description": "Keystroke-level autocorrect scoped to opencode-desktop.exe (OpenCode 2.6) and older OpenCode.exe: classic transpositions plus Sandra's personal typo list",
+      "category": "utilities",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!t stats"
+      ],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "opencode",
+        "spellcheck",
+        "typo"
+      ]
+    },
+    "dev_context_music": {
+      "name": "Dev Context Music",
+      "version": "1.0.0",
+      "description": "Context-aware sound effects for dev workflows -- build status, Git ops, test results via Windows system sounds",
+      "category": "development",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "development",
+        "sounds",
+        "audio",
+        "feedback"
+      ]
+    },
+    "autohotkey_warning": {
+      "name": "AutoHotkey Warning System",
+      "version": "1.0.0",
+      "description": "Shows security awareness warnings about AutoHotkey's capabilities, especially for AI-generated scripts",
+      "category": "utilities",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!w",
+        "F3"
+      ],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "security",
+        "warning",
+        "safety"
+      ]
+    },
+    "system_shortcuts": {
+      "name": "System Shortcuts",
+      "version": "1.0.0",
+      "description": "Essential system management shortcuts: shutdown, restart, hibernate, lock, task manager",
+      "category": "system",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!+s",
+        "^!+r",
+        "^!+l",
+        "^!h",
+        "^!e",
+        "#l",
+        "^+h"
+      ],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "system",
+        "shortcuts",
+        "power-management"
+      ]
+    },
+    "window_snapping": {
+      "name": "Window Snapping",
+      "version": "1.0.0",
+      "description": "Window snapping to screen edges/corners with Win+Arrow keys, restore, maximize, center",
+      "category": "utilities",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "#Left",
+        "#Right",
+        "#Up",
+        "#Down"
+      ],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "window-snapping",
+        "productivity",
+        "workspace"
+      ]
+    },
+    "video_filename_scrubber": {
+      "name": "Video Filename Scrubber",
+      "version": "1.0.0",
+      "description": "Cleans and organizes video filenames -- removes brackets, replaces dots, formats episodes/movies",
+      "category": "utilities",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!v"
+      ],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "video",
+        "filenames",
+        "media",
+        "organization"
+      ]
+    },
+    "ahk_launcher": {
+      "name": "AHK Launcher",
+      "version": "1.0.0",
+      "description": "Searchable launcher for all registered scriptlets in the depot",
+      "category": "utilities",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!a toggle"
+      ],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "launcher",
+        "dashboard",
+        "depot"
+      ]
+    },
+    "word_games": {
+      "name": "Word Games",
+      "version": "1.1.0",
+      "description": "Wordle, Anagrams, and Hangman -- button-based input, no hotkey conflicts",
+      "category": "games",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^#w toggle"
+      ],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "games",
+        "wordle",
+        "anagrams",
+        "hangman"
+      ]
+    },
+    "qbert_game": {
+      "name": "Q*bert",
+      "version": "1.0.0",
+      "description": "Pyramid-hopping arcade game -- color every cube, avoid falling off the edge",
+      "category": "games",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^#b toggle",
+        "arrow keys"
+      ],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "games",
+        "arcade",
+        "qbert"
+      ]
+    },
+    "PuzzleGame": {
+      "name": "Puzzle Game",
+      "version": "1.0.0",
+      "description": "Classic 4x4 sliding-tile (15-puzzle) game with move counter, shuffle and reset",
+      "category": "games",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^#u toggle",
+        "s shuffle",
+        "r reset"
+      ],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "games",
+        "puzzle",
+        "sliding-tile"
+      ]
+    },
+    "corporate_pranks": {
+      "name": "Corporate Prank Generator",
+      "version": "1.0.0",
+      "description": "Office-humor pranks distinct from the general/classic prank sets, with a panic-button stop-all",
+      "category": "fun",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!c toggle",
+        "F9 stop all"
+      ],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "fun",
+        "pranks",
+        "office"
+      ]
+    },
+    "action_automation_builder_v2": {
+      "name": "Action Automation Builder",
+      "version": "1.0.0",
+      "description": "Visual drag-and-drop workflow builder for complex automation tasks",
+      "category": "automation",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!b"
+      ],
+      "enabled": true,
+      "priority": 15,
+      "tags": [
+        "automation",
+        "workflow",
+        "builder",
+        "visual"
+      ]
+    },
+    "classic_pranks": {
+      "name": "Classic Pranks Collection",
+      "version": "1.0.0",
+      "description": "Collection of classic computer pranks and harmless jokes",
+      "category": "fun",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!p",
+        "F9"
+      ],
+      "enabled": true,
+      "priority": 11,
+      "tags": [
+        "pranks",
+        "jokes",
+        "classic",
+        "harmless",
+        "fun"
+      ]
+    },
+    "ScriptletLauncher": {
+      "name": "Scriptlet Launcher",
+      "version": "1.0.0",
+      "description": "Main tray-resident launcher GUI for browsing, searching and launching scriptlets by category, runs automatically on startup",
+      "category": "utilities",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "runs automatically on startup"
+      ],
+      "enabled": true,
+      "priority": 1,
+      "tags": [
+        "launcher",
+        "scriptlets",
+        "management",
+        "gui",
+        "tray"
+      ]
+    },
+    "blender_helper_popup": {
+      "name": "Blender Helper Popup",
+      "version": "1.0.0",
+      "description": "Small always-on-top HUD with a Blender shortcut cheat sheet and one-click render-output folder access",
+      "category": "development",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!y toggle"
+      ],
+      "enabled": true,
+      "priority": 20,
+      "tags": [
+        "blender",
+        "cheat-sheet",
+        "hud",
+        "3d",
+        "ai-generated"
+      ]
+    }
+  },
+  "categories": {
+    "utilities": {
+      "name": "Utilities",
+      "description": "System utilities and productivity tools",
+      "icon": "\ud83d\udd27",
+      "priority": 1
+    },
+    "system": {
+      "name": "System",
+      "description": "System monitoring and management tools",
+      "icon": "\ud83d\udcbb",
+      "priority": 2
+    },
+    "productivity": {
+      "name": "Productivity",
+      "description": "Tools to enhance productivity and workflow",
+      "icon": "\u26a1",
+      "priority": 3
+    },
+    "media": {
+      "name": "Media",
+      "description": "Media control and audio/video tools",
+      "icon": "\ud83c\udfb5",
+      "priority": 4
+    },
+    "development": {
+      "name": "Development",
+      "description": "Development tools and IDE enhancements",
+      "icon": "\ud83d\udcbb",
+      "priority": 5
+    },
+    "ai": {
+      "name": "AI",
+      "description": "Artificial intelligence and chatbot tools",
+      "icon": "\ud83e\udd16",
+      "priority": 6
+    },
+    "widgets": {
+      "name": "Widgets",
+      "description": "Information widgets and displays",
+      "icon": "\ud83d\udcca",
+      "priority": 7
+    },
+    "games": {
+      "name": "Games",
+      "description": "Games and entertainment applications",
+      "icon": "\ud83c\udfae",
+      "priority": 8
+    },
+    "fun": {
+      "name": "Fun",
+      "description": "Fun scripts and entertainment tools",
+      "icon": "\ud83c\udf89",
+      "priority": 9
+    },
+    "automation": {
+      "name": "Automation",
+      "description": "Macro recording, editing and workflow-building tools",
+      "icon": "\ud83e\udd16",
+      "priority": 10
+    }
+  },
+  "settings": {
+    "auto_discovery": true,
+    "auto_load_enabled": true,
+    "load_on_startup": true,
+    "hotkey_conflict_check": true,
+    "dependency_auto_resolve": true,
+    "plugin_timeout": 5000,
+    "max_concurrent_plugins": 10
+  }
+}
