@@ -2,7 +2,7 @@
 
 > **Disclaimer:** AhkCraft is not for piracy, for breaking copy protection or for collecting metadata from grey sources, and it gives no advice on torrents or piracy sites.
 
-Status: 2026-12-31, version 0.1.0, no public release.
+Status: 2026-12-31, version 0.2.0.
 
 ## Part 1: for people
 

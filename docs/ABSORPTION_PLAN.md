@@ -142,6 +142,7 @@ Each phase ends in a state that works, with a session-log entry. At most 10 file
 
 - `Mcpb = $true`, README feature matrix, `docs/gaps.md`, `LICENSE-APACHE` with the full text (open beta finding).
 - Installer stops a running bridge before replacing the exe, then starts it again.
+- Result 2026-12-31: bundle, INSTALL.md and full licence text are done. The bridge runs from its own copy, so the installer need not stop it; the program replaces a bridge of an older version at the next Run.
 - Verify: the acceptance list in Windows Sandbox with only AutoHotkey v2 installed. Publishing needs Sandra's go.
 
 ### Phase 6: retire the old repos

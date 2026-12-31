@@ -26,6 +26,14 @@ Do not check scripts with `AutoHotkey64.exe /validate` alone: it opens error win
 2. A row in `docs/commands.md`, `docs/TOOLS.md` and `i18n/en.tsv`.
 3. New window texts go through `tr` or `trf`, with a German row in `i18n/de.tsv`.
 
+## Release
+
+1. Set the version in `Cargo.toml`, write `CHANGELOG.md` and `CHANGELOG_LATEST.md`, commit.
+2. `scripts\release.ps1` runs the checks and puts all files into `dist\`. It publishes only with `-Publish`.
+3. Try the files on a clean Windows (Windows Sandbox) and write the result into `BUILD_LOG.md`.
+
+`.cargo/config.toml` builds the C runtime into the programs. Without it they do not start on a fresh Windows. Check: the released programs must not contain the text `VCRUNTIME140.dll`.
+
 ## Dependencies
 
 - The craft-libs crates come from storytold/craft-libs at one `rev`.
