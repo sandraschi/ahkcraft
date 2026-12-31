@@ -1,7 +1,7 @@
 # AhkCraft script library
 
 The AutoHotkey v2 scripts that AhkCraft lists, lints and runs. Imported on 2026-12-31 from
-`autohotkey-tools` at `ef92d9e`; the history before that is in that repo.
+`autohotkey-tools` at `ef92d9e`, with em dashes replaced by hyphens; the history before that is in that repo.
 
 | Folder | Holds |
 |---|---|

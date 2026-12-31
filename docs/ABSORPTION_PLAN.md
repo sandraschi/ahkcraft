@@ -1,6 +1,6 @@
 # AhkCraft absorbs autohotkey-mcp: plan
 
-Status: APPROVED by Sandra in chat, 2026-12-31. Phase 0 is recorded, nothing of the new program is built yet.
+Status: APPROVED by Sandra in chat, 2026-12-31. Phases 0 and 1 are done, phase 2 is next.
 Written: 2026-12-31, claude.
 Directive (Sandra, chat, 2026-12-31): "ahkcraft has to swallow all of autohotkey-mcp, including the bridge and the script collection so it becomes standalone."
 
@@ -97,6 +97,16 @@ Each phase ends in a state that works, with a session-log entry. At most 10 file
 - Replace the fixed `D:\Dev\repos` paths in `ipad_scroll_widget.ahk` and `lookcraft_quicksearch.ahk` with a setting, or a clear message when the target is missing.
 - Ignore logs and personal files under `library/`.
 - Verify: the catalog equals the 69-row fixture. Tests cover first unpack, update with a changed file, update with a deleted file.
+- Result 2026-12-31: 87 files imported from `ef92d9e` in 9 commits; the only change is em dashes to hyphens, because the fleet text guard refuses them. Ids, paths and header descriptions equal the fixture. Names and categories come from `metadata.json`, so they differ from the old bridge's guesses.
+- Lookup order until phase 2: `AHKCRAFT_DEPOT`, sibling `autohotkey-tools`, `library/` of a checkout, unpacked copy in `%USERPROFILE%\AhkCraft\library`. The old repo stays ahead of our own library because the old bridge starts scripts from there. **Phase 2 must move it out of the list.** Until then an edit in `library/` has no effect on a machine that has `autohotkey-tools`.
+- The saved setting for the folder waits for the Settings page in phase 4.
+- Left in the old repo: 13 chess SVG files (no script uses them, origin not recorded), 13 unused files of `lib/`, `scriptlets/docs/`, other script READMEs, `ollama_chat.ini`, `test_result.txt`. `quick_notes.ini`, `scroll_widget.ini` and `stockfish.exe` are personal or local: copy them on Goliath at the phase 2 switch.
+- `metadata.json` and `macros.md` are single files. Someone who edited theirs keeps it and does not get new entries.
+- `/validate` of AutoHotkey gave the same result for all 69 scripts as in the old repo. On Sandra's request all scripts were then searched for names and rules v2 does not have, and 25 were fixed: missing functions and variables (`DriveGetSpace`, `SoundGet`, `Clipboard`, `A_MyPictures`, `DirGetParent`), array methods (`Sort`, `Join`, `IndexOf`, `Slice`, `Reverse`), changed `SubStr` counting, variables hiding a class (`gui := Gui()`), callbacks that all used the last loop value, functions not declaring shared variables.
+- Not proven by use: the fixed scripts load without errors, and the replacement calls were tried in a small test, but the windows were not clicked through. `macro_expander`, `prompt_snippets_bank` and `text_expander` hang or crash `/validate`, reason unknown, so they were only searched as text. Unused leftovers: `SelectModel` in `eliza`, `A_WorkingSet` and `A_CPUUsage` in `autohotkey_debug_helper`.
+- Check scripts only with warnings sent to stdout (`#Warn All, StdOut` in a copy). Plain `/validate` opens a message box per warning.
+- `JSON.ahk` is by thqby (MIT). Its removed licence notice is back.
+- Checked by a separate agent, which compared all 87 files and found seven defects in the new code, all fixed: one locked file no longer blocks the library, a halted update no longer freezes files, only files in git are built in, the MCP server never unpacks (run `ahkcraft-mcp library` once on a new PC).
 
 ### Phase 2: bridge in Rust
 
@@ -110,6 +120,7 @@ Each phase ends in a state that works, with a session-log entry. At most 10 file
 ### Phase 3: agent tools, no Python
 
 - Help, prompts, personas, refine, generate, macros, MCP prompts and resources.
+- Fix the read and write roots (`AutomationRoots` in `ops.rs`), found by the phase 1 review: a resolved root starts with `\\?\`, script paths do not, so `get_source`, `get_metadata`, `promote` and `generate` are refused on Windows even inside the root. Compare resolved paths, and refuse `..` in a script id first: today only this bug stops it.
 - Delete `python_bridge.rs` and both `scripts/ahk-*-bridge.py`.
 - Verify: fixtures match, and no `python` or `uv` call remains in `crates/` or `scripts/`.
 
