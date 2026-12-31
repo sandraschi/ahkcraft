@@ -1,0 +1,157 @@
+# AhkCraft absorbs autohotkey-mcp: plan
+
+Status: DRAFT, waiting for Sandra's approval. Nothing here is built yet.
+Written: 2026-12-31, claude.
+Directive (Sandra, chat, 2026-12-31): "ahkcraft has to swallow all of autohotkey-mcp, including the bridge and the script collection so it becomes standalone."
+
+## Goal
+
+One repo and one program. On a PC with only AutoHotkey v2 and AhkCraft installed, every script lists, runs, stops, lints, generates and promotes, from the window, the command line and MCP. No Python, no sibling repos, no second server.
+
+Done means: with `autohotkey-mcp`, `autohotkey-tools` and `autohotkey-linter` renamed out of the way, the whole acceptance list at the end passes.
+
+## What the survey found
+
+1. **The bridge and the scripts are not in autohotkey-mcp.** They live in `autohotkey-tools`. This plan therefore absorbs two repos. The third, `autohotkey-linter`, was already ported to Rust on 2026-12-06.
+2. **This reverses the 2026-12-06 PRD**, which says "do not copy the script library", "do not bind 10764" and "the depot stays in autohotkey-tools". The no-Python rule stays.
+3. **The bridge is open to any web page.** It answers plain GET requests on `/run/<name>` and `/stop/<name>` with no check on who is asking, and sends `Access-Control-Allow-Origin: *` (confirmed on the live bridge). A page open in the browser could start or stop a scriptlet. Not tried as an attack; browsers may block part of it.
+4. **Stop matches too much.** The bridge uses the name as a pattern against every AutoHotkey command line. Stopping `quick_notes` would also stop a script called `my_quick_notes`.
+5. **The bridge is AutoHotkey that writes a PowerShell web server into `%TEMP%` and starts it.** At start it also kills whatever holds port 10764.
+6. **The red HUD's stop button does nothing.** It sets a flag that no code outside `cua_hud.py` reads.
+7. **AhkCraft still calls Python** for `generate` and `help`, and has no `list_prompts`, `refine_prompt` or `macro_ops`. Its `stop` ignores `pid`. `promote` treats a failed lint run as a pass.
+8. AhkCraft has 11 tests. The T1 release floor is 20.
+
+## Approaches
+
+| | How | Trade-off |
+|---|---|---|
+| **A. Rebuild the bridge in Rust, move the scripts in (recommended)** | AhkCraft serves 10764 itself with the same addresses. Scripts live in `library/` and are built into the exe | Most work. Fixes findings 3 to 5. Really standalone |
+| B. Copy the bridge file as it is | `ScriptletCOMBridge.ahk` moves into `library/` | Quick, but keeps findings 3 to 5 and a PowerShell server |
+| C. No bridge, run scripts directly | The window and MCP each start AutoHotkey | Simplest, but the dashboard and the iPad scroll strip's dashboard button lose port 10764 |
+
+## Design
+
+### Bridge
+
+- A module in `ahkcraft-core`, started as `ahkcraft-mcp bridge serve` or `ahkcraft-app --bridge-serve`. Either program can start it from its own exe, without a console window.
+- A separate process, so it and running scripts survive closing the window, as today.
+- Same addresses: `/`, `/status`, `/scriptlets`, `/run/<name>`, `/stop/<name>`, `/dashboard`, `/exit`, `/restart`. Same JSON fields. New: `/api/status` with program name, version, PID and library path, so a client can tell the new bridge from the old one.
+- Built on `craft-http-server` from `craft-libs` (bounded requests, loopback host checks), pinned to an exact revision.
+- Refuses requests from other web sites (`Origin` and `Sec-Fetch-Site`). No wildcard CORS.
+- Runs only ids found in the library. Stop matches the full script path, or one PID.
+- If something else holds 10764 it reports who, and never kills it.
+- Process list and stop through a safe crate (`sysinfo`), because the repo forbids unsafe code.
+- The old tray menu and Ctrl+Alt+E become buttons in the window plus `bridge stop`.
+
+### Script library
+
+- Source of truth: `ahkcraft/library/`, same inner layout as the depot (`scriptlets/`, `sop/`, `docs/`, `resources/`), because scripts reach for `..\sop` and `..\docs`.
+- Built into the exe, about 100 text and SVG files. The first run unpacks it to `%USERPROFILE%\AhkCraft\library`. Not `%LOCALAPPDATA%`: a server started by the Claude desktop app can get a private copy of that folder, so the window and the agent would see different scripts.
+- Updates replace only files the user has not changed (hash list). Changed files are kept and reported. Deleted files stay deleted.
+- Lookup order: `AHKCRAFT_DEPOT`, saved setting, `library/` in a repo checkout, the user folder. On Goliath that means the repo checkout, so promoted scripts and macro edits land in git.
+
+| Item | Decision |
+|---|---|
+| 69 current scripts, `metadata.json`, macros, help and safety topics, chess pieces, dashboard | Move in |
+| 3 lib files the scripts include (`ScriptletErrorHandler`, `GdipHelper`, `JSON`) | Move in |
+| 13 other lib files, included by no script, mostly by thqby | Move in once the licence is confirmed, with `ATTRIBUTION.md` rows |
+| `quick_notes.ini`, `scroll_widget.ini` (personal, not in git) | Copy on Goliath only, never commit |
+| `stockfish.exe` (77 MB, not in git) | Copy on Goliath only. Elsewhere the chess script says where to get it |
+| `v1/`, `_archive/`, `junk/`, one-off fix scripts, old launchers and reports | Stay in the archived repo. The bridge skips `v1/` and `_archive/` today |
+
+### Everything in autohotkey-mcp
+
+| Today | In AhkCraft |
+|---|---|
+| `scriptlet_ops` (7 operations) | Exists. Add stop by `pid`, PIDs in `list_running`, honest lint failure in `promote` |
+| `ahk_dev_ops` generate, refine_prompt, list_prompts | Rust. Models through `craft-ai-core`, as the fleet LLM standard requires |
+| `ahk_dev_ops` help, show_help (6 levels) | Rust, text files built in. `show_help` points at the window and `/dashboard` |
+| `macro_ops` (list, get, upsert, delete) | Rust. Same file format, since `macro_expander.ahk` reads it |
+| 5 MCP prompts, 3 `ahk://prompts` resources, authoring skill | Rust, through `craft-mcp-server` |
+| 6 Prefab cards | Dropped: FastMCP only. The same data comes back as structured results |
+| Generation by MCP sampling | Dropped: `generate` uses the configured model. No model gives a clear error and writes no file |
+| Web app on 10746 and 10747 | Window pages: Scripts, Running, Generate and Chat (personas, presets, streaming), Macros, Help, Settings, Log |
+| `POST /tool` and REST API | Dropped. CLI and MCP cover it |
+| Red "at work" HUD | Small always-on-top window, with a stop button that stops the scripts the agent started |
+| Tauri shell, NSIS config, Python mcpb | Replaced by the craft installer and a Rust `.mcpb` |
+
+AutoHotkey itself is not bundled. The welcome screen checks for it and links to the installer.
+
+## Work phases
+
+Each phase ends in a state that works, with a session-log entry. At most 10 files per commit. Phase exits are checked by a different agent.
+
+### Phase 0: safety net
+
+- Claim `ahkcraft`, `autohotkey-tools`, `autohotkey-mcp`.
+- `dashboard.html` in `autohotkey-tools` has 263 uncommitted new lines from 18 December. Review and commit them there first, or the import loses them.
+- Record today's answers as test fixtures: `/scriptlets` (69 rows), all help levels, prompt catalog, personas, macros, generate validation cases.
+- Verify: fixtures committed, both old repos clean and pushed.
+
+### Phase 1: script library moves in
+
+- Import about 100 files in about 11 commits, each naming the source commit.
+- Library lookup, unpacking and update rules in a new `library.rs`.
+- Replace the fixed `D:\Dev\repos` paths in `ipad_scroll_widget.ahk` and `lookcraft_quicksearch.ahk` with a setting, or a clear message when the target is missing.
+- Ignore logs and personal files under `library/`.
+- Verify: the catalog equals the 69-row fixture. Tests cover first unpack, update with a changed file, update with a deleted file.
+
+### Phase 2: bridge in Rust
+
+- Server, process list, run, stop, dashboard page. Developed on a test port, not 10764.
+- Tests first for: foreign origin refused, path tricks refused, `quick_notes` does not stop `my_quick_notes`, port taken, bridge survives its parent.
+- Move the dashboard over and correct its text about the old repos.
+- Verify: answers match the fixtures. Then switch 10764 on Goliath, with Sandra's OK because it stops the running bridge. Dashboard and iPad strip checked by hand.
+- Way back: stop the new bridge, start `ScriptletCOMBridge.ahk`.
+
+### Phase 3: agent tools, no Python
+
+- Help, prompts, personas, refine, generate, macros, MCP prompts and resources.
+- Delete `python_bridge.rs` and both `scripts/ahk-*-bridge.py`.
+- Verify: fixtures match, and no `python` or `uv` call remains in `crates/` or `scripts/`.
+
+### Phase 4: window
+
+- The pages in the table above, saving edits back to the library, hotkey list with collisions, category filter, HUD, welcome screen (3-3-1).
+- Verify: every page tried in the running app, light and dark, English and German.
+
+### Phase 5: standalone proof and release 0.2.0
+
+- `Mcpb = $true`, README feature matrix, `docs/gaps.md`, `LICENSE-APACHE` with the full text (open beta finding).
+- Installer stops a running bridge before replacing the exe, then starts it again.
+- Verify: the acceptance list in Windows Sandbox with only AutoHotkey v2 installed. Publishing needs Sandra's go.
+
+### Phase 6: retire the old repos
+
+- Update `MASTER_MCP_CONFIG.json`, port registries (free 10746, 10747, 16046; 10764 now AhkCraft), fleet registry, start files, `calibre-mcp` `fleet.py:28`, `depot-mcp` `ImportPage.tsx:9`.
+- READMEs of the old repos point to AhkCraft.
+- After a week of real use, and only with Sandra's go: archive `autohotkey-mcp`, `autohotkey-tools`, `autohotkey-linter` on GitHub. Archive, not delete. Local folders stay until she says otherwise.
+
+Order: 1, 2, 3, 4, 5, 6, one agent at a time, because phases 1 to 3 touch the same core files.
+
+## Acceptance list
+
+With the three old repos out of reach:
+
+1. A fresh install lists 69 scripts.
+2. Run, list running, stop, and stop one of two copies by PID.
+3. Close the window: the script and the bridge keep running, and the dashboard still loads.
+4. A request from another web site is refused.
+5. Generate with a local model, lint, promote, and the script appears in the list.
+6. Add a macro through MCP, and `//name` expands in Notepad.
+7. An edited script survives an update.
+8. The window and an MCP server started by Claude Desktop show the same library.
+9. `just ci` and `craft-floor` pass, with at least 20 tests.
+
+## Risks
+
+| Risk | Answer |
+|---|---|
+| Two bridges fight over 10764 | `/api/status` identifies the new one; it never kills the old one |
+| Two copies of the scripts drift apart | `autohotkey-tools` takes no script edits after phase 1 |
+| Prank and personal scripts in a public installer | They are already public in `autohotkey-tools`, so nothing new is exposed |
+| Antivirus flags an unsigned exe that starts scripts | Tested in Sandbox in phase 5, recorded in `docs/gaps.md` |
+
+## Not in this plan
+
+Rewriting scriptlets in Rust, replacing the AutoHotkey engine, starting the bridge at sign-in, full lint comparison with the old Python linter, fixing individual scripts. One to file separately: `ipad_scroll_widget.ahk` has written an 81 MB log.
