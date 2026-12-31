@@ -32,9 +32,10 @@ Complex `handler` rules are skipped, as in the old linter.
 
 ### T3R-b - Developer tools (absorption phase 3)
 
-- [ ] `help` in Rust
-- [ ] `generate` in Rust with a local model, writing only under `scriptlets/ai_generated/`
-- [ ] Remove `python_bridge.rs`, `scripts/ahk-generate-bridge.py`, `scripts/ahk-help-bridge.py`
+- [x] `help` in Rust (2026-12-31)
+- [x] `generate` in Rust with a local model, writing only under `scriptlets/ai_generated/` (2026-12-31)
+- [x] Remove `python_bridge.rs`, `scripts/ahk-generate-bridge.py`, `scripts/ahk-help-bridge.py` (2026-12-31)
+- [ ] Prompt collection, personas, refine, macros, MCP prompts and resources
 
 ### T3R-c - Cutover (absorption phase 6)
 

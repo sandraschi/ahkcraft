@@ -47,9 +47,9 @@ DevCraft is the cockpit for repositories. WinCraft manages Windows. CoderCraft i
 | Linter | In Rust, same rule names as the old linter; nothing is run | done |
 | Editor | Save keeps the previous text; unsaved text is not lost by picking another script | done |
 | Agents | No start without read and write folder; nothing outside them is read or written | done for `scriptlet_ops`, `ahk_lint` |
-| Generate | Writes only under `scriptlets/ai_generated/`; in Rust | open, still Python |
+| Generate | Writes only under `scriptlets/ai_generated/`; in Rust; the description goes to a model on this PC only | done |
 | Promote | Enters a script in `metadata.json` only if the check passes, or with `force` | done |
-| Help topics | In Rust | open, still Python |
+| Help topics | In Rust | done |
 | Window | Shared shell: menus, Help Center, palette, chat, zoom, skins, English and German, welcome screen | done |
 | Hotkeys | Overview with collisions | open |
 | Release | Installer, plain programs, `.mcpb`; tried on a clean Windows with only AutoHotkey v2 | open |
@@ -68,7 +68,7 @@ The window has no port. MCP uses standard input and output.
 
 - Porting the scripts to Rust.
 - An interpreter that replaces `AutoHotkey64.exe`. The crate `ahk` is a reference for rules, not a replacement.
-- Python, FastMCP, or calls to `autohotkey-mcp` or `autohotkey-linter` once T3R-b is done.
+- Python, FastMCP, or calls to `autohotkey-mcp` or `autohotkey-linter`.
 
 ### Acceptance
 

@@ -36,8 +36,9 @@ The same work can be done in the window, on the command line and by agents.
 - **Status**: library found, number of scripts, bridge up. CLI: `ahkcraft-mcp status`.
 - **Library**: which folder is in use, and which scripts an update left alone because you changed
   or deleted them. CLI: `ahkcraft-mcp library`.
-- **New script from a description** and developer help. CLI: `dev-ops OP [prompt]`. Both still need
-  the old Python program, see Planned Extensions.
+- **New script from a description**, written by a language model on this PC (Ollama or LM Studio).
+  It goes to `scriptlets/ai_generated/` and is not run. CLI: `dev-ops generate "what it should do" [name]`.
+- **Help for writing AutoHotkey v2**. CLI: `dev-ops help [level] [topic]`.
 - **Chat** with a model you set up. It can use the tools and asks before it changes or runs
   something.
 
@@ -102,17 +103,14 @@ The agent gets `ahkcraft_status`, `scriptlet_ops`, `ahk_lint`, `ahk_bridge` and 
   files under that folder; point it at the library only, never at your home folder. The server
   never unpacks the script library: on a new PC run `ahkcraft-mcp library` once first.
 - **A chat model on the internet sees what you send it**, including the open script.
-- **Some developer operations still call Python** (`dev-ops` generate and help) until plan step
-  T3R-b is done. Do not add new Python dependencies.
+- **Read a script from a model before you run it.** It can do anything on this PC. A model whose
+  name in Ollama ends in `:cloud` runs on the internet and sees your description.
 
 ## Planned Extensions
 
 From `docs/TIERED_PLAN.md`, as of 2026-12-31:
 
-- `ahk_dev_ops` help in Rust, without the Python help bridge (T3R-b).
-- `ahk_dev_ops` generate in Rust, talking to a local model and writing only under
-  `scriptlets/ai_generated/` (T3R-b).
-- Remove the Python bridge scripts from this repo (T3R-b).
+- Prompt collection, personas and text macros of the old agent server (absorption phase 3).
 - Retire the old `autohotkey-mcp` and `autohotkey-linter` as agent entry points and point agent
   programs at `ahkcraft-mcp` (T3R-c).
 - Overview of all hotkeys with collisions (T5).

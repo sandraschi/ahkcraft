@@ -37,7 +37,10 @@ No arguments. Version, library folder, number of scripts, bridge state and addre
 
 ### ahk_dev_ops
 
-`operation`: `generate` (needs `prompt`, optional `filename`; writes only under `scriptlets/ai_generated/`), `help` or `show_help` (optional `level`, `topic`). **Partial:** these still call the Python program `autohotkey-mcp` and fail without it, until plan step T3R-b.
+| Operation | Arguments | Result |
+|---|---|---|
+| `generate` | `prompt`; optional `filename` | A language model on this PC writes a script. It goes to `scriptlets/ai_generated/` and is not run. If a script of that name exists, the draft gets a number, so read its name in `script_id`. Needs the write folder. The model is set in [CONFIGURATION.md](CONFIGURATION.md). |
+| `help`, `show_help` | optional `level`, `topic` | Texts about AutoHotkey v2. Levels: `quick`, `reference`, `language`, `usage`, `tools`, `mcp_server`. `topic` picks the sections with that word in the heading. |
 
 ## Command line
 
@@ -51,4 +54,5 @@ No arguments. Version, library folder, number of scripts, bridge state and addre
 | `ahkcraft-mcp bridge start`, `stop`, `serve` | The bridge |
 | `ahkcraft-mcp commands` | The agent tools as JSON |
 | `ahkcraft-mcp scriptlet-ops OP [ID]` | One operation of `scriptlet_ops`; `save` reads the new text from standard input. A failure exits with 1. |
-| `ahkcraft-mcp dev-ops OP [prompt]` | One operation of `ahk_dev_ops` |
+| `ahkcraft-mcp dev-ops generate PROMPT [NAME]` | New script from a description |
+| `ahkcraft-mcp dev-ops help [LEVEL] [TOPIC]` | Help for writing scripts |

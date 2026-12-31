@@ -12,7 +12,18 @@ Everything works without settings.
 | `AHK_FLEET_ROOT` | the folders above the script | Where the iPad strip looks for neighbouring repositories |
 | `LOOKCRAFT_CLI` | the folders above the script | Path of `lookcraft-cli.exe` for the LookCraft search script |
 
-Until plan step T3R-b is done, `generate` and `help` of `ahk_dev_ops` also read `AUTOHOTKEY_MCP_ROOT`, the folder of the old Python program.
+## Language model for new scripts
+
+New scripts from a description need Ollama, LM Studio or another program with an OpenAI-compatible address on this PC. The window's chat has its own model, set in the window.
+
+| Variable | Default | Effect |
+|---|---|---|
+| `AHKCRAFT_LLM_BASE_URL` | `http://127.0.0.1:11434/v1` (Ollama) | Address of the model. Only this PC is accepted. LM Studio: `http://127.0.0.1:1234/v1`. |
+| `AHKCRAFT_LLM_MODEL` | `gemma4:12b` | Name of the model |
+| `AHKCRAFT_LLM_TIMEOUT` | `120` | Seconds to wait for an answer |
+| `AHKCRAFT_LLM_API_KEY` | none | Only if your local program asks for a key |
+
+The older names `AUTOHOTKEY_LLM_...` work too. Ollama models whose name ends in `:cloud` run on the internet and see your description.
 
 ## Window
 

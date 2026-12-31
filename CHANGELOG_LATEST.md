@@ -9,6 +9,7 @@ Not published yet.
 - Edit and save scripts. The previous text stays beside the script as `.ahk.bak`. Closing asks about unsaved changes, and a file that another program changed is not replaced without a word.
 - Search and category filter; the page of a script shows description, hotkeys and whether it runs.
 - Agent tools `ahkcraft_status`, `ahk_lint` and `ahk_bridge`, and `save` in `scriptlet_ops`. `ahkcraft-mcp commands` lists all tools.
+- New scripts from a description and help for AutoHotkey v2 work without Python. The description goes only to a language model program on this PC.
 - The script library is part of the program. An update keeps your changes.
 - The bridge is part of the program: `ahkcraft-mcp bridge start`, `stop`, `serve`.
 - Documents: requirements, plan, tools, architecture, configuration, development, languages, known gaps.

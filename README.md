@@ -17,10 +17,10 @@ Version 0.1.0, first scaffold 2026-12-06, Storytold beta. As of 2026-12-31 there
 | Dashboard in the browser | Implemented | bridge |
 | Welcome screen, Help Center, command palette, skins, zoom, English and German | Implemented | window |
 | Chat that can use the tools | Partial: needs a model you set up; changes ask first | window |
-| New script from a description | Partial: still calls the old Python program | window, CLI, MCP |
-| Developer help topics | Partial: still calls the old Python program | CLI, MCP |
+| New script from a description | Implemented; needs a language model on this PC (Ollama or LM Studio) | window, CLI, MCP |
+| Help for writing AutoHotkey v2 | Implemented | CLI, MCP |
 | Hotkey overview with collisions | Planned | window |
-| Agent tools without Python | Planned | CLI, MCP |
+| Prompt collection and text macros of the old agent server | Planned | CLI, MCP |
 | Public release with installer | Planned | |
 
 ## Screenshot
@@ -120,7 +120,7 @@ Rust is needed; the version is in `rust-toolchain.toml`.
 cargo build --release
 ```
 
-**No Python** belongs in this repository's programs; the linter and the agent tools are written in Rust. One debt is left: `dev-ops` `generate` and `help` still call Python until plan step T3R-b. Do not add new Python dependencies. The older `autohotkey-mcp` and `autohotkey-linter` are references for porting only. Checks and details: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+**No Python** belongs in this repository's programs; the linter and the agent tools are written in Rust. Do not add Python dependencies. The older `autohotkey-mcp` and `autohotkey-linter` are references for porting only. Checks and details: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## License
 

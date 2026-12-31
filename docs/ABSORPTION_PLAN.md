@@ -1,6 +1,6 @@
 # AhkCraft absorbs autohotkey-mcp: plan
 
-Status: APPROVED by Sandra in chat, 2026-12-31. Phases 0 and 1 are done. Phase 2 is done and port 10764 on Goliath is switched. The folder limits of phase 3 and most of phase 4 are done too.
+Status: APPROVED by Sandra in chat, 2026-12-31. Phases 0 and 1 are done. Phase 2 is done and port 10764 on Goliath is switched. The folder limits, help and generate of phase 3 (no Python left) and most of phase 4 are done too.
 Written: 2026-12-31, claude.
 Directive (Sandra, chat, 2026-12-31): "ahkcraft has to swallow all of autohotkey-mcp, including the bridge and the script collection so it becomes standalone."
 
@@ -129,7 +129,7 @@ Each phase ends in a state that works, with a session-log entry. At most 10 file
 
 - Help, prompts, personas, refine, generate, macros, MCP prompts and resources.
 - Fix the read and write roots (`AutomationRoots` in `ops.rs`), found by the phase 1 review: a resolved root starts with `\\?\`, script paths do not, so `get_source`, `get_metadata`, `promote` and `generate` are refused on Windows even inside the root. Compare resolved paths, and refuse `..` in a script id first: today only this bug stops it. **Done 2026-12-31**, with a test; `ahk_lint`, `ahkcraft_status`, `ahk_bridge` and `save` came with it.
-- Delete `python_bridge.rs` and both `scripts/ahk-*-bridge.py`.
+- Delete `python_bridge.rs` and both `scripts/ahk-*-bridge.py`. **Done 2026-12-31**: `generate.rs` and `help.rs`, checked against the recorded answers and with `gemma4:12b`. Open: prompts, personas, refine, macros, MCP prompts and resources.
 - Verify: fixtures match, and no `python` or `uv` call remains in `crates/` or `scripts/`.
 
 ### Phase 4: window

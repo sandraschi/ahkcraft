@@ -2,7 +2,7 @@
 
 As of 2026-12-31.
 
-- `generate` and `help` of `ahk_dev_ops` still call the Python program `autohotkey-mcp`. Without it they fail and say so. In the window this is Insert > New Script from a Description. Plan step T3R-b.
+- New scripts from a description need a language model on this PC. The model of the window's chat is not used for it.
 - Prompts, personas, macros and resources of the old agent server are not here yet (absorption phase 3).
 - No overview of hotkeys and their collisions yet (absorption phase 4).
 - No public release and no `.mcpb` bundle (absorption phase 5). The installer does not stop a running bridge yet.
