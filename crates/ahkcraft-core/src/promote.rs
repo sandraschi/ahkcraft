@@ -1,6 +1,6 @@
 //! Promote `ai_generated/*.ahk` into the live depot and `metadata.json`.
 
-use crate::catalog::{save_plugin_entry, CatalogPlugin};
+use crate::catalog::{back_up, save_plugin_entry, CatalogPlugin};
 use crate::header::read_file_metadata;
 use crate::lint::{lint_path, LintReport};
 use crate::{catalog, AhkError};
@@ -17,14 +17,14 @@ fn ai_generated_path(depot: &Path, script_id: &str) -> PathBuf {
         .join(format!("{id}.ahk"))
 }
 
-fn needs_persistence_fix(code: &str) -> bool {
+pub(crate) fn needs_persistence_fix(code: &str) -> bool {
     code.contains("Hotkey(")
         && !code.contains("Persistent()")
         && !code.contains("SetTimer(")
         && !code.contains(".Show(")
 }
 
-fn apply_persistence_fix(code: &str) -> String {
+pub(crate) fn apply_persistence_fix(code: &str) -> String {
     let mut lines: Vec<String> = code.split_inclusive('\n').map(String::from).collect();
     if lines.is_empty() {
         return "Persistent()\n".to_string();
@@ -161,7 +161,7 @@ pub fn promote_scriptlet(
     };
 
     if dest_path.exists() {
-        std::fs::copy(&dest_path, dest_path.with_extension("ahk.bak"))
+        back_up(&dest_path)
             .map_err(|e| AhkError::Depot(format!("back up {}: {e}", dest_path.display())))?;
     }
     std::fs::write(&dest_path, &source)

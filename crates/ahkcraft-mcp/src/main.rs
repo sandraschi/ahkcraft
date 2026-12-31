@@ -78,6 +78,15 @@ fn main() -> ExitCode {
                 if let Some(prompt) = iter.next() {
                     payload["prompt"] = serde_json::json!(prompt);
                 }
+                if let Some(name) = iter.next() {
+                    payload["filename"] = serde_json::json!(name);
+                }
+            } else {
+                for name in ["level", "topic"] {
+                    if let Some(value) = iter.next() {
+                        payload[name] = serde_json::json!(value);
+                    }
+                }
             }
             print_outcome(ahk_dev_ops(op, &payload, None))
         }

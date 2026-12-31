@@ -5,14 +5,15 @@ mod bridge;
 pub mod bridge_server;
 mod catalog;
 mod detached;
+mod generate;
 mod header;
+mod help;
 pub mod library;
 mod lint;
 mod lint_engine;
 mod ops;
 mod processes;
 mod promote;
-mod python_bridge;
 mod tools;
 
 use std::fmt;

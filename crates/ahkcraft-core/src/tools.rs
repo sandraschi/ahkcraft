@@ -63,7 +63,7 @@ pub fn tools_schema() -> Value {
         },
         {
             "name": "ahk_dev_ops",
-            "description": "AHK authoring helpers (generate via localhost LLM, help). generate writes only under scriptlets/ai_generated/.",
+            "description": "Help for writing AutoHotkey v2 scripts. generate: a new script from a description, written by the language model on this PC; it goes to scriptlets/ai_generated/ and is not run. help: texts by level (quick, reference, language, usage, tools, mcp_server); topic picks sections by heading.",
             "inputSchema": {
                 "type": "object",
                 "properties": {

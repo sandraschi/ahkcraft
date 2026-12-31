@@ -199,6 +199,16 @@ pub fn scan_depot_scriptlets(depot: &Path) -> Result<Vec<String>, AhkError> {
 }
 
 /// Every script with its place. Of two with the same name the one nearer the top counts.
+/// Keep the text of a script beside it as `.ahk.bak`. The old copy is removed first: writing into
+/// it would follow a link out of the library.
+pub(crate) fn back_up(script: &Path) -> std::io::Result<()> {
+    let copy = script.with_extension("ahk.bak");
+    match std::fs::remove_file(&copy) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
+        _ => std::fs::copy(script, copy).map(|_| ()),
+    }
+}
+
 pub(crate) fn scan_paths(depot: &Path) -> Result<BTreeMap<String, PathBuf>, AhkError> {
     let root = depot.join("scriptlets");
     if !root.is_dir() {

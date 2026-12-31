@@ -1,9 +1,10 @@
 //! Portmanteau operations matching `autohotkey-mcp` tools.
 
-use crate::catalog::scan_paths;
+use crate::catalog::{back_up, scan_paths};
+use crate::generate::{ask_model, generate, target};
 use crate::header::read_file_metadata;
+use crate::help::help;
 use crate::promote::promote_scriptlet;
-use crate::python_bridge::{find_autohotkey_mcp_root, run_python_bridge};
 use crate::{
     bridge, dispatch, dispatch_run, dispatch_stop, resolve_depot, scriptlet_path, AhkError,
     Command, DispatchResult, ListSource,
@@ -264,7 +265,7 @@ fn scriptlet_save(args: &Value, roots: Option<&AutomationRoots>) -> Result<Value
         )));
     }
     let failed = |e: std::io::Error| AhkError::Depot(format!("save {}: {e}", path.display()));
-    std::fs::copy(&path, path.with_extension("ahk.bak")).map_err(failed)?;
+    back_up(&path).map_err(failed)?;
     std::fs::write(&path, source).map_err(failed)?;
     Ok(json!({"success": true, "script_id": id, "path": path}))
 }
@@ -328,9 +329,14 @@ fn parse_string_list(value: &Value) -> Option<Vec<String>> {
 
 pub fn ahk_dev_ops(operation: &str, args: &Value, roots: Option<&AutomationRoots>) -> Value {
     match operation {
-        "generate" => ahk_generate(args, roots),
-        "help" => ahk_help(args),
-        "show_help" => ahk_show_help(),
+        "generate" => ahk_generate(args, roots)
+            .unwrap_or_else(|e| json!({"success": false, "error": e.to_string()})),
+        "help" | "show_help" => {
+            let text = |name: &str| args[name].as_str().unwrap_or_default();
+            let level = Some(text("level")).filter(|level| !level.is_empty());
+            help(level.unwrap_or("quick"), text("topic"))
+                .unwrap_or_else(|e| json!({"success": false, "error": e.to_string()}))
+        }
         other => json!({
             "success": false,
             "error": format!("Unknown operation: {other:?}"),
@@ -338,72 +344,18 @@ pub fn ahk_dev_ops(operation: &str, args: &Value, roots: Option<&AutomationRoots
     }
 }
 
-fn ahk_generate(args: &Value, roots: Option<&AutomationRoots>) -> Value {
-    let Some(prompt) = args.get("prompt").and_then(Value::as_str) else {
-        return json!({"success": false, "error": "prompt is required for operation='generate'"});
-    };
-    if find_autohotkey_mcp_root().is_none() {
-        return json!({
-            "success": false,
-            "error": "autohotkey-mcp not found for generate (set AUTOHOTKEY_MCP_ROOT)",
-        });
+fn ahk_generate(args: &Value, roots: Option<&AutomationRoots>) -> Result<Value, AhkError> {
+    let prompt = args["prompt"].as_str().unwrap_or_default().trim();
+    if prompt.chars().count() < 3 {
+        let text = "prompt must describe what the script should do";
+        return Err(AhkError::Input(text.into()));
     }
-    if let Ok(depot_path) = resolve_depot() {
-        let ai_dir = depot_path.join("scriptlets").join("ai_generated");
-        if let Some(roots) = roots {
-            if !roots.allow_write(&ai_dir) {
-                return json!({
-                    "success": false,
-                    "error": format!("write denied outside automation root: {}", ai_dir.display()),
-                });
-            }
-        }
+    let path = target(&resolve_depot()?, prompt, args["filename"].as_str())?;
+    if roots.is_some_and(|roots| !roots.allow_write(&path)) {
+        let text = "write denied outside automation root";
+        return Err(AhkError::Input(format!("{text}: {}", path.display())));
     }
-    let mut bridge_args = vec!["--prompt", prompt];
-    let filename = args.get("filename").and_then(Value::as_str).unwrap_or("");
-    let filename_arg;
-    if !filename.is_empty() {
-        filename_arg = filename.to_string();
-        bridge_args.push("--filename");
-        bridge_args.push(&filename_arg);
-    }
-    match run_python_bridge("ahk-generate-bridge.py", &bridge_args) {
-        Ok(raw) => serde_json::from_str(&raw).unwrap_or_else(
-            |e| json!({"success": false, "error": format!("parse generate JSON: {e}"), "raw": raw}),
-        ),
-        Err(e) => json!({"success": false, "error": e.to_string()}),
-    }
-}
-
-fn ahk_help(args: &Value) -> Value {
-    let level = args.get("level").and_then(Value::as_str).unwrap_or("quick");
-    let topic = args.get("topic").and_then(Value::as_str).unwrap_or("");
-    let mut bridge_args = vec!["--level", level];
-    let topic_arg;
-    if !topic.is_empty() {
-        topic_arg = topic.to_string();
-        bridge_args.push("--topic");
-        bridge_args.push(&topic_arg);
-    }
-    match run_python_bridge("ahk-help-bridge.py", &bridge_args) {
-        Ok(raw) => serde_json::from_str(&raw).unwrap_or_else(
-            |e| json!({"success": false, "error": format!("parse help JSON: {e}")}),
-        ),
-        Err(e) => json!({"success": false, "error": e.to_string()}),
-    }
-}
-
-fn ahk_show_help() -> Value {
-    let port = std::env::var("PORT").unwrap_or_else(|_| "10746".into());
-    let mini = format!("http://127.0.0.1:{port}/help");
-    let full = "http://127.0.0.1:10747/";
-    json!({
-        "mini_help_url": mini,
-        "full_webapp_url": full,
-        "message": format!(
-            "Open {mini} for mini-help. Full webapp: {full} (autohotkey-mcp web_sota)."
-        ),
-    })
+    generate(prompt, &path, ask_model)
 }
 
 #[cfg(test)]
