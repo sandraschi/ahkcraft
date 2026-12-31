@@ -1,6 +1,6 @@
 # AhkCraft absorbs autohotkey-mcp: plan
 
-Status: APPROVED by Sandra in chat, 2026-12-31. Phases 0 and 1 are done. Phase 2 is built and tested on other ports; port 10764 on Goliath is not switched yet.
+Status: APPROVED by Sandra in chat, 2026-12-31. Phases 0 and 1 are done. Phase 2 is done and port 10764 on Goliath is switched. The folder limits of phase 3 and most of phase 4 are done too.
 Written: 2026-12-31, claude.
 Directive (Sandra, chat, 2026-12-31): "ahkcraft has to swallow all of autohotkey-mcp, including the bridge and the script collection so it becomes standalone."
 
@@ -123,18 +123,19 @@ Each phase ends in a state that works, with a session-log entry. At most 10 file
 - A client refuses a bridge with another library, the old bridge included.
 - `craft-http-server` brings 74 more packages into `Cargo.lock` through `craft-platform`; all pass `cargo deny`.
 - Checked by a separate agent: 15 findings, 13 fixed. A bridge that fails to start now says how to see the reason. The fixes were not reviewed again. Left: `autohotkey-mcp` raises an error where it used to return a text, because errors now have an error status (that repo is retired in phase 6); `HANDOVER.md` is old and stays as it is.
-- Still to do at the switch: copy `quick_notes.ini`, `scroll_widget.ini`, `stockfish.exe`; check dashboard and iPad strip by hand.
+- Switched on Goliath 2026-12-31: the three personal files are copied, the dashboard loads and the iPad strip was started through the bridge. Still open: tapping the strip on the iPad.
 
 ### Phase 3: agent tools, no Python
 
 - Help, prompts, personas, refine, generate, macros, MCP prompts and resources.
-- Fix the read and write roots (`AutomationRoots` in `ops.rs`), found by the phase 1 review: a resolved root starts with `\\?\`, script paths do not, so `get_source`, `get_metadata`, `promote` and `generate` are refused on Windows even inside the root. Compare resolved paths, and refuse `..` in a script id first: today only this bug stops it.
+- Fix the read and write roots (`AutomationRoots` in `ops.rs`), found by the phase 1 review: a resolved root starts with `\\?\`, script paths do not, so `get_source`, `get_metadata`, `promote` and `generate` are refused on Windows even inside the root. Compare resolved paths, and refuse `..` in a script id first: today only this bug stops it. **Done 2026-12-31**, with a test; `ahk_lint`, `ahkcraft_status`, `ahk_bridge` and `save` came with it.
 - Delete `python_bridge.rs` and both `scripts/ahk-*-bridge.py`.
 - Verify: fixtures match, and no `python` or `uv` call remains in `crates/` or `scripts/`.
 
 ### Phase 4: window
 
 - The pages in the table above, saving edits back to the library, hotkey list with collisions, category filter, HUD, welcome screen (3-3-1).
+- Result 2026-12-31, on the shared shell `craft-biz-ui`: Library with search and category filter, editor that saves, Checks, Setup, welcome screen. Open: hotkey list with collisions, HUD, the other pages of the table.
 - Verify: every page tried in the running app, light and dark, English and German.
 
 ### Phase 5: standalone proof and release 0.2.0
