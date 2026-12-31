@@ -9,7 +9,10 @@
     folder to the user PATH, and creates a Start Menu shortcut for the app.
     -RegisterClients also registers the installed MCP exe with the IDEs that are
     present (Cursor, Claude Desktop, Claude Code, Antigravity, Windsurf, OpenCode).
-    -Clients limits that list. -Mcpb packs the Claude Desktop extension bundle when
+    -Clients limits that list. -ReadRoot and -WriteRoot are the folders an agent may read
+    and write. An MCP server that follows Craft rule 18 does not start without them, so
+    registering such a craft (McpNeedsRoots in craft.config.psd1) needs both.
+    -Mcpb packs the Claude Desktop extension bundle when
     mcpb\manifest.json exists and installs it. A .mcpb is Claude Desktop only.
     -Uninstall removes the app, the Start Menu entries, the PATH entry, and the
     IDE config entries. -Check prints the plan and writes nothing.
@@ -18,6 +21,7 @@
     powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-craft.ps1
     powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-craft.ps1 -RegisterClients
     powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-craft.ps1 -RegisterClients -Clients cursor,claude-desktop
+    powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-craft.ps1 -RegisterClients -ReadRoot D:\work -WriteRoot D:\work\out
     powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-craft.ps1 -Mcpb
     powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-craft.ps1 -Check
     powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-craft.ps1 -Uninstall
@@ -28,6 +32,8 @@ param(
     [switch]$Uninstall,
     [switch]$RegisterClients,
     [string[]]$Clients,
+    [string]$ReadRoot,
+    [string]$WriteRoot,
     [switch]$Mcpb
 )
 
@@ -46,6 +52,32 @@ if (-not $mcpBin -or -not $mcpPkg) {
 $mcpArgs = @()
 if ($cfg.McpArgs) {
     foreach ($arg in @($cfg.McpArgs)) { $mcpArgs += [string]$arg }
+}
+
+# Roots in McpArgs are relative to the repo (for start.ps1 -Mcp). An IDE starts the server in
+# some other folder, so registering drops them and takes absolute ones from the caller.
+$needsRoots = [bool]$cfg.McpNeedsRoots
+$plainArgs = @()
+for ($i = 0; $i -lt $mcpArgs.Count; $i++) {
+    if ($mcpArgs[$i] -match '^--automation-(read|write)-root(=|$)') {
+        $needsRoots = $true
+        if ($mcpArgs[$i] -notmatch '=') { $i++ }
+        continue
+    }
+    $plainArgs += $mcpArgs[$i]
+}
+if (($RegisterClients -or $Clients) -and -not $Uninstall) {
+    if ($needsRoots -or $ReadRoot -or $WriteRoot) {
+        foreach ($folder in @($ReadRoot, $WriteRoot)) {
+            if (-not $folder -or -not (Test-Path -LiteralPath $folder -PathType Container)) {
+                Write-Host "[$($cfg.Name)] registering needs -ReadRoot and -WriteRoot, two folders that exist" -ForegroundColor Red
+                exit 1
+            }
+        }
+        $mcpArgs = $plainArgs
+        $mcpArgs += '--automation-read-root', (Resolve-Path -LiteralPath $ReadRoot).ProviderPath
+        $mcpArgs += '--automation-write-root', (Resolve-Path -LiteralPath $WriteRoot).ProviderPath
+    }
 }
 
 $pairs = @()
