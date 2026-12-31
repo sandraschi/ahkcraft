@@ -203,13 +203,15 @@ class GitHubRepoManager {
     }
     
     static GetLanguages() {
-        languages := []
+        languages := Map()
         for repo in this.repositories {
-            if (!languages.Has(repo.language)) {
-                languages.Push(repo.language)
-            }
+            languages[repo.language] := true
         }
-        return languages.Join(", ")
+        list := ""
+        for language in languages {
+            list .= (list = "" ? "" : ", ") . language
+        }
+        return list
     }
     
     static SetupHotkeys() {

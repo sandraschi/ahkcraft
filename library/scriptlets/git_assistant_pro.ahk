@@ -280,7 +280,7 @@ class GitAssistant {
     }
     
     static CopyOutput(*) {
-        Clipboard := this.outputArea.Text
+        A_Clipboard := this.outputArea.Text
         ToolTip("Output copied to clipboard!")
         SetTimer(() => ToolTip(), -2000)
     }

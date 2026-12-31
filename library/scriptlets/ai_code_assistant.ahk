@@ -360,9 +360,9 @@ class AICodeAssistant {
         code .= "; Description: " . description . "`n`n"
         
         if (InStr(description, "gui") || InStr(description, "window")) {
-            code .= "gui := Gui()`n"
-            code .= "gui.Add(`"Text`", `"Hello World`")`n"
-            code .= "gui.Show()`n"
+            code .= "myGui := Gui()`n"
+            code .= "myGui.Add(`"Text`", `"Hello World`")`n"
+            code .= "myGui.Show()`n"
         } else if (InStr(description, "file") || InStr(description, "read")) {
             code .= "filePath := FileSelect(`"1`")`n"
             code .= "if (filePath) {`n"

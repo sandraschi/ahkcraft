@@ -16,6 +16,7 @@ PlayElevatorMusic(*) {
 }
 
 ToggleElevatorMusic(*) {
+    global musicPlaying
     if (!musicPlaying) {
         ; Start playing elevator music (using system sounds as fallback)
         SoundPlay("*16")  ; Play the default beep sound
@@ -70,6 +71,7 @@ RandomSound(*) {
 }
 
 ToggleRandomSounds(*) {
+    global soundsOn
     soundsOn := !soundsOn
     
     if (soundsOn) {
@@ -96,6 +98,7 @@ AnnoyingBeep(*) {
 }
 
 ToggleAnnoyingBeeps(*) {
+    global beepOn
     beepOn := !beepOn
     
     if (beepOn) {
@@ -146,6 +149,7 @@ scanText := ""
 lastFile := ""
 
 UpdateVirusScan(*) {
+    global scanProgress, lastFile, scanText
     if (scanProgress >= 100) {
         SetTimer(UpdateVirusScan, 0)
         scanLog.Text := scanText . "`nScan complete! 1 threat found.`n`nThreat: Win32.Prank.AHK`nLocation: C:\Windows\System32\prank.dll`nStatus: Quarantined"
@@ -185,6 +189,7 @@ scanProgressBar := ""
 scanLog := ""
 
 ShowFakeVirusScan(*) {
+    global virusScanGui, scanProgressBar, scanLog, scanText, scanProgress
     virusScanGui := Gui("+AlwaysOnTop -Caption +ToolWindow", "Windows Defender")
     virusScanGui.BackColor := "000000"
     virusScanGui.SetFont("s12 cLime", "Consolas")
@@ -217,6 +222,7 @@ KeySound(*) {
 }
 
 ToggleKeyboardSounds(*) {
+    global kbSoundsOn
     kbSoundsOn := !kbSoundsOn
     
     if (kbSoundsOn) {

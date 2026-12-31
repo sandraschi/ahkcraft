@@ -1,6 +1,7 @@
 ﻿#Requires AutoHotkey v2.0
 #SingleInstance Force
 #Warn
+#Include %A_ScriptDir%\lib\JSON.ahk
 
 ; =============================================================================
 ; CONFIGURATION
@@ -58,17 +59,17 @@ SetTimer () => TrayTip(), 3000
 ClipChanged(Type) {
     if (Type = 1) {  ; Text was put on clipboard
         ; Skip if the clipboard is empty or contains the same text as the last item
-        if (ClipboardAll = "" || (ClipboardHistory.Length > 0 && Clipboard = ClipboardHistory[1].text)) {
+        if (A_Clipboard = "" || (ClipboardHistory.Length > 0 && A_Clipboard = ClipboardHistory[1].text)) {
             return
         }
         
         ; Create a new history item
         timestamp := FormatTime(A_Now, "yyyy-MM-dd HH:mm:ss")
         item := {
-            text: Clipboard,
+            text: A_Clipboard,
             timestamp: timestamp,
             source: WinGetProcessName("A"),
-            preview: GetPreviewText(Clipboard)
+            preview: GetPreviewText(A_Clipboard)
         }
         
         ; Add to history
@@ -85,7 +86,8 @@ ClipChanged(Type) {
 }
 
 ; Show clipboard history menu
-ShowClipboardMenu() {
+ShowClipboardMenu(*) {
+    global savedWindow
     if (ClipboardHistory.Length = 0) {
         TrayTip "Clipboard Manager", "Clipboard history is empty", "Iconi"
         SetTimer () => TrayTip(), 2000
@@ -239,6 +241,7 @@ PastePreviousItem(*) {
 
 ; Clear clipboard history
 ClearClipboardHistory(*) {
+    global ClipboardHistory
     if (MsgBox("Are you sure you want to clear the clipboard history?", "Clipboard Manager", "YesNo Icon!") = "Yes") {
         ClipboardHistory := []
         SaveClipboardHistory()
@@ -254,13 +257,14 @@ ClearClipboardHistory(*) {
 
 ; Load clipboard history from file
 LoadClipboardHistory() {
+    global ClipboardHistory
     historyFile := A_ScriptDir "\clipboard_history.json"
     
     if (FileExist(historyFile)) {
         try {
             fileContents := FileRead(historyFile)
             if (fileContents != "") {
-                ClipboardHistory := JSON.parse(fileContents)
+                ClipboardHistory := JSON.parse(fileContents, , false)
                 
                 ; Ensure we don't exceed the maximum history size
                 while (ClipboardHistory.Length > MAX_HISTORY) {
@@ -280,7 +284,7 @@ SaveClipboardHistory() {
     historyFile := A_ScriptDir "\clipboard_history.json"
     
     try {
-        fileContents := JSON.stringify(ClipboardHistory, , 2)
+        fileContents := JSON.stringify(ClipboardHistory)
         FileOpen(historyFile, "w").Write(fileContents)
     } catch as e {
         ; If there's an error saving the file, just continue

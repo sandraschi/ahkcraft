@@ -165,9 +165,11 @@ class CorporatePranks {
     }
 
     static RemoveDialog(dialog) {
-        index := CorporatePranks.activeDialogs.IndexOf(dialog)
-        if (index) {
-            CorporatePranks.activeDialogs.RemoveAt(index)
+        for index, other in CorporatePranks.activeDialogs {
+            if (other = dialog) {
+                CorporatePranks.activeDialogs.RemoveAt(index)
+                break
+            }
         }
     }
 

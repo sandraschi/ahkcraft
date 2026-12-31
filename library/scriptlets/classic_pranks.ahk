@@ -113,9 +113,11 @@ class ClassicPranks {
             bug.gui.Show("x" . bug.x . " y" . bug.y . " w50 h50")
         } catch {
             ; Bug was destroyed, remove from list
-            index := this.bugs.IndexOf(bug)
-            if (index > 0) {
-                this.bugs.RemoveAt(index)
+            for index, other in this.bugs {
+                if (other = bug) {
+                    this.bugs.RemoveAt(index)
+                    break
+                }
             }
         }
     }

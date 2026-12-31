@@ -558,7 +558,7 @@ class CodeFormatter {
     }
 
     static CopyOutput(*) {
-        Clipboard := this.outputArea.Text
+        A_Clipboard := this.outputArea.Text
         this.statusBar.Text := "Output copied to clipboard"
     }
     

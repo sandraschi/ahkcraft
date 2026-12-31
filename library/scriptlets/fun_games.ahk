@@ -36,6 +36,7 @@ snakeBW := 600
 snakeBH := 400
 
 StartSnakeGame(*) {
+    global snakeGui, snake, snakeLength, direction, gameCanvas, snakeScoreCtrl
     snakeGui := Gui("+AlwaysOnTop -Caption +ToolWindow", "Snake Game")
     snakeGui.BackColor := "000000"
     snakeGui.SetFont("s12 cLime", "Consolas")
@@ -90,6 +91,7 @@ CheckWindowFocus(*) {
 snakeControlsEnabled := false
 
 EnableSnakeControls() {
+    global snakeControlsEnabled
     ; Enable hotkeys only if not already enabled
     if (!snakeControlsEnabled) {
         Hotkey("Up", ChangeSnakeDirection, "On")
@@ -101,6 +103,7 @@ EnableSnakeControls() {
 }
 
 DisableSnakeControls() {
+    global snakeControlsEnabled
     ; Disable hotkeys when window loses focus
     if (snakeControlsEnabled) {
         Hotkey("Up", "Off")
@@ -128,6 +131,7 @@ SnakeGameOver() {
 }
 
 PlaceFood() {
+    global foodX, foodY
     ; Pick a free cell so food never spawns inside the snake.
     Loop {
         foodX := Random(1, gridWidth)
@@ -146,6 +150,7 @@ PlaceFood() {
 }
 
 ChangeSnakeDirection(key) {
+    global direction
     ; Double-check window is active before processing
     if (!snakeGui || !WinActive("ahk_id " . snakeGui.Hwnd))
         return
@@ -161,6 +166,7 @@ ChangeSnakeDirection(key) {
 }
 
 UpdateSnakeGame(*) {
+    global snakeLength
     ; Move snake
     head := snake[1].Clone()
     if (direction = "right")
@@ -203,6 +209,7 @@ UpdateSnakeGame(*) {
 }
 
 SetupSnakeGfx() {
+    global snakeBmp, snakeGfx, snakeBr
     GdipHelper.Startup()
     snakeBmp := GdipHelper.CreateBitmap(snakeBW, snakeBH)
     snakeGfx := GdipHelper.GraphicsFromImage(snakeBmp)
@@ -217,6 +224,7 @@ SetupSnakeGfx() {
 }
 
 CleanupSnakeGfx() {
+    global snakeBmp, snakeGfx, snakeBr
     try {
         for _, b in snakeBr
             GdipHelper.DisposeBrush(b)
@@ -298,6 +306,7 @@ JiggleMouse(*) {
 }
 
 ToggleMouseJiggler(*) {
+    global jigglerOn
     jigglerOn := !jigglerOn
     if (jigglerOn) {
         SetTimer(JiggleMouse, 60000)  ; Jiggle every minute
@@ -326,6 +335,7 @@ Hotkey("^#e", ShowFakeError)
 flipped := false
 
 FlipScreen(*) {
+    global flipped
     if (!flipped) {
         DllCall("user32.dll\SetDisplayConfig", "UInt", 0, "UInt", 0, "UInt", 0, "UInt", 0, "UInt", 0x00000003)
         flipped := true

@@ -224,7 +224,7 @@ class PongApp {
     }
 
     static ScorePoint(side) {
-        PongApp.score[side] += 1
+        PongApp.score.%side% += 1
         PongApp.UpdateScore()
         PongApp.ResetRound()
         PongApp.UpdateStatus(side = "left" ? "You scored!" : "AI scored.")
