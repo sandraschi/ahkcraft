@@ -8,7 +8,8 @@ use ahkcraft_core::{
     find_depot,
     library::{library_report, never_unpack},
     lint_scriptlet, lint_scriptlets_tree, resolve_depot, scriptlet_ops, status_report, stop_bridge,
-    AhkError, AutomationRoots, Command, DispatchResult, LintReport, ListSource, SERVE_FLAG,
+    tools_schema, AhkError, AutomationRoots, Command, DispatchResult, LintReport, ListSource,
+    SERVE_FLAG,
 };
 use mcp::run_mcp_stdio;
 use std::env;
@@ -39,6 +40,14 @@ fn main() -> ExitCode {
             None => usage_exit(),
         },
         Some("lint-tree") => print_lint_tree(),
+        Some("commands") => {
+            let mut tools = tools_schema();
+            for tool in tools.as_array_mut().into_iter().flatten() {
+                tool["id"] = tool["name"].clone();
+            }
+            print_json(serde_json::json!({ "commands": tools }));
+            ExitCode::SUCCESS
+        }
         Some("library") => print_library(),
         Some("bridge") => bridge_command(iter.next().map(String::as_str), &args),
         Some("scriptlet-ops") => {
@@ -48,8 +57,19 @@ fn main() -> ExitCode {
             if let Some(id) = script_id {
                 payload["script_id"] = serde_json::json!(id);
             }
-            print_json(scriptlet_ops(op, &payload, None));
-            ExitCode::SUCCESS
+            if op == "save" && script_id.is_none() {
+                return usage_exit();
+            }
+            if op == "save" {
+                match std::io::read_to_string(std::io::stdin()) {
+                    Ok(source) => payload["source"] = source.into(),
+                    Err(e) => {
+                        eprintln!("read the new text: {e}");
+                        return ExitCode::FAILURE;
+                    }
+                }
+            }
+            print_outcome(scriptlet_ops(op, &payload, None))
         }
         Some("dev-ops") => {
             let op = iter.next().map(String::as_str).unwrap_or("help");
@@ -59,8 +79,7 @@ fn main() -> ExitCode {
                     payload["prompt"] = serde_json::json!(prompt);
                 }
             }
-            print_json(ahk_dev_ops(op, &payload, None));
-            ExitCode::SUCCESS
+            print_outcome(ahk_dev_ops(op, &payload, None))
         }
         Some("status") | Some("--smoke") | None => {
             print_status(&status_report(find_depot().as_deref()));
@@ -139,7 +158,7 @@ fn flag_value(args: &[String], name: &str) -> Option<String> {
 
 fn usage_exit() -> ExitCode {
     eprintln!(
-        "usage: ahkcraft-mcp [status|list|run ID|stop ID|lint ID|lint-tree|library|bridge serve|start|stop|scriptlet-ops OP [ID]|dev-ops OP [prompt]]"
+        "usage: ahkcraft-mcp [status|list|run ID|stop ID|lint ID|lint-tree|commands|library|bridge serve|start|stop|scriptlet-ops OP [ID]|dev-ops OP [prompt]]"
     );
     eprintln!("       ahkcraft-mcp --mcp --automation-read-root PATH --automation-write-root PATH");
     ExitCode::from(2)
@@ -284,6 +303,16 @@ fn print_action(result: Result<DispatchResult, AhkError>) -> ExitCode {
             eprintln!("{e}");
             ExitCode::from(1)
         }
+    }
+}
+
+fn print_outcome(value: serde_json::Value) -> ExitCode {
+    let failed = value["success"] == false || value["found"] == false;
+    print_json(value);
+    if failed {
+        ExitCode::FAILURE
+    } else {
+        ExitCode::SUCCESS
     }
 }
 

@@ -2,9 +2,10 @@
 
 use std::error::Error;
 use std::fs;
+use std::io::Write;
 use std::net::TcpListener;
 use std::path::PathBuf;
-use std::process::{Command, Output};
+use std::process::{Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
 struct Setup {
@@ -112,6 +113,63 @@ fn bridge_outlives_the_command_that_started_it() -> Result<(), Box<dyn Error>> {
     assert!(stop.status.success(), "{}", text(&stop));
     let status = text(&setup.cli(&["status"])?);
     assert!(status.contains("bridge=down"), "{status}");
+    Ok(())
+}
+
+/// Agents reach the scripts inside their folder and nothing outside it.
+#[test]
+fn agents_stay_inside_their_folder() -> Result<(), Box<dyn Error>> {
+    let setup = Setup::new("agent")?;
+    fs::write(setup.depot.join("outside.ahk"), "secret")?;
+    let script = setup.depot.join("library/scriptlets/demo.ahk");
+    fs::write(&script, "old")?;
+    let ask_tool =
+        |tool: &str, root: &str, arguments: serde_json::Value| -> Result<String, Box<dyn Error>> {
+            let roots = [
+                "--automation-read-root",
+                root,
+                "--automation-write-root",
+                root,
+            ];
+            let mut server = setup
+                .command(&[&roots[..], &["--mcp"]].concat())
+                .stdin(Stdio::piped())
+                .stdout(Stdio::piped())
+                .spawn()?;
+            let call = serde_json::json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+            "params": {"name": tool, "arguments": arguments}});
+            writeln!(server.stdin.take().ok_or("no input")?, "{call}")?;
+            Ok(text(&server.wait_with_output()?))
+        };
+    let ask = |root: &str, arguments| ask_tool("scriptlet_ops", root, arguments);
+    let read = |id: &str| serde_json::json!({"operation": "get_source", "script_id": id});
+    let save = serde_json::json!({"operation": "save", "script_id": "demo", "source": "new"});
+
+    assert!(ask("library", read("demo"))?.contains("old"));
+    assert!(ask("other", read("demo"))?.contains("denied"));
+    assert!(!ask("library", read("../../outside"))?.contains("secret"));
+
+    let list = serde_json::json!({"operation": "list"});
+    assert!(ask("library", list.clone())?.contains("demo"));
+    assert!(ask("other", list)?.contains("denied"));
+    let lint = |id: &str| serde_json::json!({"script_id": id});
+    assert!(!ask_tool("ahk_lint", "library", lint("demo"))?.contains("denied"));
+    assert!(ask_tool("ahk_lint", "library", lint("../../outside"))?.contains("denied"));
+
+    // Promoting deletes the draft, so a name must not lead to another file.
+    let own = setup.depot.join("other/own.ahk");
+    fs::write(&own, "mine")?;
+    let name = own.with_extension("");
+    let promote = serde_json::json!({"operation": "promote", "script_id": name, "force": true});
+    ask("other", promote.clone())?;
+    ask("library", promote)?;
+    assert_eq!(fs::read_to_string(&own)?, "mine");
+
+    assert!(ask("other", save.clone())?.contains("denied"));
+    assert_eq!(fs::read_to_string(&script)?, "old");
+    ask("library", save)?;
+    assert_eq!(fs::read_to_string(&script)?, "new");
+    assert_eq!(fs::read_to_string(script.with_extension("ahk.bak"))?, "old");
     Ok(())
 }
 

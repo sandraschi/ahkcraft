@@ -13,6 +13,7 @@ mod ops;
 mod processes;
 mod promote;
 mod python_bridge;
+mod tools;
 
 use std::fmt;
 use std::net::{SocketAddr, TcpStream};
@@ -25,9 +26,10 @@ pub use bridge::{
 };
 pub use catalog::{catalog_from_depot, scriptlet_path, ScriptletRow};
 pub use detached::SERVE_FLAG;
-pub use lint::{lint_editor_buffer, lint_scriptlet, lint_scriptlets_tree};
+pub use lint::{lint_editor_buffer, lint_scriptlet, lint_scriptlets_tree, lint_source_text};
 pub use lint::{LintFinding, LintReport};
 pub use ops::{ahk_dev_ops, scriptlet_ops, AutomationRoots};
+pub use tools::{call_tool, reads_only, tools_schema};
 
 pub const BRIDGE_ADDR: &str = "127.0.0.1:10764";
 

@@ -1,5 +1,6 @@
 //! Portmanteau operations matching `autohotkey-mcp` tools.
 
+use crate::catalog::scan_paths;
 use crate::header::read_file_metadata;
 use crate::promote::promote_scriptlet;
 use crate::python_bridge::{find_autohotkey_mcp_root, run_python_bridge};
@@ -8,7 +9,7 @@ use crate::{
     Command, DispatchResult, ListSource,
 };
 use serde_json::{json, Value};
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 #[derive(Clone, Debug)]
 pub struct AutomationRoots {
@@ -31,15 +32,45 @@ impl AutomationRoots {
     }
 
     pub fn allow_read(&self, path: &Path) -> bool {
-        path.starts_with(&self.read_root)
+        inside(&self.read_root, path)
     }
 
     pub fn allow_write(&self, path: &Path) -> bool {
-        path.starts_with(&self.write_root)
+        inside(&self.write_root, path)
+    }
+}
+
+/// Whether `path`, which may not exist yet, is under `root`. `root` is canonical, so the part of
+/// `path` that exists has to be made canonical too, or no path would ever match on Windows.
+fn inside(root: &Path, path: &Path) -> bool {
+    if path.components().any(|part| part == Component::ParentDir) {
+        return false;
+    }
+    // A link whose target is missing exists too, but does not resolve: refused.
+    path.ancestors()
+        .find(|dir| dir.symlink_metadata().is_ok())
+        .and_then(|dir| dir.canonicalize().ok())
+        .is_some_and(|real| real.starts_with(root))
+}
+
+/// An error unless an agent may read `path`. Without roots a person asks, who may.
+pub(crate) fn check_read(roots: Option<&AutomationRoots>, path: &Path) -> Result<(), AhkError> {
+    match roots {
+        Some(roots) if !roots.allow_read(path) => Err(AhkError::Input(format!(
+            "read denied outside automation root: {}",
+            path.display()
+        ))),
+        _ => Ok(()),
     }
 }
 
 pub fn scriptlet_ops(operation: &str, args: &Value, roots: Option<&AutomationRoots>) -> Value {
+    if operation.starts_with("list") {
+        let allowed = resolve_depot().and_then(|dir| check_read(roots, &dir.join("scriptlets")));
+        if let Err(e) = allowed {
+            return json!({"success": false, "error": e.to_string()});
+        }
+    }
     match operation {
         "list" => scriptlet_list(),
         "run" => scriptlet_run(args),
@@ -47,6 +78,8 @@ pub fn scriptlet_ops(operation: &str, args: &Value, roots: Option<&AutomationRoo
         "list_running" => scriptlet_list_running(),
         "get_source" => scriptlet_get_source(args, roots),
         "get_metadata" => scriptlet_get_metadata(args, roots),
+        "save" => scriptlet_save(args, roots)
+            .unwrap_or_else(|e| json!({"success": false, "error": e.to_string()})),
         "promote" => scriptlet_promote(args, roots),
         other => json!({
             "success": false,
@@ -177,7 +210,7 @@ fn scriptlet_get_source(args: &Value, roots: Option<&AutomationRoots>) -> Value 
             "path": path.display().to_string(),
             "source": source,
         }),
-        Err(e) => json!({"found": false, "script_id": id, "error": e.to_string()}),
+        Err(e) => json!({"success": false, "script_id": id, "error": e.to_string()}),
     }
 }
 
@@ -210,6 +243,32 @@ fn scriptlet_get_metadata(args: &Value, roots: Option<&AutomationRoots>) -> Valu
     json!({"found": true, "script_id": id, "metadata": as_obj})
 }
 
+/// Replace the text of a script that is in the library. The previous text stays beside it.
+fn scriptlet_save(args: &Value, roots: Option<&AutomationRoots>) -> Result<Value, AhkError> {
+    let (Some(id), Some(source)) = (args["script_id"].as_str(), args["source"].as_str()) else {
+        return Err(AhkError::Input("save needs script_id and source".into()));
+    };
+    if source.trim().is_empty() {
+        return Err(AhkError::Input(
+            "the new text is empty; nothing saved".into(),
+        ));
+    }
+    let id = id.trim().trim_end_matches(".ahk");
+    let path = scan_paths(&resolve_depot()?)?
+        .remove(id)
+        .ok_or_else(|| AhkError::Input(format!("no such script: {id}")))?;
+    if roots.is_some_and(|roots| !roots.allow_write(&path)) {
+        return Err(AhkError::Input(format!(
+            "write denied outside automation root: {}",
+            path.display()
+        )));
+    }
+    let failed = |e: std::io::Error| AhkError::Depot(format!("save {}: {e}", path.display()));
+    std::fs::copy(&path, path.with_extension("ahk.bak")).map_err(failed)?;
+    std::fs::write(&path, source).map_err(failed)?;
+    Ok(json!({"success": true, "script_id": id, "path": path}))
+}
+
 fn scriptlet_promote(args: &Value, roots: Option<&AutomationRoots>) -> Value {
     let Some(script_id) = args.get("script_id").and_then(Value::as_str) else {
         return json!({"success": false, "error": "script_id is required for operation='promote'"});
@@ -218,14 +277,20 @@ fn scriptlet_promote(args: &Value, roots: Option<&AutomationRoots>) -> Value {
         Ok(path) => path,
         Err(e) => return json!({"success": false, "error": e.to_string()}),
     };
-    let dest = depot_path
-        .join("scriptlets")
-        .join(format!("{}.ahk", script_id.trim().trim_end_matches(".ahk")));
+    // Promoting moves a file and rewrites the catalog, so all three have to be allowed.
+    let id = script_id.trim().trim_end_matches(".ahk");
+    let scripts = depot_path.join("scriptlets");
+    let touched = [
+        scripts.join("ai_generated").join(format!("{id}.ahk")),
+        scripts.join(format!("{id}.ahk")),
+        scripts.join("metadata.json"),
+    ];
     if let Some(roots) = roots {
-        if !roots.allow_write(&dest) {
+        let denied = |path: &&PathBuf| !roots.allow_write(path) || !roots.allow_read(path);
+        if let Some(path) = touched.iter().find(denied) {
             return json!({
                 "success": false,
-                "error": format!("write denied outside automation root: {}", dest.display()),
+                "error": format!("denied outside automation root: {}", path.display()),
             });
         }
     }

@@ -99,6 +99,10 @@ fn collect_ahk_files(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), AhkError>
         .map_err(|e| AhkError::Lint(format!("read dir {}: {e}", dir.display())))?;
     for entry in entries {
         let entry = entry.map_err(|e| AhkError::Lint(format!("dir entry: {e}")))?;
+        // As in the catalog: no links.
+        if entry.file_type().is_ok_and(|kind| kind.is_symlink()) {
+            continue;
+        }
         let path = entry.path();
         if path.is_dir() {
             collect_ahk_files(&path, out)?;

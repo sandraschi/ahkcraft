@@ -1,54 +1,10 @@
-//! MCP 2024-11-05 stdio server with `scriptlet_ops` and `ahk_dev_ops` tools.
+//! MCP 2024-11-05 stdio server over the tools of `ahkcraft-core`.
 
-use ahkcraft_core::{ahk_dev_ops, scriptlet_ops, AutomationRoots};
+use ahkcraft_core::{call_tool, tools_schema, AutomationRoots};
 use serde_json::{json, Value};
 use std::io::{self, BufRead, Write};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
-
-pub fn mcp_tools_schema() -> Value {
-    json!([
-        {
-            "name": "scriptlet_ops",
-            "description": "Scriptlet lifecycle (list, run, stop, list_running, get_source, get_metadata, promote). Same surface as autohotkey-mcp.",
-            "inputSchema": {
-                "type": "object",
-                "properties": {
-                    "operation": {
-                        "type": "string",
-                        "enum": ["list", "run", "stop", "list_running", "get_source", "get_metadata", "promote"]
-                    },
-                    "script_id": { "type": "string" },
-                    "pid": { "type": "integer" },
-                    "category": { "type": "string" },
-                    "hotkeys": { "type": "array", "items": { "type": "string" } },
-                    "tags": { "type": "array", "items": { "type": "string" } },
-                    "priority": { "type": "integer" },
-                    "force": { "type": "boolean" }
-                },
-                "required": ["operation"]
-            }
-        },
-        {
-            "name": "ahk_dev_ops",
-            "description": "AHK authoring helpers (generate via localhost LLM, help). generate writes only under scriptlets/ai_generated/.",
-            "inputSchema": {
-                "type": "object",
-                "properties": {
-                    "operation": {
-                        "type": "string",
-                        "enum": ["generate", "help", "show_help"]
-                    },
-                    "prompt": { "type": "string" },
-                    "filename": { "type": "string" },
-                    "level": { "type": "string" },
-                    "topic": { "type": "string" }
-                },
-                "required": ["operation"]
-            }
-        }
-    ])
-}
 
 fn tool_result(value: Value) -> (String, bool) {
     let is_error = value
@@ -81,7 +37,7 @@ pub fn handle_mcp_request(req: &Value, roots: &AutomationRoots) -> Option<Value>
         "tools/list" => Some(json!({
             "jsonrpc": "2.0",
             "id": req_id,
-            "result": { "tools": mcp_tools_schema() }
+            "result": { "tools": tools_schema() }
         })),
         "tools/call" => {
             let params = req.get("params").cloned().unwrap_or_else(|| json!({}));
@@ -91,17 +47,7 @@ pub fn handle_mcp_request(req: &Value, roots: &AutomationRoots) -> Option<Value>
                 .cloned()
                 .unwrap_or_else(|| json!({}));
 
-            let payload = match name {
-                "scriptlet_ops" => {
-                    let op = args.get("operation").and_then(Value::as_str).unwrap_or("");
-                    scriptlet_ops(op, &args, Some(roots))
-                }
-                "ahk_dev_ops" => {
-                    let op = args.get("operation").and_then(Value::as_str).unwrap_or("");
-                    ahk_dev_ops(op, &args, Some(roots))
-                }
-                other => json!({"success": false, "error": format!("Unknown tool: {other}")}),
-            };
+            let payload = call_tool(name, &args, Some(roots));
             let (text, is_error) = tool_result(payload);
             Some(json!({
                 "jsonrpc": "2.0",
@@ -143,15 +89,22 @@ pub fn run_mcp_stdio(roots: AutomationRoots) {
 
 #[cfg(test)]
 mod tests {
-    use super::{handle_mcp_request, mcp_tools_schema};
-    use ahkcraft_core::AutomationRoots;
+    use super::handle_mcp_request;
+    use ahkcraft_core::{call_tool, tools_schema, AutomationRoots};
     use serde_json::json;
     use std::path::PathBuf;
 
+    /// Every tool in the list is one the server can run.
     #[test]
-    fn lists_two_tools() {
-        let tools = mcp_tools_schema().as_array().cloned().unwrap_or_default();
-        assert_eq!(tools.len(), 2);
+    fn every_listed_tool_is_known() {
+        let tools = tools_schema().as_array().cloned().unwrap_or_default();
+        assert!(tools.len() >= 2);
+        for tool in &tools {
+            let name = tool["name"].as_str().unwrap_or_default();
+            // An operation that does not exist: nothing runs, but the tool itself is found.
+            let out = call_tool(name, &json!({"operation": "none", "source": ""}), None);
+            assert!(!out.to_string().contains("unknown tool"), "{name}");
+        }
     }
 
     #[test]
@@ -173,8 +126,8 @@ mod tests {
 
     #[test]
     fn scriptlet_list_smoke() {
-        let tmp = std::env::temp_dir();
-        let Ok(roots) = AutomationRoots::normalize(tmp.clone(), tmp) else {
+        let library = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../../library"));
+        let Ok(roots) = AutomationRoots::normalize(library.clone(), library) else {
             return;
         };
         let resp = handle_mcp_request(
@@ -193,6 +146,5 @@ mod tests {
             resp.as_ref().map(|r| &r["result"]["isError"]),
             Some(&json!(false))
         );
-        let _ = PathBuf::from(".");
     }
 }

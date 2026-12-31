@@ -69,11 +69,22 @@ pub fn promote_scriptlet(
     force: bool,
 ) -> Result<serde_json::Value, AhkError> {
     let id = script_id.trim().trim_end_matches(".ahk");
+    if id.is_empty() || id.contains(['/', '\\', ':']) || id.contains("..") {
+        return Err(AhkError::Input(format!("not a plain script name: {id:?}")));
+    }
     let src_path = ai_generated_path(depot, id);
+    let dest_path = depot.join("scriptlets").join(format!("{id}.ahk"));
     if !src_path.is_file() {
         return Ok(json!({
             "success": false,
             "error": format!("Not found in ai_generated/: {}", src_path.display()),
+            "script_id": id,
+        }));
+    }
+    if dest_path.exists() && !force {
+        return Ok(json!({
+            "success": false,
+            "error": "A script of this name exists. Choose another name, or pass force=true to replace it.",
             "script_id": id,
         }));
     }
@@ -149,7 +160,10 @@ pub fn promote_scriptlet(
         Err(e) => json!({"ok": true, "skipped": true, "reason": e.to_string()}),
     };
 
-    let dest_path = depot.join("scriptlets").join(format!("{id}.ahk"));
+    if dest_path.exists() {
+        std::fs::copy(&dest_path, dest_path.with_extension("ahk.bak"))
+            .map_err(|e| AhkError::Depot(format!("back up {}: {e}", dest_path.display())))?;
+    }
     std::fs::write(&dest_path, &source)
         .map_err(|e| AhkError::Depot(format!("write {}: {e}", dest_path.display())))?;
     std::fs::remove_file(&src_path)

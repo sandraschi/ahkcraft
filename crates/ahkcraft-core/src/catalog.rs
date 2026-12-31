@@ -217,6 +217,10 @@ fn scan_dir(dir: &Path, ids: &mut BTreeMap<String, PathBuf>) -> Result<(), AhkEr
         .map_err(|e| AhkError::Depot(format!("read dir {}: {e}", dir.display())))?;
     let mut below = Vec::new();
     for entry in entries.flatten() {
+        // A link would lead out of the library, and out of the folder an agent may read.
+        if entry.file_type().is_ok_and(|kind| kind.is_symlink()) {
+            continue;
+        }
         let path = entry.path();
         if path.is_dir() {
             if !should_skip(&path) {

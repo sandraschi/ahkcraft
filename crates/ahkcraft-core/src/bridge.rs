@@ -32,15 +32,24 @@ fn full_url(path: &str) -> String {
     }
 }
 
+/// Windows tries a closed port again for two seconds; on this PC an open one answers at once.
+fn get(url: &str, timeout: Duration) -> ureq::Request {
+    ureq::AgentBuilder::new()
+        .timeout_connect(Duration::from_millis(300))
+        .timeout(timeout)
+        .build()
+        .get(url)
+}
+
 pub fn bridge_status_ok() -> bool {
     let url = full_url("/status");
-    let answer = ureq::get(&url).timeout(Duration::from_secs(3)).call();
+    let answer = get(&url, Duration::from_secs(3)).call();
     answer.is_ok_and(|r| r.into_string().is_ok_and(|text| text == "Server running"))
 }
 
 pub fn bridge_get_text(path: &str) -> Result<String, AhkError> {
     let url = full_url(path);
-    let resp = match ureq::get(&url).call() {
+    let resp = match get(&url, Duration::from_secs(20)).call() {
         Ok(resp) => resp,
         Err(ureq::Error::Status(code, resp)) => {
             let text = resp.into_string().unwrap_or_default();
