@@ -275,7 +275,7 @@ HostLabel(exe) {
         return "AGY"
     if (exe = "OpenCode.exe" || exe = "opencode-desktop.exe")
         return "OpenCode"
-    if (SubStr(exe, -3) = ".exe")
+    if (SubStr(exe, -4) = ".exe")
         exe := SubStr(exe, 1, StrLen(exe) - 4)
     return SubStr(exe, 1, 9)
 }
@@ -780,12 +780,10 @@ OpenDevCraft() {
         ShowToast("DevCraft is still starting")
         return
     }
-    SplitPath(A_ScriptDir, , &toolsDir)
-    SplitPath(toolsDir, , &fleetRoot)
-    script := fleetRoot "\devcraft\start.ps1"
-    if !FileExist(script) {
+    script := FleetFile("devcraft\start.ps1")
+    if (script = "") {
         ShowToast("DevCraft launcher not found")
-        Dbg("OpenDevCraft: missing " script)
+        Dbg("OpenDevCraft: devcraft\start.ps1 not found")
         return
     }
     try {
@@ -940,6 +938,23 @@ SaveConfigWindow() {
     ShowToast("Rail rebuilt: " QUICK.Length " buttons")
 }
 
+FleetFile(relative) {
+    ; Full path of a file in a neighbouring repo, or "" if it is not there.
+    ; Looks in env AHK_FLEET_ROOT, else in every folder above this script.
+    root := EnvGet("AHK_FLEET_ROOT")
+    if (root != "")
+        return FileExist(root "\" relative) ? root "\" relative : ""
+    dir := A_ScriptDir
+    loop {
+        SplitPath(dir, , &parent)
+        if (parent = "" || parent = dir || StrLen(parent) < 4) ; not the drive root, others may write there
+            return ""
+        if FileExist(parent "\" relative)
+            return parent "\" relative
+        dir := parent
+    }
+}
+
 HttpGet(url, timeoutMs := 5000) {
     ; Synchronous GET via WinHTTP. Returns body on HTTP 200, "" otherwise.
     ; Short timeouts: depot calls can block 20s+ on a cold 11 GB opencode.db,
@@ -1062,9 +1077,15 @@ OpenFleetApp() {
         ShowToast("Fleet launcher is still starting")
         return
     }
+    startScript := FleetFile("fleet-launcher-mcp\start.ps1")
+    if (startScript = "") {
+        ShowToast("Fleet launcher not found")
+        Dbg("OpenFleetApp: fleet-launcher-mcp\start.ps1 not found")
+        return
+    }
+    SplitPath(startScript, , &root)
     fleetStarting := true
     fleetWait := 0
-    root := "D:\Dev\repos\fleet-launcher-mcp"
     py := root "\.venv\Scripts\python.exe"
     try {
         if (FileExist(py)) {
@@ -1124,11 +1145,19 @@ StartOCStack(follow := "") {
         ShowToast("OC stack is still starting")
         return
     }
+    startScript := FleetFile("opencode-cli-mcp\start.ps1")
+    if (startScript = "") {
+        ocFollow := ""
+        ShowToast("OC stack not found")
+        Dbg("StartOCStack: opencode-cli-mcp\start.ps1 not found")
+        return
+    }
+    SplitPath(startScript, , &root)
     ocStarting := true
     ocWait := 0
     extra := (follow = "export") ? " -NoBrowser" : ""
     try {
-        Run('powershell.exe -NoExit -File "D:\Dev\repos\opencode-cli-mcp\start.ps1"' extra, "D:\Dev\repos\opencode-cli-mcp")
+        Run('powershell.exe -NoExit -File "' startScript '"' extra, root)
         if (follow = "export")
             ShowToast("OC stack starting, then the chat exports")
         else

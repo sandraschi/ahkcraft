@@ -29,10 +29,24 @@ _CatchBootError(Thrown, Mode) {
 }
 OnError(_CatchBootError)
 
-; lookcraft-cli location: env override wins, else the fleet release build.
+; lookcraft-cli location: env override wins, else the release build of a
+; lookcraft repo in any folder above this script. "" if there is none.
 global LOOKCRAFT_EXE := EnvGet("LOOKCRAFT_CLI")
 if (LOOKCRAFT_EXE = "") {
-    LOOKCRAFT_EXE := "D:\Dev\repos\lookcraft\target\release\lookcraft-cli.exe"
+    LOOKCRAFT_EXE := FindLookcraft()
+}
+
+FindLookcraft() {
+    dir := A_ScriptDir
+    loop {
+        SplitPath(dir, , &parent)
+        if (parent = "" || parent = dir || StrLen(parent) < 4) ; not the drive root, others may write there
+            return ""
+        exe := parent "\lookcraft\target\release\lookcraft-cli.exe"
+        if FileExist(exe)
+            return exe
+        dir := parent
+    }
 }
 
 global QSGui := 0
@@ -63,8 +77,8 @@ QuickSearchPrompt() {
 ; redirect quoting). Returns the stdout text, or "" on any failure.
 RunCli(args, timeoutMs := 15000) {
     exe := LOOKCRAFT_EXE
-    if (!FileExist(exe)) {
-        ShowQSToast("lookcraft-cli not found: " exe)
+    if (exe = "" || !FileExist(exe)) {
+        ShowQSToast("lookcraft-cli not found. Set LOOKCRAFT_CLI to its path. " exe)
         return ""
     }
     try {

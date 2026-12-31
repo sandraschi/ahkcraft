@@ -4,3 +4,4 @@ Licensed under the MIT License or the Apache License, Version 2.0, at your optio
 
 AhkCraft is a clean-room native Rust application in the Craft App ecosystem.
 Per-file asset provenance and licences are recorded in ATTRIBUTION.md.
+The script library includes JSON.ahk by thqby (MIT License, Copyright (c) 2023 thqby), changed here.
