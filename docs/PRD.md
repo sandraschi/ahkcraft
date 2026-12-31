@@ -52,7 +52,7 @@ DevCraft is the cockpit for repositories. WinCraft manages Windows. CoderCraft i
 | Help topics | In Rust | done |
 | Window | Shared shell: menus, Help Center, palette, chat, zoom, skins, English and German, welcome screen | done |
 | Hotkeys | Overview with collisions | open |
-| Release | Installer, plain programs, `.mcpb`; tried on a clean Windows with only AutoHotkey v2 | built and tried, not published |
+| Release | Installer, plain programs, `.mcpb`; tried on a clean Windows with only AutoHotkey v2 | done, 0.2.0 is a pre-release |
 
 ### Ports
 

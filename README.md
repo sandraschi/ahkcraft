@@ -6,7 +6,7 @@ Sandra started the AutoHotkey work in spring 2025. The `.ahk` files are the asse
 
 ## Status
 
-Version 0.2.0 (2026-12-31), first scaffold 2026-12-06, Storytold beta. Changes are in [CHANGELOG.md](CHANGELOG.md), known limits in [docs/gaps.md](docs/gaps.md).
+Version 0.2.0 (2026-12-31, pre-release), first scaffold 2026-12-06, Storytold beta. Changes are in [CHANGELOG.md](CHANGELOG.md), known limits in [docs/gaps.md](docs/gaps.md).
 
 | Feature | State | Where |
 |---|---|---|
@@ -43,7 +43,7 @@ The pictures show the script library that comes with the program.
 
 ## Download and install
 
-Take `ahkcraft-<version>-setup.exe` from the [releases page](https://github.com/sandraschi/ahkcraft/releases); it installs for your account only and needs no administrator. If the page has no 0.2.0 yet, build it from source (below). Windows warns about unsigned programs; what to do then, and what the other files are for: [INSTALL.md](INSTALL.md). To run scripts you also need [AutoHotkey v2](https://www.autohotkey.com/); browsing, checking and editing work without it.
+Take `ahkcraft-<version>-setup.exe` from the [releases page](https://github.com/sandraschi/ahkcraft/releases); it installs for your account only and needs no administrator. Windows warns about unsigned programs; what to do then, and what the other files are for: [INSTALL.md](INSTALL.md). To run scripts you also need [AutoHotkey v2](https://www.autohotkey.com/); browsing, checking and editing work without it.
 
 ## Quick start
 
