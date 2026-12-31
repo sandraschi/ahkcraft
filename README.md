@@ -148,6 +148,7 @@ The dashboard is at `http://127.0.0.1:10764/dashboard`. The bridge listens on th
 | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Environment variables, settings files, window options |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Building, checks, dependencies |
 | [docs/gaps.md](docs/gaps.md) | Known limits |
+| [docs/LIBRARY_PLAN.md](docs/LIBRARY_PLAN.md) | Review of the scripts and what is to change |
 | [docs/i18n.md](docs/i18n.md) | Languages and their state |
 | [library/README.md](library/README.md) | The script library |
 | [AGENTS.md](AGENTS.md), [llms.txt](llms.txt) | For coding agents |
