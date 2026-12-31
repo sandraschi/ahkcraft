@@ -57,7 +57,7 @@ Complex `handler` rules are skipped, as in the old linter.
 
 - [x] An update replaces a bridge of an older version; done by the program at the next Run instead of the installer, so it also works without installer (2026-12-31)
 - [x] `.mcpb` bundle (2026-12-31)
-- [ ] Tried in Windows Sandbox with only AutoHotkey v2
+- [x] Tried in Windows Sandbox with only AutoHotkey v2, 20 of 20 checks (2026-12-31)
 - [ ] Published, with Sandra's go
 
 ## Do not
