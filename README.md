@@ -4,6 +4,50 @@ A Windows workstation for AutoHotkey v2 scripts: find, read, check, edit and run
 
 Sandra started the AutoHotkey work in spring 2025. The `.ahk` files are the asset; since 2026-12-31 they live here in [`library/`](library/README.md) and are built into the program. `AutoHotkey64.exe` stays the engine; AhkCraft does not rebuild AutoHotkey.
 
+## Why AutoHotkey
+
+Most programs on Windows have no interface for other programs. They have windows, buttons and keys. AutoHotkey works at exactly that level: it is a small language in which a key, a typed word or a window that appears can start something, in any program, without that program's help. One text file is enough, with no project and no build.
+
+| You want | In AutoHotkey v2 | Without it |
+|---|---|---|
+| A key that works only in one program | `#HotIf WinActive("ahk_exe notepad.exe")`, then `F1::Send("^s")` | PowerToys can remap keys per program, but not attach your own logic |
+| An abbreviation that works everywhere | `::btw::by the way` | A separate text expander |
+| Caps Lock as an extra modifier key | `CapsLock & j::Send("{Left}")` | A keyboard with its own firmware, or a remapping tool |
+| Press a button in an old program that has no interface | `ControlClick("Button1", "Old Program")` | A UI automation library and a program around it |
+| React when a dialog appears | `if WinWait("Update available", , 60)`, then `WinClose()` | Your own program that watches windows |
+| Excel on a key | `^!s::ComObjActive("Excel.Application").ActiveWorkbook.Save()` | A macro inside Excel; PowerShell can do it, but has no hotkeys |
+| Keep the current window on top | `^!t::WinSetAlwaysOnTop(-1, "A")` | PowerToys, with its own fixed set of functions |
+| A small window with a button | `g := Gui()`, `g.Add("Button", , "Go")`, `g.Show()` | A GUI framework |
+
+**Strengths**
+
+- From idea to working key in a minute. The script is the program, readable and easy to change.
+- Works with programs nobody maintains any more.
+- Keys, windows, mouse, clipboard, files, small GUIs, Windows API and COM in one language.
+- A script can be turned into a single `.exe` for a PC without AutoHotkey.
+
+**Weaknesses**
+
+- Windows only.
+- Two languages under one name: v1 scripts do not run in v2, and the web is still full of v1 examples.
+- A script that clicks through a window breaks when that window changes. If a program has a real interface, use that.
+- No safety net: a script can do everything you can do. Read a script before you run it.
+- Mistakes often show only when the line runs. Programs running as administrator are out of reach for a normal script.
+- Antivirus programs and anti-cheat systems of games distrust it.
+
+**Is it still relevant?** Yes, for the gap between programs, and that gap is not closing. PowerToys does common things well, and Power Automate suits office workflows; both stop where you want something of your own on a key. As of 31 December 2026 the language is maintained (2.0.36 came out on 29 December, 2.1 is in alpha), and about 2,700 public AutoHotkey repositories on GitHub had changes since the beginning of October.
+
+### With a language model
+
+The old hurdle was learning the language for a script of ten lines. A language model takes that away: you say what the key should do, it writes the script. But models learned from the same web, so they mix v1 into v2 and invent functions, and a script with a mistake acts on your real desktop. AhkCraft is built around that:
+
+1. **Describe** what you want. A model on this PC writes a draft (Ollama or LM Studio), or an agent such as Claude does it over MCP.
+2. **Check** it. The linter finds v1 code, functions that v2 does not have and other mistakes, without running anything.
+3. **Read** it. A generated draft goes into a folder of its own and is not started. What an agent may start, you decide in the agent program.
+4. **Run** it, stop it, change it. The previous text is kept.
+
+The result is a plain script. It starts at once, works offline, does the same thing every time and needs no model any more. The model writes the tool; it is not the tool.
+
 ## Status
 
 Version 0.2.0 (2026-12-31, pre-release), first scaffold 2026-12-06, Storytold beta. Changes are in [CHANGELOG.md](CHANGELOG.md), known limits in [docs/gaps.md](docs/gaps.md).
