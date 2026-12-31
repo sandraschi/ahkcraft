@@ -6,6 +6,7 @@ Newest first.
 
 ### Added
 
+- Craft Apps: a table of the craft apps installed on this PC, with their versions (Ctrl+Alt+Shift+V).
 - Screen Pranks, written new: a boss key that hides everything behind a spreadsheet (Ctrl+Alt+Z), a fake blue screen (Ctrl+Alt+Shift+W) and ants on the screen (Ctrl+Alt+Shift+A).
 
 ### Fixed

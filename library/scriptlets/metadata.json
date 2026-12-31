@@ -497,6 +497,25 @@
         "bluescreen",
         "ants"
       ]
+    },
+    "craft_apps": {
+      "name": "Craft Apps",
+      "version": "1.0.0",
+      "description": "A table of the craft apps installed on this PC, with version, publisher, date, folder and whether each one runs",
+      "category": "utilities",
+      "author": "Sandra",
+      "dependencies": [],
+      "hotkeys": [
+        "^!+v"
+      ],
+      "enabled": true,
+      "priority": 30,
+      "tags": [
+        "craft",
+        "apps",
+        "versions",
+        "inventory"
+      ]
     }
   },
   "categories": {

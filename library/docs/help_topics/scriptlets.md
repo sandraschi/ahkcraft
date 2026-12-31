@@ -26,6 +26,7 @@ The scripts that come with AhkCraft. Several still have known faults; `docs/LIBR
 - **Tetris**, **Pong**, **Frogger**, **Pac-Man**, **Q*bert**, **PuzzleGame**, **Sudoku**, **Word Games**, **Chess**  
 - **ELIZA** - the classic conversation program.
 - **Screen Pranks** - boss key (`Ctrl+Alt+Z`), fake blue screen (`Ctrl+Alt+Shift+W`), ants (`Ctrl+Alt+Shift+A`).
+- **Craft Apps** - table of the installed craft apps with versions (`Ctrl+Alt+Shift+V`).
 
 ## What Every Scriptlet Shares
 
