@@ -29,6 +29,7 @@
     .\start.ps1 -Smoke
     .\start.ps1 -Cli status
 #>
+[CmdletBinding()]
 param(
     [switch]$Release,
     [switch]$NoBuild,

@@ -243,13 +243,18 @@ pub fn cmd_wasm() -> Result<(), String> {
         if name.ends_with("-web") {
             wasm_pkgs.push(name.to_string());
         } else if name.ends_with("-core") {
-            // Check if core pulls native-only tokio/rusqlite/reqwest before enforcing wasm
+            // Check if core pulls native-only I/O before enforcing wasm. Direct deps only, so
+            // also count the usual carriers: a sibling `-store` crate (SQLite), craft-host
+            // (tokio, ureq, TLS) and the HTTP crates themselves.
             let native_only = p["dependencies"]
                 .as_array()
                 .map(|deps| {
                     deps.iter().any(|d| {
                         let dn = d["name"].as_str().unwrap_or_default();
-                        matches!(dn, "rusqlite" | "tokio" | "reqwest" | "ureq")
+                        matches!(
+                            dn,
+                            "rusqlite" | "tokio" | "reqwest" | "ureq" | "axum" | "craft-host"
+                        ) || dn.ends_with("-store")
                     })
                 })
                 .unwrap_or(false);

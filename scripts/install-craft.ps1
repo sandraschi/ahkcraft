@@ -22,6 +22,7 @@
     powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-craft.ps1 -Check
     powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-craft.ps1 -Uninstall
 #>
+[CmdletBinding()]
 param(
     [switch]$Check,
     [switch]$Uninstall,

@@ -60,7 +60,8 @@ allow-git = [
     "https://github.com/storytold/craft-libs",
     "https://github.com/storytold/egui",
     "https://github.com/storytold/winit",
-    # Sandra's own shared crates: the window shell and the chat it brings.
+    # The fleet's own shared crates, taken by pinned tag or rev (S15, 2026-12-12).
     "https://github.com/sandraschi/craft-biz",
     "https://github.com/sandraschi/aicraft",
+    "https://github.com/sandraschi/egui_gantt",
 ]

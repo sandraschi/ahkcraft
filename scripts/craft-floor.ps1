@@ -88,24 +88,45 @@ if (Test-Path -LiteralPath $crates) {
     }
 }
 
+# An app on the shared shell gets menus, themes, languages and chat from craft-biz-ui. Read the
+# shell at the revision this app builds with, so the checks below look at the real window.
+$shellSrc = ''
+if ($appSrc -match 'craft_biz_ui') {
+    . (Join-Path $PSScriptRoot 'craft-common.ps1')
+    Initialize-CraftCargo
+    Push-Location $RepoRoot
+    # Windows PowerShell makes an error of every line cargo writes to stderr, like "waiting for a lock".
+    $ErrorActionPreference = 'Continue'
+    $metaText = (& cargo metadata --format-version 1 --locked 2>$null) -join ''
+    $ErrorActionPreference = 'Stop'
+    Pop-Location
+    if ($metaText -match '"manifest_path":"([^"]*craft-biz-ui[^"]*Cargo\.toml)"') {
+        $shellDir = Split-Path -Parent ($Matches[1] -replace '\\\\', '\')
+        $shellSrc = Read-Tree (Join-Path $shellDir 'src') '*.rs'
+    }
+    if (-not $shellSrc) { Add-Gap 'source of the shared shell craft-biz-ui not found (cargo metadata)' }
+}
+
 if ($appSrc -notmatch 'forbid\(unsafe_code\)' -or $coreSrc -notmatch 'forbid\(unsafe_code\)') {
     Add-Gap '#![forbid(unsafe_code)] missing on the app or the core'
 }
 if ($coreSrc -notmatch 'fn dispatch\(') { Add-Gap 'core has no fn dispatch' }
 if ($appSrc -match 'not in the 0\.1 demo') { Add-Gap 'menu still says it is not in the demo' }
 
+# What the window shows: the app's own source plus the shell's.
+$uiSrc = $appSrc + $shellSrc
 foreach ($title in @('File', 'Edit', 'View', 'Insert', 'Modify', 'Commands', 'Window', 'Help')) {
-    if ($appSrc -notlike "*`"$title`"*") { Add-Gap "menu missing: $title" }
+    if ($uiSrc -notlike "*`"$title`"*") { Add-Gap "menu missing: $title" }
 }
 foreach ($item in @('Command Palette', 'Keyboard Shortcuts', 'Licenses', 'About')) {
-    if ($appSrc -notlike "*$item*") { Add-Gap "Help missing: $item" }
+    if ($uiSrc -notlike "*$item*") { Add-Gap "Help missing: $item" }
 }
-if ($appSrc -notmatch 'Panel::left') { Add-Gap 'no left sidebar (egui::Panel::left)' }
-if ($appSrc -notmatch 'Dark' -or $appSrc -notmatch 'Light') { Add-Gap 'theme switch missing Dark and Light' }
-$hasLang = ($appSrc -match 'English' -and $appSrc -match 'Deutsch') -or ($appSrc -match 'AppLocale')
+if ($uiSrc -notmatch 'Panel::left') { Add-Gap 'no left sidebar (egui::Panel::left)' }
+if ($uiSrc -notmatch 'Dark' -or $uiSrc -notmatch 'Light') { Add-Gap 'theme switch missing Dark and Light' }
+$hasLang = ($uiSrc -match 'English' -and $uiSrc -match 'Deutsch') -or ($uiSrc -match 'AppLocale')
 if (-not $hasLang) { Add-Gap 'language switch missing (English and Deutsch, or AppLocale)' }
-if ($appSrc -notmatch 'override_text_color') { Add-Gap 'readable font colors missing (override_text_color)' }
-$hasChat = $appSrc -match 'Chat' -and ($appSrc -match 'LlmConfig' -or $appSrc -match 'craft_ai_core' -or $appSrc -match 'no model selected')
+if ($uiSrc -notmatch 'override_text_color') { Add-Gap 'readable font colors missing (override_text_color)' }
+$hasChat = $uiSrc -match 'Chat' -and ($uiSrc -match 'LlmConfig' -or $uiSrc -match 'craft_ai_core' -or $uiSrc -match 'no model selected')
 if (-not $hasChat) { Add-Gap 'chat dock missing (Chat plus LlmConfig, craft_ai_core, or an explicit no-model error)' }
 if ($appSrc -notmatch 'dispatch\(') { Add-Gap 'the window does not call dispatch' }
 
