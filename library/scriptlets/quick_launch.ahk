@@ -25,7 +25,7 @@
 ; Error handling - log to file instead of showing popups
 OnError(LogError)
 
-#Warn
+#Warn All, OutputDebug
 
 ; =============================================================================
 ; CONFIGURATION - EDIT THESE TO MATCH YOUR SYSTEM

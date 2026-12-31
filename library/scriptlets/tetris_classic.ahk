@@ -18,7 +18,7 @@ OnError(LogError)
 ; ==============================================================================
 ; Tetris Classic
 ; @name: Tetris Classic
-; @version: 1.1.0
+; @version: 1.1.1
 ; @description: Classic Tetris falling blocks puzzle game. GDI+ rendered board with beveled color tetrominoes and a live next-piece preview.
 ; @description: Features 7 tetromino pieces, level progression, increasing speed, and score tracking. Up rotates, Down soft-drops, Space starts, P pauses, R resets.
 ; @category: games
@@ -48,6 +48,7 @@ class TetrisApp {
     static dropInterval := 600
     static tickFn := 0
     static running := false
+    static over := false
     static gfx := 0
     static bmp := 0
     static nGfx := 0
@@ -88,6 +89,7 @@ class TetrisApp {
             }
             TetrisApp.board.Push(row)
         }
+        TetrisApp.over := false
         TetrisApp.currentPiece := ""
         TetrisApp.nextPiece := TetrisApp.RandomPiece()
         TetrisApp.score := 0
@@ -154,10 +156,11 @@ class TetrisApp {
             return
         Hotkey("^#t", (*) => TetrisApp.ShowGui())
         HotIf((*) => WinActive("ahk_id " . TetrisApp.g.Hwnd))
-        Hotkey("Left",  (*) => TetrisApp.MovePiece(-1, 0))
-        Hotkey("Right", (*) => TetrisApp.MovePiece(1, 0))
-        Hotkey("Down",  (*) => TetrisApp.SoftDrop())
-        Hotkey("Up",    (*) => TetrisApp.RotatePiece())
+        ; The piece stands still while paused and after the game is over.
+        Hotkey("Left",  (*) => TetrisApp.running && TetrisApp.MovePiece(-1, 0))
+        Hotkey("Right", (*) => TetrisApp.running && TetrisApp.MovePiece(1, 0))
+        Hotkey("Down",  (*) => TetrisApp.running && TetrisApp.SoftDrop())
+        Hotkey("Up",    (*) => TetrisApp.running && TetrisApp.RotatePiece())
         Hotkey("Space", (*) => TetrisApp.StartGame())
         Hotkey("p",     (*) => TetrisApp.PauseGame())
         Hotkey("r",     (*) => TetrisApp.ResetGame())
@@ -224,6 +227,9 @@ class TetrisApp {
     static StartGame(*) {
         if (TetrisApp.running) {
             return
+        }
+        if (TetrisApp.over) {
+            TetrisApp.ResetGame()
         }
         if (!TetrisApp.currentPiece) {
             TetrisApp.SpawnPiece()
@@ -402,7 +408,14 @@ class TetrisApp {
         index := 1
         while (index <= TetrisApp.board.Length) {
             row := TetrisApp.board[index]
-            if (!row.Has(0)) {
+            full := true
+            for cell in row {
+                if (!cell) {
+                    full := false
+                    break
+                }
+            }
+            if (full) {
                 TetrisApp.board.RemoveAt(index)
                 newRow := []
                 Loop 10 {
@@ -499,7 +512,8 @@ class TetrisApp {
 
     static GameOver() {
         TetrisApp.PauseGame()
-        TetrisApp.UpdateStatus("Game over - press Reset to try again.")
+        TetrisApp.over := true
+        TetrisApp.UpdateStatus("Game over - press Start to play again.")
         MsgBox("Game Over!`nScore: " . TetrisApp.score . "`nLevel: " . TetrisApp.level, "Tetris", "Iconi")
     }
 

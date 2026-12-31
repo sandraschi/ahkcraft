@@ -2,7 +2,7 @@
 
 use ahkcraft_core::library::{sync, SyncReport, FILES};
 use ahkcraft_core::{catalog_from_depot, scriptlet_path};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::error::Error;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -29,9 +29,10 @@ fn read(dir: &Path, name: &str) -> String {
     fs::read_to_string(dir.join(name)).unwrap_or_default()
 }
 
-/// Every script the old bridge listed is in the unpacked library, at the same place.
+/// The unpacked library lists the scripts of its catalog, no more and no fewer. A script the
+/// old bridge had is still at the same place; many of them were retired (docs/LIBRARY_PLAN.md).
 #[test]
-fn unpacked_library_has_what_the_old_bridge_listed() -> Outcome {
+fn unpacked_library_lists_exactly_its_catalog() -> Outcome {
     let folder = Folder::new("unpack");
     let report = sync(&folder.0, FILES);
     assert_eq!(report.added.len(), FILES.len());
@@ -44,12 +45,23 @@ fn unpacked_library_has_what_the_old_bridge_listed() -> Outcome {
         .iter()
         .map(|r| (r.id.as_str(), scriptlet_path(&folder.0, &r.id)))
         .collect();
+    let catalog: serde_json::Value =
+        serde_json::from_str(&read(&folder.0, "scriptlets/metadata.json"))?;
+    let named = catalog["plugins"].as_object().ok_or("plugins")?;
+    let named: BTreeSet<_> = named.keys().map(String::as_str).collect();
+    assert_eq!(found.keys().copied().collect::<BTreeSet<_>>(), named);
+
+    let mut kept = 0;
     for row in &recorded {
         let id = row["id"].as_str().ok_or("id")?;
         let path = row["path"].as_str().ok_or("path")?;
         let relative = path.trim_start_matches("<depot>\\").replace('\\', "/");
-        assert_eq!(found.get(id), Some(&folder.0.join(relative)), "{id}");
+        if let Some(place) = found.get(id) {
+            assert_eq!(place, &folder.0.join(relative), "{id}");
+            kept += 1;
+        }
     }
+    assert!(kept > 0);
     assert!(rows.iter().all(|r| !r.description.is_empty()));
     Ok(())
 }

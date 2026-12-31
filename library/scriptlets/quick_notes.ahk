@@ -1,6 +1,6 @@
 ﻿#Requires AutoHotkey v2.0
 #SingleInstance Force
-#Warn
+#Warn All, OutputDebug
 
 ; Crash net: log every uncaught runtime error with timestamp instead of
 ; looping error dialogs. Inspect quick_notes_crash.log after a crash.
@@ -28,10 +28,13 @@ global newBtnCtl := 0
 global delBtnCtl := 0
 global QNFiles := []
 global QNLoading := false
+global savedText := ""       ; editor text as it was last loaded or saved
+global savedTime := ""       ; time of the file when it was last read or written
+global lastBackup := Map()   ; note path -> tick count of its last backup
 
 ; App settings
 global appTitle := "Quick Notes"
-global appVersion := "2.2"
+global appVersion := "2.3"
 global fontSize := 11
 global fontName := "Segoe UI"
 global prefsFile := A_ScriptDir "\quick_notes.ini"
@@ -119,7 +122,7 @@ EnsureNotesDir() {
 }
 
 ; (Re)build the sidebar list from the notes folder. Selects currentFile
-; when present, else the first note.
+; when present, else the first note if none is open.
 RefreshNotesList() {
     global notesDir, notesList, QNFiles, currentFile, QNLoading
     QNLoading := true
@@ -153,12 +156,13 @@ RefreshNotesList() {
     sel := 0
     for i, nm in names {
         QNFiles.Push(paths[nm])
-        try notesList.Add([StrReplace(nm, ".md", "")])
+        notesList.Add(, StrReplace(nm, ".md", ""))
         if (paths[nm] = currentFile) {
             sel := i
         }
     }
-    if (sel = 0 && QNFiles.Length > 0) {
+    ; A note opened from another folder is not in the list: mark none then.
+    if (sel = 0 && currentFile = "" && QNFiles.Length > 0) {
         sel := 1
     }
     if (sel > 0) {
@@ -169,14 +173,14 @@ RefreshNotesList() {
 
 ; Switch to another note file: save current first (quietly), then load.
 SelectNote(path) {
-    global notesFile, currentFile, QNLoading
+    global notesFile, QNLoading
     if (QNLoading || path = "" || path = notesFile) {
         return
     }
-    SaveNotes(true)
-    notesFile := path
-    currentFile := path
-    LoadNotes()
+    if (!LoadNotes(path)) {
+        RefreshNotesList()  ; mark the note that is still open
+        return
+    }
     UpdateNotesTitle()
 }
 
@@ -206,29 +210,43 @@ NewNoteDlg() {
         currentDate := FormatTime(A_Now, "yyyy-MM-dd")
         try FileAppend("# " StrReplace(nm, ".md", "") "`n`n## " currentDate "`n`n", path, "UTF-8")
     }
-    RefreshNotesList()
     SelectNote(path)
-    try editNotes.Focus()
+    RefreshNotesList()
+    FocusEditor(StrLen(ControlGetText(editNotes)))
 }
 
-; Delete current note (confirmed). Never removes the last one -
-; it gets reset to a blank template instead.
+; Move the current note to the Recycle Bin (confirmed). Never removes the
+; last one - it gets cleared instead.
 DeleteNote() {
-    global notesFile, notesDir, QNFiles, editNotes
-    if (QNFiles.Length <= 1) {
+    global notesFile, currentFile, savedText, QNFiles, editNotes, guiMain
+    path := notesFile  ; the answer is about this note, whatever is open by then
+    guiMain.Opt("+OwnDialogs")
+    if (QNFiles.Length = 0 || (QNFiles.Length = 1 && QNFiles[1] = path)) {
         r := MsgBox("This is the only note. Clear it instead?", "Delete Note", "YesNo Icon?")
-        if (r = "Yes") {
-            try editNotes.Value := ""
+        if (r = "Yes" && notesFile = path) {
+            editNotes.Value := ""
             SaveNotes()
         }
         return
     }
-    SplitPath(notesFile, &nm)
-    r := MsgBox("Delete '" nm "'?", "Delete Note", "YesNo Icon?")
-    if (r != "Yes") {
+    SplitPath(path, &nm)
+    r := MsgBox("Move '" nm "' to the Recycle Bin?", "Delete Note", "YesNo Icon?")
+    if (r != "Yes" || notesFile != path || !SaveNotes(true)) {
         return
     }
-    try FileDelete(notesFile)
+    try {
+        FileRecycle(path)
+    } catch as deleteErr {
+        MsgBox("Could not delete '" nm "': " deleteErr.Message, "Delete Note", "Iconx")
+        return
+    }
+    ; No note is open now, so switching to the next one cannot save this one again.
+    was := Critical("On")
+    notesFile := ""
+    currentFile := ""
+    editNotes.Value := ""
+    savedText := ""
+    Critical(was)
     RefreshNotesList()
     if (QNFiles.Length > 0) {
         SelectNote(QNFiles[1])
@@ -271,12 +289,14 @@ CreateGUI() {
     mBar.Add("&Edit", em)
     
     fmt := Menu()
-    fmt.Add("&Bold", (*) => FormatText())
-    fmt.Add("&Italic", (*) => FormatText())
+    fmt.Add("&Bold", (*) => FormatText("bold"))
+    fmt.Add("&Italic", (*) => FormatText("italic"))
     fmt.Add()
-    fmt.Add("&Heading", (*) => FormatText())
-    fmt.Add("&List", (*) => FormatText())
-    fmt.Add("&Checkbox", (*) => FormatText())
+    fmt.Add("&Heading", (*) => FormatText("heading"))
+    fmt.Add("&List", (*) => FormatText("list"))
+    fmt.Add("&Checkbox", (*) => FormatText("checkbox"))
+    fmt.Add()
+    fmt.Add("&Date and time", (*) => EditPaste(FormatTime(A_Now, "yyyy-MM-dd HH:mm:ss"), editNotes))
     mBar.Add("&Format", fmt)
     
     tm := Menu()
@@ -328,12 +348,22 @@ CreateGUI() {
             notesFile := QNFiles[1]
         }
     }
-    LoadNotes()
+    first := notesFile
+    notesFile := ""  ; no note is open if this one cannot be read
+    LoadNotes(first)
+    RefreshNotesList()
     UpdateNotesTitle()
 
     ; Show window
     guiMain.Show("w800 h600")
+    FocusEditor(0)
+}
+
+; Focus() selects the whole text, and the next key would replace it. So set the caret.
+FocusEditor(caret) {
+    global editNotes
     editNotes.Focus()
+    SendMessage(0x00B1, caret, caret, editNotes)  ; EM_SETSEL
 }
 
 ; Sidebar selection -> switch notes (autosaves the old one, quietly).
@@ -351,63 +381,67 @@ SidebarSelect() {
     }
 }
 
-FormatText(*) {
+; Format the selection (bold, italic) or the lines it touches (heading, list,
+; checkbox). Choosing the same item again takes the format away.
+FormatText(kind) {
     global editNotes
-    
-    try {
-        ; Get selected text using v2 method
-        selectedText := ""
-        try {
-            ; Get selection range using EM_GETSEL
-            ; Returns: low word = start, high word = end
-            selResult := SendMessage(0x00B0, 0, 0, editNotes)
-            selStartPos := selResult & 0xFFFF
-            selEndPos := (selResult >> 16) & 0xFFFF
-            
-            ; Get selected text if there's a selection
-            if (selStartPos != selEndPos) {
-                fullText := editNotes.Value
-                selectedText := SubStr(fullText, selStartPos + 1, selEndPos - selStartPos)
-            }
-        } catch {
-            ; Fallback if no selection
-            selectedText := ""
+    ; Positions in the control count both characters of a line break, so this
+    ; needs the text with "`r`n" and not .Value, which has only "`n".
+    text := ControlGetText(editNotes)
+    startBuf := Buffer(4, 0)
+    endBuf := Buffer(4, 0)
+    SendMessage(0x00B0, startBuf.Ptr, endBuf.Ptr, editNotes)  ; EM_GETSEL
+    from := NumGet(startBuf, "UInt")  ; characters before the selection
+    to := NumGet(endBuf, "UInt")      ; characters up to its end
+
+    if (kind = "bold" || kind = "italic") {
+        newText := MarkText(SubStr(text, from + 1, to - from), kind = "bold" ? "**" : "*")
+    } else {
+        ; A selection of whole lines ends before the next line starts.
+        if (to > from && SubStr(text, to, 1) = "`n") {
+            to -= 2
         }
-        
-        if (selectedText != "") {
-            ; Apply formatting based on content
-            newText := selectedText
-            
-            if (InStr(selectedText, "- [ ]") = 1) {
-                ; Toggle checkbox to checked
-                newText := "- [x]" . SubStr(selectedText, 7)
-            } else if (InStr(selectedText, "- [x]") = 1) {
-                ; Toggle checkbox to unchecked
-                newText := "- [ ]" . SubStr(selectedText, 7)
-            } else if (InStr(selectedText, "###") = 1) {
-                ; Reduce heading level
-                newText := "##" . SubStr(selectedText, 4)
-            } else if (InStr(selectedText, "##") = 1) {
-                ; Reduce heading level
-                newText := "#" . SubStr(selectedText, 3)
-            } else if (InStr(selectedText, "#") = 1) {
-                ; Remove heading
-                newText := LTrim(SubStr(selectedText, 2))
-            } else {
-                ; Make it a heading
-                newText := "# " . selectedText
-            }
-            
-            ; Replace selected text
-            ControlSetText(newText, editNotes)
-        } else {
-            ; No selection, insert current date/time
-            currentDateTime := FormatTime(A_Now, "yyyy-MM-dd HH:mm:ss")
-            ControlSend(editNotes, "{Text}" currentDateTime)
+        from := from ? InStr(SubStr(text, 1, from), "`n", , -1) : 0
+        lineEnd := InStr(text, "`r`n", , Max(to, from) + 1)
+        to := lineEnd ? lineEnd - 1 : StrLen(text)
+        newText := ""
+        for line in StrSplit(SubStr(text, from + 1, to - from), "`n", "`r") {
+            newText .= (A_Index > 1 ? "`r`n" : "") MarkLine(line, kind)
         }
-    } catch as formatErr {
-        MsgBox("Formatting error: " . formatErr.Message, "Error", "Iconx")
+        if (newText = "") {
+            newText := MarkLine("", kind)
+        }
     }
+    SendMessage(0x00B1, from, to, editNotes)  ; EM_SETSEL
+    EditPaste(newText, editNotes)             ; replaces only the selection, Undo works
+}
+
+; "text" <-> "**text**"
+MarkText(text, mark) {
+    n := StrLen(mark)
+    stars := RegExMatch(text, "^\*+", &m) ? m.Len : 0
+    marked := StrLen(text) > 2 * n && SubStr(text, -n) = mark
+        && (stars = n || stars = 3)
+    return marked ? SubStr(text, n + 1, StrLen(text) - 2 * n) : mark text mark
+}
+
+; One line with its heading, list or checkbox mark added, switched or removed.
+MarkLine(line, kind) {
+    switch kind {
+        case "heading":
+            return RegExMatch(line, "^#+\s+", &m) ? SubStr(line, m.Len + 1) : "# " line
+        case "checkbox":
+            if (RegExMatch(line, "^(\s*- \[)([ xX])(\].*)$", &m)) {
+                return m[1] (m[2] = " " ? "x" : " ") m[3]
+            }
+            return RegExReplace(line, "^(\s*)(- )?", "$1- [ ] ", , 1)
+        case "list":
+            if (RegExMatch(line, "^(\s*)- (?!\[[ xX]\])(.*)$", &m)) {
+                return m[1] m[2]
+            }
+            return RegExReplace(line, "^(\s*)(- \[[ xX]\] )?", "$1- ", , 1)
+    }
+    return line
 }
 
 ShowSettings(*) {
@@ -493,22 +527,11 @@ CreateButton(guiObj, text, options, tooltip := "") {
 }
 
 ToggleWindow(*) {
-    global appTitle, guiMain
-    
-    try {
-        if WinExist(appTitle) {
-            if WinActive(appTitle) {
-                guiMain.Hide()
-            } else {
-                guiMain.Show()
-                guiMain.Focus()
-            }
-        } else {
-            CreateGUI()
-        }
-    } catch as toggleErr {
-        ; If window doesn't exist, create it
-        CreateGUI()
+    global guiMain
+    if (WinActive("ahk_id " guiMain.Hwnd)) {
+        guiMain.Hide()
+    } else {
+        guiMain.Show()  ; also when it is hidden, minimized or behind others
     }
 }
 
@@ -562,15 +585,11 @@ GuiSize(thisGui, MinMax, Width, Height) {
 OnExit(ExitFunc)
 ExitFunc(ExitReason, ExitCode) {
     ; Auto-save on exit if there are unsaved changes
-    global editNotes
-    try {
-        if (editNotes.Value != "") {
-            SaveNotes()
-        }
-    } catch {
-        ; Ignore errors during exit
+    if (SaveNotes(true) || ExitReason = "Logoff" || ExitReason = "Shutdown") {
+        return 0
     }
-    return 0
+    return MsgBox("The note could not be saved. Close anyway and lose the changes?"
+        , "Quick Notes", "YesNo Icon! Default2") = "Yes" ? 0 : 1
 }
 
 ; =============================================================================
@@ -586,7 +605,7 @@ SearchNotes() {
         return
     }
     
-    content := editNotes.Value
+    content := ControlGetText(editNotes)  ; with "`r`n", as EM_SETSEL counts
     pos := InStr(content, searchTerm, 1)
     
     if (pos > 0) {
@@ -696,65 +715,81 @@ ConvertMarkdownToHtml(markdown) {
 ; =============================================================================
 ; FILE OPERATIONS
 ; =============================================================================
-LoadNotes() {
-    global notesFile, editNotes, statusBar, currentFile
-    
+; Open a note. The note that was open stays open if this one cannot be read.
+LoadNotes(path) {
+    global notesFile, editNotes, statusBar, currentFile, savedText, savedTime
+
     try {
-        if (FileExist(notesFile)) {
-            fileContent := FileRead(notesFile, "UTF-8")
-            editNotes.Value := fileContent
-            statusBar.Text := "Loaded notes from " . notesFile
-            currentFile := notesFile
+        ; Read first: this can take a while, and until then the open note stays as it is.
+        exists := FileExist(path)
+        if (exists) {
+            time := FileGetTime(path)
+            text := FileRead(path, "UTF-8")
         } else {
-            ; Create a new file with a template
-            currentDate := FormatTime(A_Now, "yyyy-MM-dd")
-            template := "# Quick Notes`n`n"
-                      . "## " . currentDate . "`n"
-                      . "- [ ] Task 1`n- [ ] Task 2`n`n"
-                      . "## Ideas`n- First idea`n- Second idea"
-            
-            editNotes.Value := template
-            currentFile := ""
-            statusBar.Text := "Created new notes"
+            ; Start a new file with a template
+            time := ""
+            text := "# Quick Notes`n`n"
+                  . "## " . FormatTime(A_Now, "yyyy-MM-dd") . "`n"
+                  . "- [ ] Task 1`n- [ ] Task 2`n`n"
+                  . "## Ideas`n- First idea`n- Second idea"
         }
+        ; Text, file name and state change together. The autosave timer must not see
+        ; the text of one note with the name of another.
+        was := Critical("On")
+        saved := SaveNotes(true)
+        if (saved) {
+            editNotes.Value := text
+            savedText := exists ? editNotes.Value : ""
+            savedTime := time
+            notesFile := path
+            currentFile := exists ? path : ""
+            statusBar.Text := exists ? "Loaded notes from " . path : "Created new notes"
+        }
+        Critical(was)
+        return saved
     } catch as err {
         MsgBox("Failed to load notes: " . err.Message, "Error", "Iconx")
         statusBar.Text := "Error loading notes"
+        return false
     }
 }
 
+; Save the open note. "quiet" is for saves nobody asked for: no message, and
+; nothing is written when nothing changed.
 SaveNotes(quiet := false) {
-    global notesFile, editNotes, statusBar, backupDir, currentFile
-    
+    global notesFile, notesDir, editNotes, statusBar, currentFile, savedText, savedTime
+
+    was := Critical("On")
     try {
-        ; Create backup if file exists
-        if (FileExist(notesFile)) {
-            ; Create backup directory if it doesn't exist
-            if (!DirExist(backupDir)) {
-                DirCreate(backupDir)
+        text := editNotes.Value
+        if (quiet && text == savedText) {
+            return true
+        }
+        if (notesFile = "") {
+            ; No note is open, because the last one could not be read: use a new file.
+            if (text = "") {
+                return true
             }
-            
-            ; Create timestamped backup
-            timestamp := FormatTime(A_Now, "yyyyMMdd_HHmmss")
-            backupFile := backupDir . "\notes_backup_" . timestamp . ".md"
-            try {
-                FileCopy(notesFile, backupFile, 1)
-            } catch as e {
-                ; Log backup failure but continue with save
-                OutputDebug("Backup failed: " . e.Message)
+            notesFile := notesDir "\Untitled " FormatTime(A_Now, "yyyyMMdd_HHmmss") ".md"
+        }
+        path := notesFile
+        isNew := !FileExist(path)
+        ; Another program or a sync may have changed the file since it was read.
+        foreign := !isNew && FileGetTime(path) != savedTime
+        if (!isNew && (foreign || text !== savedText)) {
+            if (!BackUpNote(path, foreign || text = "") && foreign) {
+                throw Error("another program changed this note, and its version could not be backed up")
             }
         }
-        
-        ; Save current content
-        if (FileExist(notesFile)) {
-            try FileDelete(notesFile)
+        WriteNote(path, text)
+        savedText := text
+        savedTime := FileGetTime(path)
+        currentFile := path
+        statusBar.Text := foreign ? "Saved. Another program had changed this note; that version is in " backupDir
+            : "Saved at " . FormatTime(A_Now, "HH:mm:ss")
+        if (isNew) {
+            RefreshNotesList()
         }
-        FileAppend(editNotes.Value, notesFile, "UTF-8")
-        
-        ; Update status
-        timeNow := FormatTime(A_Now, "HH:mm:ss")
-        statusBar.Text := "Saved at " . timeNow
-        currentFile := notesFile
 
         if (!quiet) {
             ; Show notification
@@ -767,36 +802,80 @@ SaveNotes(quiet := false) {
         MsgBox("Failed to save notes: " . saveErr.Message, "Error", "Iconx")
         statusBar.Text := "Error saving notes"
         return false
+    } finally {
+        Critical(was)
+    }
+}
+
+; Write beside the note and then replace it, so a failed save keeps the old text.
+WriteNote(path, text) {
+    temp := path ".tmp"
+    if (FileExist(temp)) {
+        FileDelete(temp)
+    }
+    FileAppend(text, temp, "UTF-8")
+    try {
+        FileMove(temp, path, true)
+    } catch as moveErr {
+        throw Error(moveErr.Message "`nThe new text is in " temp)
+    }
+}
+
+; Copy the saved version of a note before it changes: at the first change, then
+; at most once an hour. Always before a note is emptied and when another program
+; changed the file.
+BackUpNote(path, always) {
+    global backupDir, lastBackup
+    if (!always && lastBackup.Has(path) && A_TickCount - lastBackup[path] < 3600000) {
+        return true
+    }
+    try {
+        if (!DirExist(backupDir)) {
+            DirCreate(backupDir)
+        }
+        SplitPath(path, , , , &name)
+        FileCopy(path, backupDir "\" name "_" FormatTime(A_Now, "yyyyMMdd_HHmmss") ".md", true)
+        lastBackup[path] := A_TickCount
+        return true
+    } catch as e {
+        OutputDebug("Backup failed: " . e.Message)
+        return false
     }
 }
 
 SaveNotesAs(*) {
-    global editNotes, statusBar, currentFile, notesFile
-    
+    global editNotes, statusBar, currentFile, notesFile, savedText, savedTime, guiMain
+
     try {
+        guiMain.Opt("+OwnDialogs")
         filePath := FileSelect("S16", A_MyDocuments, "Save Notes As", "Markdown (*.md)")
         if (filePath = "") {
             return
         }
-        
-        ; Ensure .md extension
-        if (!InStr(filePath, ".md")) {
-            filePath .= ".md"
-        }
-        
-        ; Save to new location
-        if (FileExist(filePath)) {
-            try FileDelete(filePath)
-        }
-        FileAppend(editNotes.Value, filePath, "UTF-8")
 
+        ; Ensure .md extension. The dialog asked only about the name without it.
+        SplitPath(filePath, , , &ext)
+        if (ext != "md") {
+            filePath .= ".md"
+            if (FileExist(filePath) && MsgBox("Replace " filePath "?", "Save Notes As", "YesNo Icon! Default2") != "Yes") {
+                return
+            }
+        }
+
+        ; Save to new location
+        was := Critical("On")
+        text := editNotes.Value
+        WriteNote(filePath, text)
+        savedText := text
+        savedTime := FileGetTime(filePath)
         currentFile := filePath
         notesFile := filePath
+        Critical(was)
         RefreshNotesList()
         UpdateNotesTitle()
         timeNow := FormatTime(A_Now, "HH:mm:ss")
         statusBar.Text := "Saved as " . filePath . " at " . timeNow
-        
+
         TrayTip("Notes saved successfully!", "Quick Notes", "Iconi")
         SetTimer(() => TrayTip(), -2000)
     } catch as saveErr {
@@ -805,35 +884,16 @@ SaveNotesAs(*) {
 }
 
 OpenNotes(*) {
-    global editNotes, statusBar, currentFile, notesFile
-    
-    try {
-        filePath := FileSelect("1", A_MyDocuments, "Open Notes", "Markdown (*.md)")
-        if (filePath = "") {
-            return
-        }
-        
-        fileContent := FileRead(filePath, "UTF-8")
-        editNotes.Value := fileContent
-        currentFile := filePath
-        notesFile := filePath
-        statusBar.Text := "Opened " . filePath
-        RefreshNotesList()
-        UpdateNotesTitle()
-    } catch as openErr {
-        MsgBox("Failed to open notes: " . openErr.Message, "Error", "Iconx")
+    filePath := FileSelect("1", A_MyDocuments, "Open Notes", "Markdown (*.md)")
+    if (filePath = "") {
+        return
     }
+    SelectNote(filePath)
+    RefreshNotesList()
 }
 
 AutoSave(*) {
-    global editNotes, statusBar
-    
-    if (editNotes.Value != "") {
-        if (SaveNotes()) {
-            timeNow := FormatTime(A_Now, "HH:mm:ss")
-            statusBar.Text := "Auto-saved at " . timeNow
-        }
-    }
+    SaveNotes(true)
 }
 
 ShowWordCount(*) {
