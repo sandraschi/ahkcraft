@@ -94,15 +94,7 @@ pub(crate) fn generate(
         code = apply_persistence_fix(&code);
     }
 
-    let io =
-        |what: &str, e: std::io::Error| AhkError::Depot(format!("{what} {}: {e}", path.display()));
-    if let Some(folder) = path.parent() {
-        std::fs::create_dir_all(folder).map_err(|e| io("create the folder of", e))?;
-    }
-    // A file that appeared in the meantime is not replaced.
-    File::create_new(path)
-        .and_then(|mut file| file.write_all(code.as_bytes()))
-        .map_err(|e| io("write", e))?;
+    write_script(path, &code)?;
     Ok(json!({
         "success": true,
         "path": path,
@@ -110,6 +102,18 @@ pub(crate) fn generate(
         "persistence_auto_fixed": fixed,
         "message": "Read the script before you run it. A model wrote it, and it can do anything on this PC.",
     }))
+}
+
+/// Write a new script. A file that appeared in the meantime is not replaced.
+pub(crate) fn write_script(path: &Path, code: &str) -> Result<(), AhkError> {
+    let io =
+        |what: &str, e: std::io::Error| AhkError::Depot(format!("{what} {}: {e}", path.display()));
+    if let Some(folder) = path.parent() {
+        std::fs::create_dir_all(folder).map_err(|e| io("create the folder of", e))?;
+    }
+    File::create_new(path)
+        .and_then(|mut file| file.write_all(code.as_bytes()))
+        .map_err(|e| io("write", e))
 }
 
 /// The script inside the model's answer.

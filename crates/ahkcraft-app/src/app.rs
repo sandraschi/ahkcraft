@@ -1,12 +1,13 @@
 //! What AhkCraft adds to the shared window shell: its tools, pages and menus. The shell brings
 //! the menu bar, help, command palette, skins, languages, zoom and chat.
 
+use crate::build::Build;
 use crate::editor::Open;
 use crate::welcome::{Action, Welcome};
 use crate::{tr, trf};
 use ahkcraft_core::{
-    call_tool, dispatch, reads_only, resolve_depot, scriptlet_path, tools_schema, DispatchResult,
-    ScriptletRow,
+    call_tool, dispatch, keys_in_use, reads_only, resolve_depot, scriptlet_path, tools_schema,
+    DispatchResult, ScriptletRow,
 };
 use craft_biz::bus::Bus;
 use craft_biz_ui::app::{search_hit, AppMenus, Frame, NavEntry, SuiteApp, Wiring};
@@ -15,6 +16,7 @@ use craft_biz_ui::help::{AppInfo, Doc, HelpTab};
 use craft_biz_ui::menu::{Item, Menu};
 use craft_biz_ui::{widgets, Tone};
 use serde_json::{json, Value};
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::mpsc::{channel, Receiver, TryRecvError};
 
@@ -23,6 +25,7 @@ pub const HELP_MD: &str = include_str!("../../../HELP.md");
 const LIBRARY: usize = 0;
 const CHECKS: usize = 1;
 const SETUP: usize = 2;
+const BUILD: usize = 3;
 
 /// What waits for the answer about unsaved changes.
 #[derive(Clone, Copy, PartialEq)]
@@ -31,8 +34,11 @@ enum Leave {
     Window,
 }
 
-/// State of the bridge and the list of scripts.
-type Fresh = Result<(Value, Vec<ScriptletRow>), String>;
+/// Key combinations with the names of the scripts that use them.
+type Used = BTreeMap<String, Vec<String>>;
+
+/// State of the bridge, the list of scripts and their keys.
+type Fresh = Result<(Value, Vec<ScriptletRow>, Used), String>;
 
 fn look() -> Fresh {
     let status = call_tool("ahkcraft_status", &json!({}), None);
@@ -42,13 +48,16 @@ fn look() -> Fresh {
         _ => Vec::new(),
     };
     scripts.sort_by_key(|row| row.name.to_lowercase());
-    Ok((status, scripts))
+    let used = resolve_depot().and_then(|depot| keys_in_use(&depot));
+    Ok((status, scripts, used.map_err(|e| e.to_string())?))
 }
 
 pub struct AhkCraft {
     bus: Bus,
     status: Value,
     scripts: Vec<ScriptletRow>,
+    used: Used,
+    build: Build,
     category: String,
     open: Option<Open>,
     /// Picked while the open script has unsaved changes.
@@ -69,6 +78,8 @@ impl AhkCraft {
             bus: Bus::new(folder.join("bus")),
             status: Value::Null,
             scripts: Vec::new(),
+            used: Used::new(),
+            build: Build::default(),
             category: String::new(),
             open: None,
             next: None,
@@ -87,7 +98,7 @@ impl AhkCraft {
     }
 
     fn take(&mut self, fresh: Fresh) -> Result<(), String> {
-        (self.status, self.scripts) = fresh?;
+        (self.status, self.scripts, self.used) = fresh?;
         Ok(())
     }
 
@@ -338,6 +349,29 @@ impl AhkCraft {
         }
     }
 
+    /// A script that was built opens in the editor.
+    fn build_page(&mut self, ui: &mut Ui, f: &mut Frame) {
+        let Some(built) = self.build.page(ui, &self.used) else {
+            return;
+        };
+        self.stale = true;
+        f.toast(
+            tr("The script is ready. Read it before you run it."),
+            Tone::Ok,
+        );
+        for warning in built["warnings"].as_array().into_iter().flatten() {
+            f.toast(warning.as_str().unwrap_or_default(), Tone::Warn);
+        }
+        if let Some(count) = built["findings"].as_u64().filter(|count| *count > 0) {
+            let text = trf("The check found {count} problems.", &[("count", &count)]);
+            f.toast(text, Tone::Warn);
+        }
+        match self.pick(built["script_id"].as_str().unwrap_or_default()) {
+            Ok(()) => f.goto(LIBRARY),
+            Err(e) => f.toast(e, Tone::Danger),
+        }
+    }
+
     fn checks_page(&mut self, ui: &mut Ui, f: &mut Frame) {
         let about = tr("Looks for old v1 code and common mistakes. Nothing is run.");
         widgets::page_header(ui, tr("Checks"), about, |ui| {
@@ -549,6 +583,7 @@ impl SuiteApp for AhkCraft {
     fn nav(&self, _f: &Frame) -> Vec<NavEntry> {
         vec![
             NavEntry::new("▶", tr("Library")).view(LIBRARY),
+            NavEntry::new("✚", tr("Build")).view(BUILD),
             NavEntry::new("✔", tr("Checks")).view(CHECKS),
             NavEntry::new("⚙", tr("Setup")).view(SETUP),
         ]
@@ -575,6 +610,7 @@ impl SuiteApp for AhkCraft {
             Err(e) => f.toast(e, Tone::Danger),
         }
         match view {
+            BUILD => self.build_page(ui, f),
             CHECKS => self.checks_page(ui, f),
             SETUP => self.setup_page(ui, f),
             _ => self.library_page(ui, f),
@@ -666,11 +702,14 @@ impl SuiteApp for AhkCraft {
         let bridge = |label, operation: &str| {
             Item::run(tr(label), "ahk_bridge", json!({ "operation": operation }))
         };
-        let insert = vec![Item::form(
-            tr("New Script from a Description..."),
-            "ahk_dev_ops",
-            &[("operation", "generate")],
-        )];
+        let insert = vec![
+            Item::view(tr("Build a script"), BUILD),
+            Item::form(
+                tr("New Script from a Description..."),
+                "ahk_dev_ops",
+                &[("operation", "generate")],
+            ),
+        ];
         let modify = vec![
             Item::run(tr("Check Script"), "ahk_lint", self.check_args())
                 .key(Modifiers::NONE, Key::F7)
@@ -705,6 +744,7 @@ impl SuiteApp for AhkCraft {
             ],
             window: vec![
                 Item::view(tr("Library"), LIBRARY),
+                Item::view(tr("Build"), BUILD),
                 Item::view(tr("Checks"), CHECKS),
                 Item::view(tr("Setup"), SETUP),
             ],

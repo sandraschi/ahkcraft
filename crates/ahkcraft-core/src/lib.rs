@@ -3,6 +3,7 @@
 
 mod bridge;
 pub mod bridge_server;
+mod builder;
 mod catalog;
 mod detached;
 mod generate;
@@ -25,6 +26,7 @@ pub use bridge::{
     bridge_base_url, bridge_port, bridge_status_ok, ensure_bridge, find_ahk_exe, stop_bridge,
     ListSource,
 };
+pub use builder::{keys_in_use, known_programs, Keys, WINDOW_PARTS};
 pub use catalog::{catalog_from_depot, scriptlet_path, ScriptletRow};
 pub use detached::{serve as serve_bridge, SERVE_FLAG};
 pub use lint::{lint_editor_buffer, lint_scriptlet, lint_scriptlets_tree, lint_source_text};

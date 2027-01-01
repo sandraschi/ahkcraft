@@ -4,8 +4,8 @@
 mod mcp;
 
 use ahkcraft_core::{
-    ahk_dev_ops, bridge_port, bridge_server, dispatch, dispatch_run, dispatch_stop, ensure_bridge,
-    find_depot,
+    ahk_dev_ops, bridge_port, bridge_server, call_tool, dispatch, dispatch_run, dispatch_stop,
+    ensure_bridge, find_depot,
     library::{library_report, never_unpack, unpack_inside},
     lint_scriptlet, lint_scriptlets_tree, resolve_depot, scriptlet_ops, serve_bridge,
     status_report, stop_bridge, tools_schema, AhkError, AutomationRoots, Command, DispatchResult,
@@ -96,6 +96,16 @@ fn main() -> ExitCode {
             }
             print_outcome(ahk_dev_ops(op, &payload, None))
         }
+        Some("build") => {
+            let mut payload = serde_json::json!({});
+            for pair in iter {
+                let Some((name, value)) = pair.split_once('=') else {
+                    return usage_exit();
+                };
+                payload[name] = value.into();
+            }
+            print_outcome(call_tool("ahk_build", &payload, None))
+        }
         Some("status") | Some("--smoke") | None => {
             print_status(&status_report(find_depot().as_deref()));
             ExitCode::SUCCESS
@@ -177,7 +187,7 @@ fn flag_value(args: &[String], name: &str) -> Option<String> {
 
 fn usage_exit() -> ExitCode {
     eprintln!(
-        "usage: ahkcraft-mcp [status|list|run ID|stop ID|lint ID|lint-tree|commands|library|bridge serve|start|stop|scriptlet-ops OP [ID]|dev-ops OP [prompt]]"
+        "usage: ahkcraft-mcp [status|list|run ID|stop ID|lint ID|lint-tree|commands|library|bridge serve|start|stop|scriptlet-ops OP [ID]|dev-ops OP [prompt]|build trigger=... action=... [name=value]]"
     );
     eprintln!("       ahkcraft-mcp --mcp --automation-read-root PATH --automation-write-root PATH");
     ExitCode::from(2)

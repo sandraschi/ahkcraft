@@ -1,15 +1,22 @@
 # German catalog for AhkCraft. Machine translation, not reviewed (docs/i18n.md).
 # Columns (TAB-separated): context, empty here <TAB> English text <TAB> German text
+	Abbreviation	Kürzel
 	Add to the Catalog...	In den Katalog aufnehmen...
 	Agents may read and write only in the two folders named here.	Agenten dürfen nur in den beiden hier genannten Ordnern lesen und schreiben.
 	All categories	Alle Kategorien
 	Another program changed this file. Save again to replace it, or discard your changes to see it.	Ein anderes Programm hat diese Datei geändert. Speichere noch einmal, um sie zu ersetzen, oder verwirf deine Änderungen, um sie zu sehen.
+	Any program	Jedes Programm
+	Arrange the window	Fenster anordnen
 	AutoHotkey v2: found	AutoHotkey v2: gefunden
 	AutoHotkey v2: not found	AutoHotkey v2: nicht gefunden
 	Bridge	Brücke
 	Bridge: off	Brücke: aus
 	Bridge: off, starts with the first script	Brücke: aus, startet mit dem ersten Skript
 	Bridge: running	Brücke: läuft
+	Build	Bauen
+	Build a script	Skript bauen
+	Building the script failed.	Das Skript konnte nicht gebaut werden.
+	Building. The language model can take two minutes.	Wird gebaut. Das Sprachmodell kann zwei Minuten brauchen.
 	Cancel	Abbrechen
 	Category	Kategorie
 	Change the search or the category.	Ändere die Suche oder die Kategorie.
@@ -19,32 +26,52 @@
 	Check the library, or one script from its page.	Prüfe die ganze Bibliothek oder ein einzelnes Skript auf seiner Seite.
 	Check your scripts	Skripte prüfen
 	Checks	Prüfungen
+	Choose what starts the script and what it does. The new script opens in the editor. It does not run by itself.	Wähle, was das Skript startet und was es tut. Das neue Skript öffnet sich im Editor. Es läuft nicht von selbst.
 	Commands	Befehle
 	Copy	Kopieren
 	Discard changes	Änderungen verwerfen
+	Does	Tut
 	Enter AhkCraft	AhkCraft öffnen
+	Every	Alle
 	Every script as a card with Run and Stop, in your browser. Starts the local bridge if it is down.	Jedes Skript als Karte mit Start und Stopp, im Browser. Startet die lokale Brücke, falls sie nicht läuft.
+	Extra wishes	Extrawünsche
 	Find, check, edit and run your AutoHotkey v2 scripts on this PC.	Finde, prüfe, bearbeite und starte deine AutoHotkey-v2-Skripte auf diesem PC.
 	For agents (MCP)	Für Agenten (MCP)
 	Help	Hilfe
 	Hotkeys: {keys}	Tastenkürzel: {keys}
 	Insert	Einfügen
+	Insert text	Text einfügen
+	Keep on top, or not	Im Vordergrund halten oder nicht
+	Key combination	Tastenkombination
+	Keys	Tasten
+	Left half	Linke Hälfte
 	Library	Bibliothek
 	Library: no scripts found	Bibliothek: keine Skripte gefunden
 	Library: {count} scripts	Bibliothek: {count} Skripte
 	Looks for old v1 code and common mistakes in the whole library. Nothing is run.	Sucht in der ganzen Bibliothek nach altem v1-Code und häufigen Fehlern. Nichts wird gestartet.
 	Looks for old v1 code and common mistakes. Nothing is run.	Sucht nach altem v1-Code und häufigen Fehlern. Nichts wird gestartet.
+	Maximize or restore	Maximieren oder wiederherstellen
+	Minimize	Minimieren
 	Modify	Ändern
+	Name	Name
 	New Script from a Description...	Neues Skript aus einer Beschreibung...
 	No changes to save	Keine Änderungen zu speichern
 	No script open	Kein Skript geöffnet
 	No scripts	Keine Skripte
 	Nothing checked yet	Noch nichts geprüft
+	Only in	Nur in
+	Open a folder, file or website	Ordner, Datei oder Webseite öffnen
 	Open the dashboard	Dashboard öffnen
 	Open the library	Bibliothek öffnen
+	Opens	Öffnet
+	Optional	Kann leer bleiben
+	Optional, in your own words	Kann leer bleiben. In deinen eigenen Worten
 	Pick a script on the left to read, check, edit or run it.	Wähle links ein Skript, um es zu lesen, zu prüfen, zu bearbeiten oder zu starten.
 	Pick one from the library, read what it does, and start it. Needs AutoHotkey v2.	Wähle eines aus der Bibliothek, lies, was es macht, und starte es. Braucht AutoHotkey v2.
+	Pick one, or type the path	Wähle eines oder tippe den Pfad
+	Program	Programm
 	Replaces the script. The previous text stays beside it as a .bak file.	Ersetzt das Skript. Der vorige Text bleibt daneben als .bak-Datei erhalten.
+	Right half	Rechte Hälfte
 	Run	Starten
 	Run Script	Skript starten
 	Run a script	Ein Skript starten
@@ -56,23 +83,47 @@
 	Save or discard the changes before you open {name}.	Speichere oder verwirf die Änderungen, bevor du {name} öffnest.
 	Save the changes to {name}?	Änderungen an {name} speichern?
 	Saved	Gespeichert
+	Say in the extra wishes what the script should do.	Schreib in die Extrawünsche, was das Skript tun soll.
 	Script library	Skriptbibliothek
 	Set AHKCRAFT_DEPOT to use another folder. It must contain a folder named scriptlets.	Setze AHKCRAFT_DEPOT, um einen anderen Ordner zu verwenden. Er muss einen Ordner namens scriptlets enthalten.
 	Setup	Einrichtung
+	Show a small window	Kleines Fenster zeigen
 	Show this welcome screen on startup	Diesen Willkommensbildschirm beim Start zeigen
+	Something else	Etwas anderes
+	Start a program	Programm starten
 	Start bridge	Brücke starten
+	Starting the script	Start des Skripts
 	Starts and stops the scripts. It keeps running when this window is closed.	Startet und stoppt die Skripte. Sie läuft weiter, wenn dieses Fenster geschlossen wird.
+	Starts with	Startet mit
 	Stop	Stoppen
 	Stop Script	Skript stoppen
 	Stop bridge	Brücke stoppen
 	Stop {name}	{name} stoppen
+	Text	Text
+	The check found {count} problems.	Die Prüfung fand {count} Probleme.
+	The script is ready. Read it before you run it.	Das Skript ist fertig. Lies es, bevor du es startest.
+	Timer	Zeitgeber
+	Typed abbreviation	Getipptes Kürzel
 	Use the dashboard	Das Dashboard verwenden
 	Welcome Screen...	Willkommensbildschirm...
 	What AhkCraft uses on this PC. Colours, language and zoom are in Edit > Preferences.	Was AhkCraft auf diesem PC verwendet. Farben, Sprache und Zoom stehen unter Bearbeiten > Einstellungen.
+	Window	Fenster
+	With wishes, the language model on this PC writes the script. Without, it is put together from tested parts.	Mit Wünschen schreibt das Sprachmodell auf diesem PC das Skript. Ohne wird es aus geprüften Teilen zusammengesetzt.
+	for example Ctrl+Alt+J	zum Beispiel Strg+Alt+J
+	for example mfg	zum Beispiel mfg
+	free in the library	frei in der Bibliothek
+	https://... or the full path	https://... oder der ganze Pfad
+	minutes	Minuten
+	not built	nicht gebaut
+	not complete	nicht vollständig
 	not found	nicht gefunden
 	not saved	nicht gespeichert
 	off	aus
+	or type it, for example chrome.exe	oder tippe es, zum Beispiel chrome.exe
 	running	läuft
+	then a space or Enter	dann Leertaste oder Eingabe
+	types a character with AltGr on a German keyboard	tippt mit AltGr ein Zeichen auf der deutschen Tastatur
+	used by {names}	verwendet von {names}
 	{count} scripts	{count} Skripte
-	{name} has changes in the editor that are not saved.	{name} hat Änderungen im Editor, die nicht gespeichert sind.
 	{label}: {count} findings	{label}: {count} Befunde
+	{name} has changes in the editor that are not saved.	{name} hat Änderungen im Editor, die nicht gespeichert sind.

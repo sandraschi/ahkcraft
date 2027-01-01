@@ -5,7 +5,7 @@ use crate::{
     lint_scriptlets_tree, lint_source_text, resolve_depot, scriptlet_ops, status_report,
     stop_bridge, AhkError, AutomationRoots, LintReport,
 };
-use crate::{ops::check_read, scriptlet_path};
+use crate::{builder::build, ops::check_read, scriptlet_path};
 use serde_json::{json, Value};
 
 /// The tool list as agents see it.
@@ -75,6 +75,23 @@ pub fn tools_schema() -> Value {
                 },
                 "required": ["operation"]
             }
+        },
+        {
+            "name": "ahk_build",
+            "description": "New script from choices, put together from tested building blocks. With wishes, the language model on this PC changes that script. It goes to scriptlets/ai_generated/ and is not run.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "trigger": { "type": "string", "enum": ["keys", "typed", "timer", "start"] },
+                    "trigger_value": { "type": "string", "description": "keys: Ctrl+Alt+J. typed: the abbreviation. timer: minutes. start: nothing" },
+                    "action": { "type": "string", "enum": ["program", "open", "insert", "window", "message", "other"] },
+                    "action_value": { "type": "string", "format": "multiline", "description": "program: an .exe. open: web address, folder or file. insert, message: the text. window: left, right, maximize, minimize, on top" },
+                    "only_in": { "type": "string", "description": "Only while this program is in front, like notepad.exe" },
+                    "wishes": { "type": "string", "format": "multiline", "description": "Anything else, in your own words" },
+                    "filename": { "type": "string" }
+                },
+                "required": ["trigger", "action"]
+            }
         }
     ])
 }
@@ -98,6 +115,7 @@ pub fn call_tool(name: &str, args: &Value, roots: Option<&AutomationRoots>) -> V
         "ahkcraft_status" => Ok(status()),
         "scriptlet_ops" => Ok(scriptlet_ops(operation, args, roots)),
         "ahk_dev_ops" => Ok(ahk_dev_ops(operation, args, roots)),
+        "ahk_build" => build(args, roots),
         "ahk_lint" => lint(args, roots),
         "ahk_bridge" => bridge(operation),
         other => Err(AhkError::Input(format!("unknown tool: {other}"))),
