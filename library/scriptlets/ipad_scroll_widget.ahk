@@ -10,10 +10,12 @@ _CatchBootError(Thrown, Mode) {
     return 1
 }
 OnError(_CatchBootError)
+#Include %A_ScriptDir%\lib\JSON.ahk
+#Include %A_ScriptDir%\lib\ClaudeChats.ahk
 
 ; ==============================================================================
 ; @name: iPad Scroll Widget
-; @version: 1.7.14
+; @version: 1.8.0
 ; @description: Slim vertical touch widget for OpenCode, Grok Build, and Antigravity (also great over RustDesk/iPad): PgUp, Up, Down, PgDn, Top, End, Menu, Copy, Paste, Cfg.
 ; @description: Menu toggles a wide labeled quick-launch rail, bottom-aligned:
 ; @description: AHK dash, files, fleet, web, Claude, Antigravity, export current
@@ -23,9 +25,10 @@ OnError(_CatchBootError)
 ; @description: persisted to scroll_widget.ini. Split transparency,
 ; @description: On OpenCode, Cursor, and Antigravity the arrows, Top, and End
 ; @description: scroll with a real mouse wheel. A terminal still uses key mode.
+; @description: Export chat with Claude Desktop in front lists the recent Claude Code chats to pick from.
 ; @category: utilities
 ; @author: Sandra
-; @hotkeys: ^!s toggle  ^!w pick target  ^!m snap  ^!k wheel/key  ^!a autohide  ^!q quick rail  ^!e export chat MD  ^!o rail config
+; @hotkeys: ^!s toggle  ^!w pick target  ^!+m snap  ^!k wheel/key  ^!a autohide  ^!+q quick rail  ^!+e export chat MD  ^!o rail config
 ; @tag: scroll, ipad, rustdesk, opencode, cursor, antigravity, terminal, widget, games, touch, a11y
 ; ==============================================================================
 
@@ -93,6 +96,8 @@ global ocStarting := false
 global ocWait := 0
 global ocFollow := ""
 global exportRaiseWait := 0
+global frontExe := ""
+global MyChats := 0
 global dcStarting := false
 global dcWait := 0
 global dcRaiseHwnd := 0
@@ -105,7 +110,7 @@ global wheelQueue := []
 SetWorkingDir(A_ScriptDir)
 
 LoadSettings()
-Dbg("startup: scroll-widget v1.7.14")
+Dbg("startup: scroll-widget v1.8.0")
 targetHwnd := ForegroundHost()
 if (!targetHwnd)
     targetHwnd := DetectTerminal()
@@ -121,11 +126,11 @@ if (targetHwnd) {
 BuildWidget()
 Hotkey("^!s", ToggleWidget)
 Hotkey("^!w", PickTarget)
-Hotkey("^!m", SnapToTarget)
+Hotkey("^!+m", SnapToTarget)
 Hotkey("^!k", ToggleScrollMode)
 Hotkey("^!a", ToggleAutoHide)
-Hotkey("^!q", ToggleQuick)
-Hotkey("^!e", (*) => ExportCurrentChat())
+Hotkey("^!+q", ToggleQuick)
+Hotkey("^!+e", (*) => ExportCurrentChat())
 ; Ctrl+Alt+O opens the rail config, except while OpenCode is in front.
 ; A bare Hotkey() call registers the chord with the OS, which swallows it
 ; before the sidebar hook (same chord, OpenCode only) can see it.
@@ -439,7 +444,7 @@ BuildWidget() {
     b4.ToolTip := "Page Down"
     b5.ToolTip := "Top - activates target then sends (" TOP_KEYS ")"
     b6.ToolTip := "End - activates target then sends (" END_KEYS ")"
-    b7.ToolTip := "Quick-launch rail (click again to hide, ^!q)"
+    b7.ToolTip := "Quick-launch rail (click again to hide, ^!+q)"
     b8.ToolTip := "Copy - sends Ctrl+C to the target"
     b9.ToolTip := "Paste - sends Ctrl+V to the target"
     b10.ToolTip := "Open rail config (same as ^!o)"
@@ -840,7 +845,7 @@ OpenConfigWindow() {
     help .= "folder all work. A Microsoft Store app needs its shell:AppsFolder id.`n"
     help .= "%LOCALAPPDATA% and %USERPROFILE% are filled in when the button is pressed.`n`n"
     help .= "A target starting with action: runs a built-in step instead of a file:`n"
-    help .= "  action:export-md    save the open chat as Markdown, open it in Notepad++, and bring it forward. Starts the API when it is down`n"
+    help .= "  action:export-md    save an OpenCode chat as Markdown and open it in Notepad++. With Claude in front: pick a Claude Code chat`n"
     help .= "  action:oc-web       open the OpenCode web app. Starts the stack when the API is down`n"
     help .= "  action:oc-start     start the API on port 10951 and the web app on port 10950`n"
     help .= "  action:dc-ui        open DevCraft, or bring it forward if it is open`n"
@@ -974,10 +979,96 @@ HttpGet(url, timeoutMs := 5000) {
     return ""
 }
 
+NoteFrontApp() {
+    ; A tap on the rail makes the widget itself the active window, so the app
+    ; that was in front before has to be remembered.
+    global frontExe
+    try {
+        hwnd := WinExist("A")
+        if (hwnd && WinGetPID("ahk_id " hwnd) != ProcessExist())
+            frontExe := WinGetProcessName("ahk_id " hwnd)
+    }
+}
+
+OpenChatPicker() {
+    ; Several Claude Code chats often run at once and nothing outside the app
+    ; tells which one is on screen, so the user picks.
+    global MyChats
+    if (MyChats) {
+        try MyChats.Show()
+        return
+    }
+    chats := ClaudeChatList(ClaudeChatRoot(), 30)
+    if (!chats.Length) {
+        ShowToast("No Claude Code chats found")
+        return
+    }
+    MyChats := Gui("+AlwaysOnTop", "Export a Claude Code chat")
+    MyChats.SetFont("s11", "Segoe UI")
+    MyChats.Add("Text", "x12 y10 w800", "Newest first. Ordinary Claude chats are not stored on this PC and are not listed.")
+    lv := MyChats.Add("ListView", "x12 y38 w800 r14 -Multi +LV0x20", ["Last change", "Chat", "Project"])
+    for _, chat in chats
+        lv.Add(, FormatTime(chat["time"], "yyyy-MM-dd HH:mm"), chat["title"], chat["project"])
+    lv.ModifyCol(1, 150)
+    lv.ModifyCol(2, 430)
+    lv.ModifyCol(3, 190)
+    lv.Modify(1, "Select Focus")
+    lv.OnEvent("DoubleClick", (ctl, row) => ExportPickedChat(chats, row))
+    ok := MyChats.Add("Button", "x12 y+10 w140 h34 Default", "Export")
+    ok.OnEvent("Click", (*) => ExportPickedChat(chats, lv.GetNext()))
+    no := MyChats.Add("Button", "x+10 yp w140 h34", "Cancel")
+    no.OnEvent("Click", (*) => CloseChatPicker())
+    MyChats.OnEvent("Close", (*) => CloseChatPicker())
+    MyChats.OnEvent("Escape", (*) => CloseChatPicker())
+    MyChats.Show()
+    lv.Focus()
+    Dbg("ChatPicker: " chats.Length " chats")
+}
+
+CloseChatPicker() {
+    global MyChats
+    if (MyChats)
+        try MyChats.Destroy()
+    MyChats := 0
+}
+
+ExportPickedChat(chats, row) {
+    if (!row) {
+        ShowToast("Pick a chat first")
+        return
+    }
+    chat := chats[row]
+    CloseChatPicker()
+    ShowToast("Exporting " chat["title"] "...")
+    path := EnvGet("USERPROFILE") "\Downloads\" ClaudeChatFileName(chat)
+    try {
+        count := ClaudeChatExport(chat, path)
+    } catch as e {
+        ShowToast("Export failed: " e.Message)
+        Dbg("ExportPickedChat FAILED " chat["id"] " : " e.Message)
+        return
+    }
+    if (!count) {
+        ShowToast("This chat has no messages yet")
+        return
+    }
+    ShowToast("Saved " count " messages: " path)
+    OpenExportInEditor(path)
+}
+
 ExportCurrentChat(started := false) {
-    ; Exports the most recently updated session as markdown via the
+    ; With Claude Desktop in front: pick a Claude Code chat. Otherwise this
+    ; exports the most recently updated session as markdown via the
     ; opencode-cli-mcp API (:10951). The page is :10950. File lands in
     ; ~/Downloads as opencode-<slug>-<id8>.md - the toast shows the path.
+    global frontExe
+    if (!started) {
+        NoteFrontApp()
+        if (frontExe = "claude.exe") {
+            OpenChatPicker()
+            return
+        }
+    }
     base := "http://127.0.0.1:10951"
     if (!started && HttpGet(base "/api/v1/health", 2000) = "") {
         ShowToast("API down - starting OC stack, then exporting")
@@ -1285,6 +1376,7 @@ RefreshVisibility() {
 }
 
 AutoHideTick() {
+    NoteFrontApp()
     FollowHost()
     RefreshVisibility()
     ; Re-dock every tick: RustDesk viewport/display changes can move the main

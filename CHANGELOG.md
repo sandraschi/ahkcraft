@@ -9,9 +9,11 @@ Newest first.
 - Build: a page that makes a script from choices (what starts it, what it does, in which program). Simple scripts come from tested parts and need no language model; extra wishes go to the model on this PC. Also as `ahkcraft-mcp build` and the tool `ahk_build`.
 - Craft Apps: a table of the craft apps installed on this PC, with their versions (Ctrl+Alt+Shift+V).
 - Screen Pranks, written new: a boss key that hides everything behind a spreadsheet (Ctrl+Alt+Z), a fake blue screen (Ctrl+Alt+Shift+W) and ants on the screen (Ctrl+Alt+Shift+A).
+- iPad Scroll Widget: Export chat with Claude Desktop in front lists the recent Claude Code chats and saves the one you pick as Markdown. Ordinary Claude chats are not stored on the PC and are not listed.
 
 ### Fixed
 
+- iPad Scroll Widget: quick rail, export chat and snap moved to Ctrl+Alt+Shift+Q, E and M. The old keys blocked @, the euro sign and the micro sign on a German keyboard.
 - Quick Notes: a Format command changes only the selection or its lines, no longer the whole note. A deleted note goes to the Recycle Bin and stays deleted. Ctrl+Alt+N no longer opens a second window, a note that cannot be read no longer takes the text of the one before, and the list of notes is filled. Backups are made only when something changed, at most once an hour.
 - System Shortcuts: shutdown, restart and sign out ask first. File extensions, Recycle Bin, Device Manager and Disk Cleanup moved to Ctrl+Alt+Shift+F, B, G and C. Win+L and the taskbar functions, which did not work, are gone.
 - Tetris: a landed piece no longer hangs the game.
