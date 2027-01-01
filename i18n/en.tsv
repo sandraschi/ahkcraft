@@ -8,3 +8,4 @@
 @id	ahk_lint	Check scripts without running them
 @id	ahk_bridge	Start, stop or ask the bridge
 @id	ahk_dev_ops	New script from a description, developer help
+@id	ahk_build	New script from choices: what starts it and what it does

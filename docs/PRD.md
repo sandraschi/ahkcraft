@@ -48,6 +48,7 @@ DevCraft is the cockpit for repositories. WinCraft manages Windows. CoderCraft i
 | Editor | Save keeps the previous text; unsaved text is not lost by picking another script | done |
 | Agents | No start without read and write folder; nothing outside them is read or written | done for `scriptlet_ops`, `ahk_lint`; the bridge copy is the exception |
 | Generate | Writes only under `scriptlets/ai_generated/`; in Rust; the description goes to a model on this PC only | done |
+| Build | A form gives a working script without a language model; text typed into it never becomes code; the result opens in the editor and is not run | done |
 | Promote | Enters a script in `metadata.json` only if the check passes, or with `force` | done |
 | Help topics | In Rust | done |
 | Window | Shared shell: menus, Help Center, palette, chat, zoom, skins, English and German, welcome screen | done |

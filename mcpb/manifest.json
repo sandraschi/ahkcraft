@@ -64,6 +64,10 @@
     {
       "name": "ahk_dev_ops",
       "description": "Help for writing AutoHotkey v2 scripts. generate: a new script from a description, written by the language model on this PC; it goes to scriptlets/ai_generated/ and is not run."
+    },
+    {
+      "name": "ahk_build",
+      "description": "New script from choices, put together from tested building blocks. With wishes, the language model on this PC changes that script. It goes to scriptlets/ai_generated/ and is not run."
     }
   ]
 }

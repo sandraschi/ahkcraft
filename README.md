@@ -61,6 +61,7 @@ Version 0.2.0 (2026-12-31, pre-release), first scaffold 2026-12-06, Storytold be
 | Dashboard in the browser | Implemented | bridge |
 | Welcome screen, Help Center, command palette, skins, zoom, English and German | Implemented | window |
 | Chat that can use the tools | Partial: needs a model you set up; changes ask first | window |
+| Build a script from a form: what starts it, what it does, in which program | Implemented; extra wishes need a language model on this PC | window, CLI, MCP |
 | New script from a description | Implemented; needs a language model on this PC (Ollama or LM Studio) | window, CLI, MCP |
 | Help for writing AutoHotkey v2 | Implemented | CLI, MCP |
 | Hotkey overview with collisions | Planned | window |

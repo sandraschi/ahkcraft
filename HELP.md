@@ -36,6 +36,7 @@ The same work can be done in the window, on the command line and by agents.
 - **Status**: library found, number of scripts, bridge up. CLI: `ahkcraft-mcp status`.
 - **Library**: which folder is in use, and which scripts an update left alone because you changed
   or deleted them. CLI: `ahkcraft-mcp library`.
+- **Build a script** from choices: a key combination, an abbreviation or a timer starts a program, opens a folder, inserts a text, arranges the window. Without extra wishes it is put together from tested parts, with them the language model on this PC writes it. CLI: `ahkcraft-mcp build trigger=keys trigger_value=Ctrl+Alt+J action=program action_value=notepad.exe`.
 - **New script from a description**, written by a language model on this PC (Ollama or LM Studio).
   It goes to `scriptlets/ai_generated/` and is not run. CLI: `dev-ops generate "what it should do" [name]`.
 - **Help for writing AutoHotkey v2**. CLI: `dev-ops help [level] [topic]`.
@@ -50,6 +51,7 @@ The library is the folder in `AHKCRAFT_DEPOT` (it must contain `scriptlets`), `l
 
 - **Library** lists the scripts; the open script has Run, Stop, Check, Save and Discard changes.
   What runs is the saved file, so save first.
+- **Build** makes a new script from a form and opens it in the editor. It does not run by itself. Read it first, above all when the language model wrote it.
 - **Checks** shows the findings. Click a place to open its script.
 - **Setup** shows library, AutoHotkey and bridge, and the text for an agent's settings.
 - **Edit > Preferences** has colours, language and zoom; Ctrl + mouse wheel zooms too.
@@ -72,7 +74,7 @@ Each prints its result; `status` reports the number of scripts and whether the b
 ahkcraft-mcp --mcp --automation-read-root <library> --automation-write-root <library>
 ```
 
-The agent gets `ahkcraft_status`, `scriptlet_ops`, `ahk_lint`, `ahk_bridge` and `ahk_dev_ops`. Use these, not the older Python `autohotkey-mcp`.
+The agent gets `ahkcraft_status`, `scriptlet_ops`, `ahk_lint`, `ahk_bridge`, `ahk_dev_ops` and `ahk_build`. Use these, not the older Python `autohotkey-mcp`.
 
 ## Tips & Tricks
 

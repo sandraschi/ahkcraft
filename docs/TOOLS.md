@@ -42,6 +42,22 @@ No arguments. Version, library folder, number of scripts, bridge state and addre
 | `generate` | `prompt`; optional `filename` | A language model on this PC writes a script. It goes to `scriptlets/ai_generated/` and is not run. If a script of that name exists, the draft gets a number, so read its name in `script_id`. Needs the write folder. The model is set in [CONFIGURATION.md](CONFIGURATION.md). |
 | `help`, `show_help` | optional `level`, `topic` | Texts about AutoHotkey v2. Levels: `quick`, `reference`, `language`, `usage`, `tools`, `mcp_server`. `topic` picks the sections with that word in the heading. |
 
+### ahk_build
+
+Makes a new script and does not run it. Needs the write folder.
+
+| Argument | Values |
+|---|---|
+| `trigger` | `keys`, `typed` (an abbreviation), `timer`, `start` |
+| `trigger_value` | `Ctrl+Alt+J` or `^!j`; the abbreviation; minutes from 1 to 1440 |
+| `action` | `program`, `open`, `insert`, `window`, `message`, `other` |
+| `action_value` | An `.exe`; a web address or full path; the text; `left`, `right`, `maximize`, `minimize`, `on top` |
+| `only_in` | Optional: works only while this program is in front, like `notepad.exe` |
+| `wishes` | Optional: with it, the language model on this PC changes the script. Needed for `other` |
+| `filename` | Optional name. A name that is taken gets a number |
+
+The result has `script_id`, `path`, `written_by`, `findings` (number of problems the check found) and `warnings`, for example that another script uses the same keys.
+
 ## Command line
 
 | Command | Does |
@@ -54,5 +70,6 @@ No arguments. Version, library folder, number of scripts, bridge state and addre
 | `ahkcraft-mcp bridge start`, `stop`, `serve` | The bridge |
 | `ahkcraft-mcp commands` | The agent tools as JSON |
 | `ahkcraft-mcp scriptlet-ops OP [ID]` | One operation of `scriptlet_ops`; `save` reads the new text from standard input. A failure exits with 1. |
+| `ahkcraft-mcp build trigger=... action=... [NAME=VALUE]` | New script from choices, with the arguments of `ahk_build` |
 | `ahkcraft-mcp dev-ops generate PROMPT [NAME]` | New script from a description |
 | `ahkcraft-mcp dev-ops help [LEVEL] [TOPIC]` | Help for writing scripts |

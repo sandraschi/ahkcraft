@@ -6,6 +6,7 @@ Newest first.
 
 ### Added
 
+- Build: a page that makes a script from choices (what starts it, what it does, in which program). Simple scripts come from tested parts and need no language model; extra wishes go to the model on this PC. Also as `ahkcraft-mcp build` and the tool `ahk_build`.
 - Craft Apps: a table of the craft apps installed on this PC, with their versions (Ctrl+Alt+Shift+V).
 - Screen Pranks, written new: a boss key that hides everything behind a spreadsheet (Ctrl+Alt+Z), a fake blue screen (Ctrl+Alt+Shift+W) and ants on the screen (Ctrl+Alt+Shift+A).
 
